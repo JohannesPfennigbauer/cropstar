@@ -14,6 +14,7 @@ const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ changed: [] }>()
 
 const { t } = useI18n()
+const taskName = useTaskName()
 const api = useApi()
 const toast = useToast()
 
@@ -65,7 +66,7 @@ async function submit() {
 <template>
   <UModal
     v-model:open="open"
-    :title="t('app.operations.completeTitle', { task: task.title })"
+    :title="t('app.operations.completeTitle', { task: taskName(task) })"
     :description="t('app.operations.completeLead')"
   >
     <template #body>

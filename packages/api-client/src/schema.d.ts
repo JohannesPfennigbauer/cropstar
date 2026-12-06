@@ -1325,7 +1325,7 @@ export interface components {
              */
             task_id: string;
             /** Task Title */
-            task_title: string;
+            task_title: string | null;
             /** Operation Type */
             operation_type: string;
             /** Performed On */
@@ -2091,7 +2091,7 @@ export interface components {
              */
             task_id: string;
             /** Task Title */
-            task_title: string;
+            task_title: string | null;
             /** Operation Type */
             operation_type: string;
             /** Performed On */
@@ -2310,7 +2310,7 @@ export interface components {
         /** TaskCreate */
         TaskCreate: {
             /** Title */
-            title: string;
+            title?: string | null;
             /** Description */
             description?: string | null;
             /** Due Date */
@@ -2361,7 +2361,7 @@ export interface components {
              */
             id: string;
             /** Title */
-            title: string;
+            title: string | null;
             /** Description */
             description: string | null;
             /** Due Date */
@@ -2425,7 +2425,13 @@ export interface components {
              */
             id: string;
             /** Title */
-            title: string;
+            title: string | null;
+            /** Operation Type */
+            operation_type: string | null;
+            /** Planned Details */
+            planned_details: (components["schemas"]["TillageDetails"] | components["schemas"]["MechanicalWeedControlDetails"] | components["schemas"]["MulchingDetails"] | components["schemas"]["SowingDetails"] | components["schemas"]["FertilisationDetails"] | components["schemas"]["HarvestDetails"]) | null;
+            /** Farm Input Name */
+            farm_input_name: string | null;
         };
         /** TaskStageIn */
         TaskStageIn: {

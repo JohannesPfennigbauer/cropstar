@@ -482,7 +482,14 @@
         "groups": "Kulturgruppen",
         "crops": "Kulturen",
         "shown": "{n} angezeigt"
-      }
+      },
+      "pickField": "Strg+Klick: alle Schläge von Feldstück {number}",
+      "picked": "{n} Schlag ausgewählt | {n} Schläge ausgewählt",
+      "taskForPicked": "Aufgabe",
+      "clearPicked": "Auswahl aufheben",
+      "pickHint": "Strg+Klick wählt mehrere Schläge für eine gemeinsame Aufgabe.",
+      "multiHint": "Klick wählt Schläge aus und ab, auch in der Karte.",
+      "multiMode": "Mehrfachauswahl"
     },
     "landUseCategory": {
       "cereals": "Getreide",
@@ -510,8 +517,6 @@
       "nobody": "Niemand",
       "formerMember": "ehemaliges Mitglied",
       "overdue": "überfällig",
-      "assigneeHelp": "Zuständig sein können Admins und Mitarbeiter, weil nur sie Aufgaben erledigen.",
-      "doneHelp": "Für Arbeit, die schon passiert ist und nur festgehalten wird.",
       "createdBy": "Angelegt",
       "completedBy": "Erledigt",
       "emptyTitle": "Keine Aufgaben",
@@ -526,9 +531,9 @@
         "dueDate": "Fällig am",
         "priority": "Priorität",
         "assignee": "Zuständig",
-        "done": "Bereits erledigt",
         "areas": "Flächen",
-        "stage": "Status"
+        "stage": "Status",
+        "doneOn": "Erledigt am"
       },
       "priority": {
         "none": "Keine",
@@ -546,7 +551,8 @@
         "reopen": "Wieder öffnen",
         "discard": "Verwerfen",
         "restore": "Wiederherstellen",
-        "delete": "Löschen"
+        "delete": "Löschen",
+        "duplicate": "Duplizieren"
       },
       "did": {
         "complete": "Als erledigt markiert.",
@@ -583,15 +589,13 @@
         "area_not_found": "Eine der Flächen gibt es in diesem Betrieb nicht.",
         "operation_done": "Ein erledigter Schlag kann nicht entfernt werden. Öffne die Maßnahme dafür zuerst wieder.",
         "operation_needs_plots": "Eine Maßnahme braucht mindestens einen Schlag.",
-        "operation_fields_not_allowed": "Maßnahmen gelten nur für Schläge, nicht für Feldstücke."
+        "operation_fields_not_allowed": "Maßnahmen gelten nur für Schläge, nicht für Feldstücke.",
+        "title_required": "Eine allgemeine Aufgabe braucht einen Titel."
       },
       "newHint": "Was steht an? Titel genügt, alles andere ist optional.",
-      "fieldsGroup": "Feldstücke",
-      "plotsGroup": "Schläge",
       "plotRef": "Schlag {field}.{plot}",
       "wholeFarm": "Ganzer Betrieb",
       "searchAreas": "Suchen …",
-      "areasHelp": "Feldstücke und Schläge aus dem Erntejahr {year}. Ohne Fläche gilt die Aufgabe für den ganzen Betrieb.",
       "source": "Quelle",
       "importedFrom": "Importiert aus farmdok am {date}",
       "board": {
@@ -611,8 +615,10 @@
         "clearPlot": "Filter entfernen",
         "archive": "Archiv ({n})",
         "archiveEmpty": "Noch nichts archiviert.",
-        "hint": "Klick: in den nächsten Status · Doppelklick oder Stift: bearbeiten · Erledigtes wandert nach 30 Minuten ins Archiv.",
+        "hint": "Klick: in den nächsten Status · Ziehen: Status oder Woche ändern · Doppelklick oder Stift: bearbeiten · Erledigtes wandert nach 30 Minuten ins Archiv.",
         "cardLabel": "{task}: Klick schiebt weiter, Doppelklick öffnet",
+        "addHere": "Neue Aufgabe: {stage}, {lane}",
+        "priority": "Priorität: {priority}",
         "edit": "Bearbeiten"
       },
       "stages": {
@@ -630,7 +636,26 @@
           "empty": "Jeder Status braucht einen Namen.",
           "duplicate": "Zwei Status heißen gleich."
         }
-      }
+      },
+      "optional": "optional",
+      "me": "Ich",
+      "untitled": "Aufgabe",
+      "when": {
+        "label": "Schnellwahl Fälligkeit",
+        "today": "Heute",
+        "tomorrow": "Morgen",
+        "thisWeek": "Diese Woche",
+        "nextWeek": "Nächste Woche",
+        "yesterday": "Gestern"
+      },
+      "copyOf": "Kopie von „{task}“ – anpassen und anlegen",
+      "quick": {
+        "label": "Schnelleingabe",
+        "placeholder": "Was ist zu tun?",
+        "hint": "Enter: als Aufgabe anlegen · Esc: abbrechen",
+        "more": "Im Formular weiter"
+      },
+      "descriptionPlaceholder": "Beschreibung (optional)"
     },
     "roles": {
       "admin": "Admin",
@@ -958,7 +983,6 @@
       "anyKind": "Jede Art",
       "kindHelp": "Eine Maßnahme gilt für Schläge: pro Schlag entsteht ein Eintrag im Maßnahmenprotokoll.",
       "planned": "Plan",
-      "plannedHelp": "Was geplant ist. Wird für jeden Schlag übernommen und lässt sich dort anpassen. Mengen immer je Hektar.",
       "actual": "Ist",
       "performedOn": "Ausgeführt am",
       "needsPlot": "Eine Maßnahme braucht mindestens einen Schlag.",

@@ -10,6 +10,7 @@ from collections import defaultdict
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Any
 
 import shapely
 from geoalchemy2 import WKBElement
@@ -24,6 +25,7 @@ from cropstar_api.eama import AreaDeclaration
 from cropstar_api.geometry import from_ama_geojson
 from cropstar_api.models import (
     AreaSource,
+    FarmInput,
     Field,
     HarvestYearLock,
     Operation,
@@ -34,10 +36,14 @@ from cropstar_api.models import (
 )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, eq=False)
 class TaskRef:
     id: uuid.UUID
-    title: str
+    title: str | None
+    # An Operation without a title is named by its type and a detail of its plan.
+    operation_type: str | None
+    planned_details: Mapping[str, Any] | None
+    farm_input_name: str | None
 
 
 @dataclass(frozen=True)
@@ -64,25 +70,48 @@ def current_areas(db: Session, farm_id: uuid.UUID, harvest_year: int) -> Current
     field_ids = [f.id for f in fields]
     plot_ids = [p.id for p in plots]
     references = [
-        select(task_fields.c.field_id, Task.id, Task.title)
+        select(
+            task_fields.c.field_id, Task.id, Task.title, Task.operation_type, Task.planned_details
+        )
         .join(Task, Task.id == task_fields.c.task_id)
         .where(task_fields.c.field_id.in_(field_ids)),
-        select(task_plots.c.plot_id, Task.id, Task.title)
+        select(task_plots.c.plot_id, Task.id, Task.title, Task.operation_type, Task.planned_details)
         .join(Task, Task.id == task_plots.c.task_id)
         .where(task_plots.c.plot_id.in_(plot_ids)),
-        select(Operation.plot_id, Task.id, Task.title)
+        select(Operation.plot_id, Task.id, Task.title, Task.operation_type, Task.planned_details)
         .join(Task, Task.id == Operation.task_id)
         .where(Operation.plot_id.in_(plot_ids)),
     ]
-    tasks: dict[uuid.UUID, set[TaskRef]] = defaultdict(set)
-    for query in references:
-        for area_id, task_id, title in db.execute(query):
-            tasks[area_id].add(TaskRef(task_id, title))
+    rows = [row for query in references for row in db.execute(query)]
+    input_ids = {
+        uuid.UUID(planned["farm_input_id"])
+        for *_, planned in rows
+        if planned and planned.get("farm_input_id")
+    }
+    input_names = (
+        dict(db.execute(select(FarmInput.id, FarmInput.name).where(FarmInput.id.in_(input_ids))))
+        if input_ids
+        else {}
+    )
+    by_area: dict[uuid.UUID, dict[uuid.UUID, TaskRef]] = defaultdict(dict)
+    for area_id, task_id, title, operation_type, planned in rows:
+        input_id = (planned or {}).get("farm_input_id")
+        by_area[area_id][task_id] = TaskRef(
+            task_id,
+            title,
+            operation_type,
+            planned,
+            input_names.get(uuid.UUID(input_id)) if input_id else None,
+        )
+    tasks = {area: set(refs.values()) for area, refs in by_area.items()}
     locked = db.get(HarvestYearLock, (farm_id, harvest_year)) is not None
     return CurrentAreas(
         fields,
         plots,
-        {area: sorted(refs, key=lambda r: (r.title, r.id)) for area, refs in tasks.items()},
+        {
+            area: sorted(refs, key=lambda r: (r.title or r.operation_type or "", r.id))
+            for area, refs in tasks.items()
+        },
         locked,
     )
 

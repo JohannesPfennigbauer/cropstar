@@ -30,11 +30,10 @@ test('plots, an Operation on two of them, its log, and a locked season', async (
   await page.getByTestId('new-task').click()
   const editor = page.getByRole('dialog', { name: 'Neue Aufgabe' })
   await editor.getByLabel('Titel').fill('Gülle ausbringen')
-  await editor.getByTestId('operation-type').click()
-  await page.getByRole('option', { name: 'Düngung' }).click()
+  await editor.getByTestId('operation-type').getByRole('radio', { name: 'Düngung' }).click()
   await editor.getByTestId('task-areas').click()
-  await page.getByRole('option', { name: 'Schlag 1.1 · Winterroggen' }).click()
-  await page.getByRole('option', { name: 'Schlag 2.1 · Sonnenblumen' }).click()
+  await page.getByRole('option', { name: /^1\.1 .*· Winterroggen$/ }).click()
+  await page.getByRole('option', { name: /^2\.1 .*· Sonnenblumen$/ }).click()
   // A click outside closes the multi-select once its opening has settled.
   await expect(async () => {
     await editor.getByRole('heading', { name: 'Neue Aufgabe' }).click()
@@ -51,6 +50,30 @@ test('plots, an Operation on two of them, its log, and a locked season', async (
 
   const card = page.getByTestId('task-card').filter({ hasText: 'Gülle ausbringen' })
   await expect(card.getByTestId('operation-badge')).toHaveText('Düngung · 0/2')
+
+  // An Operation needs no title: the type names the task. Plots are found by number, Field or crop.
+  await page.getByTestId('new-task').click()
+  await editor.getByTestId('operation-type').getByRole('radio', { name: 'Bodenbearbeitung' }).click()
+  await expect(editor.getByLabel('Titel')).toHaveAttribute('placeholder', 'Bodenbearbeitung')
+  await editor.getByTestId('task-areas').click()
+  await expect(page.getByRole('option', { name: /^\d/ }).first()).toHaveText(/^1\.1 .*· Winterroggen$/)
+  await page.getByRole('option', { name: /^1\.1 / }).click()
+  await expect(async () => {
+    await editor.getByRole('heading', { name: 'Neue Aufgabe' }).click()
+    await expect(page.getByRole('listbox')).toBeHidden({ timeout: 500 })
+  }).toPass()
+  await editor.getByRole('button', { name: 'Anlegen' }).click()
+  await expect(page.getByTestId('task-card').filter({ hasText: 'Bodenbearbeitung' }).first()).toBeVisible()
+
+  // Duplicating keeps the plan and the Plots; only what differs needs changing.
+  await card.getByTestId('task-edit').click()
+  const original = page.getByRole('dialog', { name: 'Aufgabe' })
+  await original.getByTestId('duplicate-task').click()
+  const copy = page.getByRole('dialog', { name: 'Neue Aufgabe' })
+  await expect(copy).toContainText('Kopie von „Gülle ausbringen“')
+  await copy.getByLabel('Titel').fill('Gülle nachlegen')
+  await copy.getByRole('button', { name: 'Anlegen' }).click()
+  await expect(page.getByTestId('task-card').filter({ hasText: 'Gülle nachlegen' }).getByTestId('operation-badge')).toHaveText('Düngung · 0/2')
 
   // Planned → Open → In progress; the next click records what really happened.
   const toasts = page.getByRole('region', { name: /Notifications/ })
@@ -80,6 +103,18 @@ test('plots, an Operation on two of them, its log, and a locked season', async (
   await expect(page.getByTestId('nutrients-applied')).toContainText('≙ 63,2 kg N (38,5 jahreswirksam) · 25 kg P₂O₅ · 124,9 kg K₂O je ha')
   await expect(page.getByTestId('nutrients-applied')).toContainText('Richtwert · RSD, 8. Auflage')
   const plotPage = page.url()
+
+  // Ctrl+click adds Plots to the open one, in the list as on the map; they get one Task together.
+  await page.getByTestId('plot-row').filter({ hasText: 'Sonnenblumen' }).click({ modifiers: ['ControlOrMeta'] })
+  await expect(page.getByTestId('picked-bar')).toContainText('2 Schläge ausgewählt')
+  await expect(page.getByTestId('plot-panel')).toBeHidden()
+  await page.getByTestId('task-for-picked').click()
+  const forPicked = page.getByRole('dialog', { name: 'Neue Aufgabe' })
+  await expect(forPicked.getByTestId('task-areas')).toContainText(/1\.1 .*Winterroggen/)
+  await expect(forPicked.getByTestId('task-areas')).toContainText(/2\.1 .*Sonnenblumen/)
+  await forPicked.getByLabel('Titel').fill('Feldbegehung')
+  await forPicked.getByRole('button', { name: 'Anlegen' }).click()
+  await expect(page.getByTestId('picked-bar')).not.toContainText('ausgewählt')
 
   // The season is closed: everything referring to it becomes read-only.
   await page.getByRole('link', { name: 'Betrieb', exact: true }).click()

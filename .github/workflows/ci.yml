@@ -67,7 +67,7 @@ jobs:
 
       - run: uv run mypy
 
-      - run: uv run pytest
+      - run: uv run pytest -n 4
 
   api-client:
     name: API client up to date

@@ -98,7 +98,10 @@ _Avoid_: Estimated geometry
 **Task** (de: _Aufgabe_):
 Any piece of work on a Farm that someone intends to do or has done. It may refer to any
 number of Fields and Plots, or to none; if it refers to any, they all share one Harvest
-Year. A Task recorded after the fact is created as Done.
+Year. A Task recorded after the fact is created as Done. A general Task needs a title; a Task
+with an Operation Type may go without one and is then named by its type and the telling
+detail of its plan: seed or fertiliser, else implement, material, purpose or product
+("Bodenbearbeitung · Grubber", "Düngung · Rindergülle").
 _Avoid_: Todo, Job, Auftrag
 
 **Status** (de: _Status_):

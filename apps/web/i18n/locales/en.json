@@ -482,7 +482,14 @@
         "groups": "Crop groups",
         "crops": "Crops",
         "shown": "{n} shown"
-      }
+      },
+      "pickField": "Ctrl+click: all plots of field {number}",
+      "picked": "{n} plot picked | {n} plots picked",
+      "taskForPicked": "Task",
+      "clearPicked": "Clear selection",
+      "pickHint": "Ctrl+click picks several plots for a shared task.",
+      "multiHint": "Click picks and unpicks plots, on the map too.",
+      "multiMode": "Multi-select"
     },
     "landUseCategory": {
       "cereals": "Cereals",
@@ -510,8 +517,6 @@
       "nobody": "Nobody",
       "formerMember": "former member",
       "overdue": "overdue",
-      "assigneeHelp": "Admins and workers can be responsible, because only they complete tasks.",
-      "doneHelp": "For work that already happened and is only being recorded.",
       "createdBy": "Created",
       "completedBy": "Done",
       "emptyTitle": "No tasks",
@@ -526,9 +531,9 @@
         "dueDate": "Due",
         "priority": "Priority",
         "assignee": "Responsible",
-        "done": "Already done",
         "areas": "Areas",
-        "stage": "Status"
+        "stage": "Status",
+        "doneOn": "Done on"
       },
       "priority": {
         "none": "None",
@@ -546,7 +551,8 @@
         "reopen": "Reopen",
         "discard": "Discard",
         "restore": "Restore",
-        "delete": "Delete"
+        "delete": "Delete",
+        "duplicate": "Duplicate"
       },
       "did": {
         "complete": "Marked as done.",
@@ -583,15 +589,13 @@
         "area_not_found": "One of the areas does not exist on this farm.",
         "operation_done": "A completed plot cannot be removed. Reopen its operation first.",
         "operation_needs_plots": "An operation needs at least one plot.",
-        "operation_fields_not_allowed": "Operations apply to plots only, not to fields."
+        "operation_fields_not_allowed": "Operations apply to plots only, not to fields.",
+        "title_required": "A general task needs a title."
       },
       "newHint": "What needs doing? A title is enough; everything else is optional.",
-      "fieldsGroup": "Fields",
-      "plotsGroup": "Plots",
       "plotRef": "Plot {field}.{plot}",
       "wholeFarm": "Whole farm",
       "searchAreas": "Search …",
-      "areasHelp": "Fields and plots of harvest year {year}. Without an area, the task is for the whole farm.",
       "source": "Source",
       "importedFrom": "Imported from farmdok on {date}",
       "board": {
@@ -611,8 +615,10 @@
         "clearPlot": "Remove filter",
         "archive": "Archive ({n})",
         "archiveEmpty": "Nothing archived yet.",
-        "hint": "Click: next status · Double click or pencil: edit · Done tasks move to the archive after 30 minutes.",
+        "hint": "Click: next status · Drag: change status or week · Double click or pencil: edit · Done tasks move to the archive after 30 minutes.",
         "cardLabel": "{task}: click moves it on, double click opens it",
+        "addHere": "New task: {stage}, {lane}",
+        "priority": "Priority: {priority}",
         "edit": "Edit"
       },
       "stages": {
@@ -630,7 +636,26 @@
           "empty": "Every status needs a name.",
           "duplicate": "Two statuses have the same name."
         }
-      }
+      },
+      "optional": "optional",
+      "me": "Me",
+      "untitled": "Task",
+      "when": {
+        "label": "Quick due date",
+        "today": "Today",
+        "tomorrow": "Tomorrow",
+        "thisWeek": "This week",
+        "nextWeek": "Next week",
+        "yesterday": "Yesterday"
+      },
+      "copyOf": "Copy of “{task}” – adjust and create",
+      "quick": {
+        "label": "Quick entry",
+        "placeholder": "What needs doing?",
+        "hint": "Enter: create as task · Esc: cancel",
+        "more": "Continue in the form"
+      },
+      "descriptionPlaceholder": "Description (optional)"
     },
     "roles": {
       "admin": "Admin",
@@ -958,7 +983,6 @@
       "anyKind": "Any kind",
       "kindHelp": "An operation applies to plots: each plot gets its own entry in the operation log.",
       "planned": "Plan",
-      "plannedHelp": "What is planned. Copied to every plot, where it can be adjusted. Amounts always per hectare.",
       "actual": "Actual",
       "performedOn": "Done on",
       "needsPlot": "An operation needs at least one plot.",

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { PlotFilter, PlotGroup } from '~/utils/plot-filter'
 
-definePageMeta({ layout: 'app' })
+// Wide: on large screens the map takes the extra width, the list keeps its own.
+definePageMeta({ layout: 'app', wide: true })
 
 const { t } = useI18n()
 const api = useApi()
@@ -55,6 +56,66 @@ function select(id: string | null) {
 }
 
 const hovered = ref<string | null>(null)
+
+// ── Several Plots at once: Ctrl+click (or multi-select mode) in the list or on the map ──
+// One click marks a single Plot and opens it; picking several closes it and offers a shared Task.
+const picked = ref<string[]>([])
+const multiMode = ref(false)
+const pickedPlots = computed(() => (data.value?.plots.features ?? []).filter(f => picked.value.includes(f.id)))
+const pickedArea = computed(() => pickedPlots.value.reduce((sum, f) => sum + f.properties.declared_area_ha, 0))
+const taskOpen = ref(false)
+// Bumped when a Task was created for picked Plots, so an open Plot panel shows it.
+const panelVersion = ref(0)
+function onPickedTaskCreated() {
+  clearPicked()
+  panelVersion.value++
+}
+
+function setPicked(ids: string[]) {
+  picked.value = ids
+  // The open Plot joins the picks; a panel for one of several would mislead.
+  if (selected.value) select(null)
+}
+
+function pick(id: string) {
+  const current = picked.value.length ? picked.value : selected.value ? [selected.value] : []
+  setPicked(current.includes(id) ? current.filter(p => p !== id) : [...current, id])
+}
+
+/** All of a Field's shown Plots, or none when they are all picked already. */
+function pickField(plotIds: string[]) {
+  const current = picked.value.length ? picked.value : selected.value ? [selected.value] : []
+  const all = plotIds.every(id => current.includes(id))
+  setPicked(all ? current.filter(id => !plotIds.includes(id)) : [...new Set([...current, ...plotIds])])
+}
+
+const isMulti = (event: MouseEvent) => multiMode.value || event.ctrlKey || event.metaKey
+
+function onPlotClick(event: MouseEvent, id: string) {
+  if (isMulti(event)) return pick(id)
+  picked.value = []
+  select(id)
+}
+
+function onFieldClick(event: MouseEvent, plotIds: string[]) {
+  if (isMulti(event)) pickField(plotIds)
+}
+
+function onMapPlot(id: string) {
+  if (multiMode.value) return pick(id)
+  picked.value = []
+  select(id)
+}
+
+function clearPicked() {
+  picked.value = []
+  multiMode.value = false
+}
+
+// Picks belong to one Harvest Year.
+watch(harvestYear, () => {
+  picked.value = []
+})
 
 // One line for the year: imported areas may mix borrowed geometry and none at all.
 const provenance = computed(() => {
@@ -156,7 +217,7 @@ watch(selected, async (id) => {
 
     <div
       v-else
-      class="grid gap-6 lg:h-[calc(100dvh-9rem)] lg:grid-cols-2"
+      class="grid gap-6 lg:h-[calc(100dvh-9rem)] lg:grid-cols-[30rem_minmax(0,1fr)] 2xl:grid-cols-[34rem_minmax(0,1fr)]"
     >
       <section class="flex min-h-0 min-w-0 flex-col">
         <div class="flex items-center justify-between gap-3">
@@ -214,12 +275,66 @@ watch(selected, async (id) => {
           class="mt-3"
         />
 
-        <div class="mt-5 min-h-0 flex-1 space-y-5 overflow-y-auto pr-1">
+        <div
+          v-if="data && data.plots.features.length"
+          class="mt-3 flex min-h-9 items-center gap-2 rounded-lg px-1 text-sm"
+          :class="{ 'border border-primary/40 bg-primary/5 px-3': picked.length || multiMode }"
+          data-testid="picked-bar"
+        >
+          <span
+            v-if="picked.length"
+            class="min-w-0 flex-1 truncate"
+          >
+            {{ t('app.plots.picked', picked.length) }} · {{ hectares(pickedArea) }}
+          </span>
+          <span
+            v-else
+            class="min-w-0 flex-1 truncate text-xs text-dimmed"
+          >
+            {{ multiMode ? t('app.plots.multiHint') : t('app.plots.pickHint') }}
+          </span>
+          <UButton
+            v-if="picked.length"
+            size="xs"
+            icon="i-lucide-plus"
+            :label="t('app.plots.taskForPicked')"
+            data-testid="task-for-picked"
+            @click="taskOpen = true"
+          />
+          <UButton
+            size="xs"
+            color="neutral"
+            :variant="multiMode ? 'soft' : 'ghost'"
+            icon="i-lucide-list-checks"
+            :label="multiMode || picked.length ? undefined : t('app.plots.multiMode')"
+            :aria-label="t('app.plots.multiMode')"
+            :aria-pressed="multiMode"
+            :title="t('app.plots.multiMode')"
+            data-testid="multi-mode"
+            @click="multiMode = !multiMode"
+          />
+          <UButton
+            v-if="picked.length || multiMode"
+            size="xs"
+            color="neutral"
+            variant="ghost"
+            icon="i-lucide-x"
+            :aria-label="t('app.plots.clearPicked')"
+            @click="clearPicked"
+          />
+        </div>
+
+        <div class="mt-3 min-h-0 flex-1 space-y-5 overflow-y-auto pr-1">
           <div
             v-for="group in groups"
             :key="group.field.id"
           >
-            <div class="flex items-baseline justify-between gap-3 border-b border-default pb-1.5">
+            <div
+              class="flex items-baseline justify-between gap-3 border-b border-default pb-1.5"
+              :class="{ 'cursor-pointer': multiMode }"
+              :title="t('app.plots.pickField', { number: group.field.number })"
+              @click="onFieldClick($event, group.plots.map(p => p.id))"
+            >
               <h2
                 class="flex min-w-0 items-baseline gap-2 text-sm"
                 :aria-label="[t('app.plots.field', { number: group.field.number }), group.field.name].filter(Boolean).join(' · ')"
@@ -238,46 +353,51 @@ watch(selected, async (id) => {
                 :key="plot.id"
                 :data-plot-id="plot.id"
               >
-                <button
-                  type="button"
-                  class="flex w-full items-center gap-3 rounded-md px-2 py-2 text-left transition-colors"
-                  :class="selected === plot.id ? 'bg-accented' : hovered === plot.id ? 'bg-elevated' : 'hover:bg-elevated'"
-                  :aria-expanded="selected === plot.id"
-                  data-testid="plot-row"
-                  @click="select(plot.id)"
-                  @mouseenter="hovered = plot.id"
-                  @mouseleave="hovered = null"
-                  @focus="hovered = plot.id"
-                  @blur="hovered = null"
-                >
-                  <span
-                    class="size-3 shrink-0 rounded-sm"
-                    :style="{ backgroundColor: landUseColor(plot.land_use_category) }"
-                    aria-hidden="true"
-                  />
-                  <span class="min-w-0 flex-1 truncate text-sm">
-                    <span class="font-medium text-highlighted">
-                      <span class="tabular-nums">{{ plot.number }}:</span> {{ landUseLabel(plot.land_use_name) }}
+                <div class="flex items-center">
+                  <button
+                    type="button"
+                    class="flex min-w-0 flex-1 items-center gap-3 rounded-md px-2 py-2 text-left transition-colors"
+                    :class="picked.includes(plot.id) ? 'bg-primary/15 ring-1 ring-primary/40' : selected === plot.id ? 'bg-accented' : hovered === plot.id ? 'bg-elevated' : 'hover:bg-elevated'"
+                    :aria-expanded="selected === plot.id"
+                    :aria-pressed="picked.length ? picked.includes(plot.id) : undefined"
+                    data-testid="plot-row"
+                    @click="onPlotClick($event, plot.id)"
+                    @mouseenter="hovered = plot.id"
+                    @mouseleave="hovered = null"
+                    @focus="hovered = plot.id"
+                    @blur="hovered = null"
+                  >
+                    <span
+                      class="size-3 shrink-0 rounded-sm"
+                      :style="{ backgroundColor: landUseColor(plot.land_use_category) }"
+                      aria-hidden="true"
+                    />
+                    <span class="min-w-0 flex-1 truncate text-sm">
+                      <span class="font-medium text-highlighted">
+                        <span class="tabular-nums">{{ plot.number }}:</span> {{ landUseLabel(plot.land_use_name) }}
+                      </span>
+                      <span
+                        v-if="plot.provenance.source === 'borrowed'"
+                        class="text-xs text-muted"
+                      > · {{ t('app.plots.provisional') }}</span>
+                      <span
+                        v-else-if="plot.provenance.source === 'none'"
+                        class="text-xs text-muted"
+                      > · {{ t('app.plots.noGeometry') }}</span>
                     </span>
-                    <span
-                      v-if="plot.provenance.source === 'borrowed'"
-                      class="text-xs text-muted"
-                    > · {{ t('app.plots.provisional') }}</span>
-                    <span
-                      v-else-if="plot.provenance.source === 'none'"
-                      class="text-xs text-muted"
-                    > · {{ t('app.plots.noGeometry') }}</span>
-                  </span>
-                  <span class="shrink-0 text-sm tabular-nums text-toned">
-                    {{ hectares(plot.declared_area_ha) }}
-                  </span>
-                  <UIcon
-                    :name="selected === plot.id ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
-                    class="size-4 shrink-0 text-muted"
-                  />
-                </button>
+                    <span class="shrink-0 text-sm tabular-nums text-toned">
+                      {{ hectares(plot.declared_area_ha) }}
+                    </span>
+                    <UIcon
+                      :name="picked.includes(plot.id) ? 'i-lucide-check' : selected === plot.id ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
+                      class="size-4 shrink-0"
+                      :class="picked.includes(plot.id) ? 'text-primary' : 'text-muted'"
+                    />
+                  </button>
+                </div>
                 <AppPlotPanel
                   v-if="selected === plot.id"
+                  :key="panelVersion"
                   class="mt-1 mb-3 ml-2"
                   :farm-id="farm.id"
                   :plot="plot"
@@ -296,12 +416,24 @@ watch(selected, async (id) => {
           :fields="data.fields"
           :hovered-id="hovered"
           :selected-id="selected"
+          :picked-ids="picked"
           @hover="hovered = $event"
-          @select="select"
+          @select="onMapPlot"
+          @pick="pick"
         />
       </section>
     </div>
 
+    <AppTaskEditor
+      v-if="farm"
+      v-model:open="taskOpen"
+      :farm-id="farm.id"
+      :task="null"
+      :members="members ?? []"
+      :harvest-year="harvestYear"
+      :preset-plot-ids="picked"
+      @changed="onPickedTaskCreated"
+    />
     <AppAreaUploadDialog
       v-if="isAdmin"
       v-model:open="uploadOpen"

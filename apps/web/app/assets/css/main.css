@@ -74,6 +74,11 @@ h3 {
   padding-inline: 1.5rem;
 }
 
+/* The app header, and pages with a map, use the whole screen width. */
+.container-page.container-wide {
+  max-width: none;
+}
+
 @media (min-width: 1024px) {
   .container-page {
     padding-inline: 2.5rem;

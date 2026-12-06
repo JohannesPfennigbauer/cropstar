@@ -10,6 +10,7 @@ const props = defineProps<{ farmId: string, plot: Plot, members: Schemas['Member
 const emit = defineEmits<{ changed: [] }>()
 
 const { t } = useI18n()
+const taskName = useTaskName()
 const api = useApi()
 const localePath = useLocalePath()
 const { moment } = useFormat()
@@ -48,13 +49,20 @@ const source = computed(() => t(`app.plots.sourceValue.${props.plot.provenance.s
   from: props.plot.provenance.borrowed_from_year
 }))
 
+// An Operation in the log: its type and the Task's title, or type and implement without one.
+function logTitle(entry: Schemas['OperationLogEntry']): string {
+  const kind = t(`app.operationTypes.${entry.operation_type}`)
+  if (entry.task_title) return `${kind} · ${entry.task_title}`
+  return taskName({ title: null, operation_type: entry.operation_type, details: entry.actual_details, inputName: entry.actual_input?.farm_input.name })
+}
+
 // Activities: Open Tasks and the Operation Log of this Plot, shown as a spiral (default) or a table.
 const activities = computed<Activity[]>(() => [
   ...(tasks.value ?? []).map(task => ({
     key: `task-${task.id}`,
     done: false,
     date: task.due_date,
-    title: task.title,
+    title: taskName(task),
     detail: task.operation_type ? t(`app.operationTypes.${task.operation_type}`) : '',
     operationType: task.operation_type,
     priority: task.priority,
@@ -66,7 +74,7 @@ const activities = computed<Activity[]>(() => [
     done: true,
     // An Operation recorded without a day counts on the day it was completed.
     date: entry.performed_on ?? entry.completed_at?.slice(0, 10) ?? null,
-    title: `${t(`app.operationTypes.${entry.operation_type}`)} · ${entry.task_title}`,
+    title: logTitle(entry),
     detail: summary(entry.actual_details, entry.actual_input),
     operationType: entry.operation_type,
     priority: 'none' as const,
@@ -79,7 +87,7 @@ const earlier = computed<Activity[]>(() => (earlierLog.value ?? []).map(entry =>
   key: `earlier-${entry.operation_id}`,
   done: true,
   date: entry.performed_on ?? entry.completed_at?.slice(0, 10) ?? null,
-  title: `${t(`app.operationTypes.${entry.operation_type}`)} · ${entry.task_title}`,
+  title: logTitle(entry),
   detail: summary(entry.actual_details, entry.actual_input),
   operationType: entry.operation_type,
   priority: 'none' as const,

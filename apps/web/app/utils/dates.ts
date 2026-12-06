@@ -21,6 +21,16 @@ export function weekStartIso(iso: string): string {
   return addDaysIso(iso, -weekday)
 }
 
+/**
+ * The due date when a Task is moved into the week starting `weekStart`: the same weekday as
+ * before (Sunday, the last day of the week, for undated Tasks), but never before today.
+ */
+export function dueInWeek(due: string | null, weekStart: string, today: string): string {
+  const weekday = due ? (new Date(`${due}T00:00:00Z`).getUTCDay() + 6) % 7 : 6
+  const moved = addDaysIso(weekStart, weekday)
+  return moved < today ? today : moved
+}
+
 /** The ISO calendar week number (KW) of a date. */
 export function isoWeek(iso: string): number {
   // The week's Thursday decides the year, and week 1 holds January 4th.

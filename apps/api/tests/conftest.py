@@ -2,6 +2,7 @@ import os
 from collections.abc import Iterator
 
 import pytest
+from argon2 import PasswordHasher
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, make_url, text
 from sqlalchemy.exc import OperationalError
@@ -23,10 +24,25 @@ TEST_DATABASE_URL = os.environ.get(
 )
 
 
+@pytest.fixture(autouse=True, scope="session")
+def _cheap_password_hashes() -> Iterator[None]:
+    """Production argon2 parameters cost about 50 ms per hash, which dominated the test run."""
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(
+            "cropstar_api.auth.provider.PasswordHasher",
+            lambda: PasswordHasher(time_cost=1, memory_cost=8, parallelism=1),
+        )
+        yield
+
+
 @pytest.fixture(scope="session")
 def database_url() -> Iterator[str]:
-    """A freshly created, fully migrated test database, dropped after the session."""
+    """A freshly created, fully migrated test database, dropped after the session.
+    With pytest-xdist every worker gets its own."""
     url = make_url(TEST_DATABASE_URL)
+    worker = os.environ.get("PYTEST_XDIST_WORKER")
+    if worker:
+        url = url.set(database=f"{url.database}_{worker}")
     admin = create_engine(url.set(database="postgres"), isolation_level="AUTOCOMMIT")
     try:
         with admin.connect() as connection:

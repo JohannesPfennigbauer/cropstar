@@ -29,15 +29,18 @@ const props = withDefaults(defineProps<{
   fields?: AreaCollection | null
   selectedId?: string | null
   hoveredId?: string | null
+  // Plots picked for a Task, e.g. with Ctrl+click.
+  pickedIds?: string[]
   // Areas about to disappear, drawn as dashed outlines.
   removed?: AreaCollection | null
   // Replaces the Land Use legend when features carry their own colour.
   legendItems?: { label: string, color: string }[] | null
-}>(), { fields: null, selectedId: null, hoveredId: null, removed: null, legendItems: null })
+}>(), { fields: null, selectedId: null, hoveredId: null, pickedIds: () => [], removed: null, legendItems: null })
 
 const emit = defineEmits<{
   hover: [id: string | null]
   select: [id: string]
+  pick: [id: string]
 }>()
 
 const { t } = useI18n()
@@ -125,7 +128,7 @@ function focusSelected() {
   if (map && ready && box) map.fitBounds(box, { padding: 80, maxZoom: 16.5, animate: true })
 }
 
-function setState(id: string | null | undefined, key: 'hover' | 'selected', value: boolean) {
+function setState(id: string | null | undefined, key: 'hover' | 'selected' | 'picked', value: boolean) {
   if (map && ready && id) map.setFeatureState({ source: 'plots', id }, { [key]: value })
 }
 
@@ -181,6 +184,7 @@ onMounted(() => {
         'fill-color': ['get', 'color'],
         'fill-opacity': ['case',
           ['boolean', ['feature-state', 'selected'], false], 0.7,
+          ['boolean', ['feature-state', 'picked'], false], 0.7,
           ['boolean', ['feature-state', 'hover'], false], 0.6,
           0.38]
       }
@@ -192,10 +196,12 @@ onMounted(() => {
       paint: {
         'line-color': ['case',
           ['boolean', ['feature-state', 'selected'], false], '#f5f2e9',
+          ['boolean', ['feature-state', 'picked'], false], '#f5f2e9',
           ['boolean', ['feature-state', 'hover'], false], '#f5f2e9',
           ['get', 'color']],
         'line-width': ['case',
           ['boolean', ['feature-state', 'selected'], false], 3,
+          ['boolean', ['feature-state', 'picked'], false], 4,
           ['boolean', ['feature-state', 'hover'], false], 3,
           1.5]
       }
@@ -231,13 +237,17 @@ onMounted(() => {
     })
     map.on('click', 'plots-fill', (event) => {
       const id = event.features?.[0]?.id
-      if (typeof id === 'string') emit('select', id)
+      if (typeof id !== 'string') return
+      const { ctrlKey, metaKey, shiftKey } = event.originalEvent
+      if (ctrlKey || metaKey || shiftKey) emit('pick', id)
+      else emit('select', id)
     })
 
     ready = true
     applyBasemap(basemap.value)
     setState(props.selectedId, 'selected', true)
     setState(props.hoveredId, 'hover', true)
+    for (const id of props.pickedIds) setState(id, 'picked', true)
     fit(false)
     if (props.selectedId) focusSelected()
   })
@@ -272,11 +282,16 @@ watch(() => props.hoveredId, (now, before) => {
   setState(before, 'hover', false)
   setState(now, 'hover', true)
 })
+watch(() => props.pickedIds, (now, before) => {
+  for (const id of before ?? []) setState(id, 'picked', false)
+  for (const id of now) setState(id, 'picked', true)
+})
 watch(() => props.selectedId, (now, before) => {
   setState(before, 'selected', false)
   setState(now, 'selected', true)
   if (now) focusSelected()
-  else fit(true, true)
+  // Closing the open Plot to pick several keeps the view where it is.
+  else if (!props.pickedIds.length) fit(true, true)
 })
 watch(basemap, applyBasemap)
 </script>

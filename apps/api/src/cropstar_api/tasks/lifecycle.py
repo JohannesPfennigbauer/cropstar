@@ -104,6 +104,12 @@ class MixedHarvestYearsError(TaskError):
     code = "mixed_harvest_years"
 
 
+class TitleRequiredError(TaskError):
+    """A general Task is only its title; an Operation is named by its type and details."""
+
+    code = "title_required"
+
+
 class UnknownOperationTypeError(TaskError):
     code = "unknown_operation_type"
 
@@ -156,7 +162,7 @@ class OperationDoneError(TaskError):
 
 @dataclass(frozen=True)
 class NewTask:
-    title: str
+    title: str | None
     description: str | None = None
     due_date: date | None = None
     priority: Priority = Priority.NONE
@@ -210,6 +216,8 @@ class TaskLifecycle:
 
     def create(self, actor: Actor, farm_id: uuid.UUID, new: NewTask) -> Task:
         self._require(actor, Action.CREATE_TASK, None)
+        if new.operation_type is None and not new.title:
+            raise TitleRequiredError
         if new.done:
             self._require(actor, Action.COMPLETE_TASK, None)
         if new.operation_type is not None:
@@ -257,6 +265,8 @@ class TaskLifecycle:
             raise ValueError(f"Not editable: {sorted(unknown)}")
         task = self._get(farm_id, task_id)
         self._require(actor, Action.EDIT_TASK, task)
+        if "title" in changes and not changes["title"] and task.operation_type is None:
+            raise TitleRequiredError
         if "planned_details" in changes:
             changes = changes | {
                 "planned_details": self._stored_details(

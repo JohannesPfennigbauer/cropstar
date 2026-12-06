@@ -223,7 +223,18 @@ def test_removing_a_plot_with_tasks_is_refused_and_names_the_tasks(farm: Farm) -
     assert preview["blockers"] == ["removes_referenced_areas"]
     removed = [f for f in preview["current_plots"]["features"] if f["properties"]["removed"]]
     assert [(f["id"], f["properties"]["tasks"]) for f in removed] == [
-        (plots[2, 2], [{"id": task["id"], "title": "Zaun reparieren"}])
+        (
+            plots[2, 2],
+            [
+                {
+                    "id": task["id"],
+                    "title": "Zaun reparieren",
+                    "operation_type": None,
+                    "planned_details": None,
+                    "farm_input_name": None,
+                }
+            ],
+        )
     ]
     assert (applied.status_code, applied.json()["detail"]) == (409, "removes_referenced_areas")
     assert len(areas_of(farm.admin, farm, "plots", 2026)) == 4

@@ -26,6 +26,7 @@ from cropstar_api.farms import FarmMembership
 from cropstar_api.geometry import ama_geojson_to_wgs84, to_wgs84_geojson
 from cropstar_api.land_use import LandUseCategory, land_use_category
 from cropstar_api.models import Field, Membership, Plot
+from cropstar_api.operation_details import OperationDetails, from_stored
 from cropstar_api.policy import Action, Actor, decide
 from cropstar_api.routes.areas import MultiPolygon
 
@@ -149,7 +150,10 @@ class UploadedPlotCollection(BaseModel):
 
 class TaskRef(BaseModel):
     id: uuid.UUID
-    title: str
+    title: str | None
+    operation_type: str | None
+    planned_details: OperationDetails | None
+    farm_input_name: str | None
 
 
 class CurrentFieldProperties(BaseModel):
@@ -430,7 +434,16 @@ def _current_geometries(
 
 
 def _task_refs(refs: list[area_upload.TaskRef]) -> list[TaskRef]:
-    return [TaskRef(id=ref.id, title=ref.title) for ref in refs]
+    return [
+        TaskRef(
+            id=ref.id,
+            title=ref.title,
+            operation_type=ref.operation_type,
+            planned_details=from_stored(dict(ref.planned_details)) if ref.planned_details else None,
+            farm_input_name=ref.farm_input_name,
+        )
+        for ref in refs
+    ]
 
 
 def _require_permission(membership: Membership) -> None:

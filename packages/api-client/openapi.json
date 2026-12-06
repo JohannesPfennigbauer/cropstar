@@ -4094,7 +4094,14 @@
             "title": "Task Id"
           },
           "task_title": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Task Title"
           },
           "operation_type": {
@@ -6591,7 +6598,14 @@
             "title": "Task Id"
           },
           "task_title": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Task Title"
           },
           "operation_type": {
@@ -7451,9 +7465,16 @@
       "TaskCreate": {
         "properties": {
           "title": {
-            "type": "string",
-            "maxLength": 200,
-            "minLength": 1,
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Title"
           },
           "description": {
@@ -7585,9 +7606,6 @@
           }
         },
         "type": "object",
-        "required": [
-          "title"
-        ],
         "title": "TaskCreate"
       },
       "TaskFieldRef": {
@@ -7629,7 +7647,14 @@
             "title": "Id"
           },
           "title": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Title"
           },
           "description": {
@@ -7905,14 +7930,87 @@
             "title": "Id"
           },
           "title": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Title"
+          },
+          "operation_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operation Type"
+          },
+          "planned_details": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/TillageDetails"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MechanicalWeedControlDetails"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MulchingDetails"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SowingDetails"
+                  },
+                  {
+                    "$ref": "#/components/schemas/FertilisationDetails"
+                  },
+                  {
+                    "$ref": "#/components/schemas/HarvestDetails"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "type",
+                  "mapping": {
+                    "fertilisation": "#/components/schemas/FertilisationDetails",
+                    "harvest": "#/components/schemas/HarvestDetails",
+                    "mechanical_weed_control": "#/components/schemas/MechanicalWeedControlDetails",
+                    "mulching": "#/components/schemas/MulchingDetails",
+                    "sowing": "#/components/schemas/SowingDetails",
+                    "tillage": "#/components/schemas/TillageDetails"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Details"
+          },
+          "farm_input_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Farm Input Name"
           }
         },
         "type": "object",
         "required": [
           "id",
-          "title"
+          "title",
+          "operation_type",
+          "planned_details",
+          "farm_input_name"
         ],
         "title": "TaskRef"
       },

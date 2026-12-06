@@ -73,8 +73,13 @@ just db-up         # PostGIS on localhost:5432
 just api-dev       # migrate, then the API on http://localhost:8000 (docs at /api/docs)
 just seed          # demo Farm with real INVEKOS plots; demo@cropstar.local / cropstar-demo
 just dev           # web app on http://localhost:3000; the farm app lives under /app
-just check         # lint, typecheck, test, API client check, build — same as CI
+just quick         # while developing: lint, types, web unit tests (about 20 s)
+just check         # before a commit: lint, typecheck, test, API client check, build — same as CI
 ```
+
+While developing, run `just quick` plus the API tests you touched
+(`uv run pytest apps/api/tests/test_tasks_api.py`) and the browser test of the feature
+(`just e2e tasks`). Before committing, run `just check` and `just e2e`.
 
 `just e2e` builds the web app and runs the Playwright browser tests against it, a real API
 and the development database (they create throwaway users there). Install the browser once

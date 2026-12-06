@@ -12,6 +12,7 @@ dev = [
     "httpx2>=2.15.1",
     "mypy>=1.13",
     "pytest>=8.3",
+    "pytest-xdist>=3.8.0",
     "ruff>=0.8",
     "types-shapely>=2.1.0.20261030",
     "xlwt>=1.3",

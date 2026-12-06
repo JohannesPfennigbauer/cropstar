@@ -50,6 +50,7 @@ const STATUS_BADGES = {
 const REMOVED_COLOR = '#dc2626'
 
 const { t } = useI18n()
+const taskName = useTaskName()
 const api = useApi()
 const toast = useToast()
 const localePath = useLocalePath()
@@ -276,7 +277,7 @@ const removed = computed(() => {
 
 const blockedTasks = computed(() => {
   const seen = new Map<string, string>()
-  for (const area of removed.value) for (const task of area.tasks) seen.set(task.id, task.title)
+  for (const area of removed.value) for (const task of area.tasks) seen.set(task.id, taskName({ ...task, inputName: task.farm_input_name }))
   return [...seen.values()]
 })
 
@@ -528,7 +529,7 @@ const mapRemoved = computed(() => ({
                       name="i-lucide-triangle-alert"
                       class="size-3.5 shrink-0"
                     />
-                    {{ t('app.areaUpload.referencedBy', { tasks: area.tasks.map(task => task.title).join(', ') }) }}
+                    {{ t('app.areaUpload.referencedBy', { tasks: area.tasks.map(task => taskName({ ...task, inputName: task.farm_input_name })).join(', ') }) }}
                   </p>
                 </li>
               </ul>

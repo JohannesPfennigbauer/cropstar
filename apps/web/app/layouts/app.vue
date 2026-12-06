@@ -60,7 +60,7 @@ const userMenu = computed<DropdownMenuItem[][]>(() => [
 <template>
   <div class="flex min-h-screen flex-col bg-default text-default">
     <header class="sticky top-0 z-50 border-b border-default bg-default/90 backdrop-blur-md">
-      <div class="container-page flex h-16 items-center justify-between gap-4">
+      <div class="container-page container-wide flex h-16 items-center justify-between gap-4">
         <div class="flex min-w-0 items-center gap-4">
           <NuxtLink
             :to="localePath('/app')"
@@ -112,7 +112,10 @@ const userMenu = computed<DropdownMenuItem[][]>(() => [
       </div>
     </header>
 
-    <main class="container-page flex-1 py-10">
+    <main
+      class="container-page flex-1 py-10"
+      :class="{ 'container-wide': route.meta.wide }"
+    >
       <slot />
     </main>
   </div>

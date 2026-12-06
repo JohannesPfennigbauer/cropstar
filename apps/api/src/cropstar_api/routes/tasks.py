@@ -55,6 +55,7 @@ from cropstar_api.tasks.lifecycle import (
     TaskError,
     TaskLifecycle,
     TaskNotFoundError,
+    TitleRequiredError,
     UnitMismatchError,
     UnknownOperationTypeError,
 )
@@ -138,7 +139,7 @@ class OperationOut(BaseModel):
 class OperationLogEntry(BaseModel):
     operation_id: uuid.UUID
     task_id: uuid.UUID
-    task_title: str
+    task_title: str | None
     operation_type: str
     performed_on: date | None
     actual_details: OperationDetails | None
@@ -166,7 +167,8 @@ class ImportedFrom(BaseModel):
 
 class TaskOut(BaseModel):
     id: uuid.UUID
-    title: str
+    # Always set for general Tasks; Operations may go without and are named by type and details.
+    title: str | None
     description: str | None
     due_date: date | None
     priority: Priority
@@ -195,7 +197,8 @@ class TaskOut(BaseModel):
 
 
 class TaskCreate(BaseModel):
-    title: Title
+    # Required for general Tasks.
+    title: Title | None = None
     description: Description | None = None
     due_date: date | None = None
     priority: Priority = Priority.NONE
@@ -229,7 +232,7 @@ class TaskUpdate(BaseModel):
     planned_details: OperationDetails | None = None
     stage_id: uuid.UUID | None = None
 
-    @field_validator("title", "priority", "stage_id")
+    @field_validator("priority", "stage_id")
     @classmethod
     def _not_null(cls, value: object) -> object:
         if value is None:
@@ -539,6 +542,7 @@ def _domain_errors() -> Iterator[None]:
         AreaNotFoundError,
         MixedHarvestYearsError,
         UnknownOperationTypeError,
+        TitleRequiredError,
         FarmInputNotFoundError,
         FarmInputKindError,
         UnitMismatchError,

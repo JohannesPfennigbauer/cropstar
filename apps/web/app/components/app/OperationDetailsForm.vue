@@ -7,19 +7,10 @@ const details = defineModel<OperationDetails>({ required: true })
 defineProps<{ size?: 'sm' | 'md' }>()
 
 const { t } = useI18n()
-const api = useApi()
-const { farm } = useAuth()
 
-const { data: farmInputs } = useAsyncData(
-  () => `farm-inputs-picker-${farm.value?.id}`,
-  async () => {
-    if (!farm.value) return []
-    return (await api.GET('/api/farms/{farm_id}/farm-inputs', {
-      params: { path: { farm_id: farm.value.id } }
-    })).data ?? []
-  },
-  { watch: [() => farm.value?.id] }
-)
+const { data: farmInputs, refresh: refreshInputs } = useFarmInputs()
+// Shared and loaded early, e.g. by an editor mounted with the page; pick up inputs added since.
+onMounted(() => refreshInputs())
 
 // Reka's select cannot hold an empty value, so "nothing chosen" has its own.
 const NONE = '__none'

@@ -15,11 +15,12 @@ const NO_DATE = 'none'
 const OVERDUE = 'overdue'
 
 const { t } = useI18n()
+const taskName = useTaskName()
 const api = useApi()
 const toast = useToast()
 const route = useRoute()
 const router = useRouter()
-const { farm } = useAuth()
+const { farm, me } = useAuth()
 const { selected: harvestYear } = useHarvestYear()
 const { day } = useFormat()
 
@@ -115,6 +116,8 @@ function laneOf(task: Task): string {
 
 const lanes = computed(() => {
   const keys = new Set(boardTasks.value.map(laneOf))
+  // This week is always there, so undated Tasks can be dragged into it.
+  if (keys.size) keys.add(weekStartIso(today))
   const weeks = [...keys].filter(key => key !== NO_DATE && key !== OVERDUE).sort()
   return [...(keys.has(NO_DATE) ? [NO_DATE] : []), ...(keys.has(OVERDUE) ? [OVERDUE] : []), ...weeks]
     .map(key => ({ key, label: laneLabel(key) }))
@@ -130,15 +133,86 @@ function laneLabel(key: string): string {
 function cards(lane: string, column: string): Task[] {
   return boardTasks.value
     .filter(task => laneOf(task) === lane && columnOf(task) === column)
-    .sort((a, b) => (a.due_date ?? '').localeCompare(b.due_date ?? '') || a.title.localeCompare(b.title))
+    .sort((a, b) => (a.due_date ?? '').localeCompare(b.due_date ?? '') || taskName(a).localeCompare(taskName(b)))
 }
 
 // ── Editing ────────────────────────────────────────────────────────────────
 const editorOpen = ref(false)
 const editing = ref<Task | null>(null)
-function openEditor(task: Task | null) {
+interface Preset { stageId?: string | null, dueDate?: string | null, operationType?: string | null, title?: string | null }
+const preset = ref<Preset>({})
+function openEditor(task: Task | null, presets: Preset = {}) {
   editing.value = task
+  preset.value = presets
   editorOpen.value = true
+}
+
+// ── Quick entry: the plus in a cell takes a line of text ──────────────────
+// Enter creates a general Task with it as title. Tab takes the suggested Operation Type instead
+// and opens the editor for the plan. A Task created in a cell gets its status, and for a week
+// that week's last day, but never a day before today.
+const quick = ref<{ lane: string, column: string, text: string } | null>(null)
+const quickBusy = ref(false)
+const canAddIn = (lane: string, column: string) => lane !== OVERDUE && column !== DONE
+const cellPreset = (lane: string, column: string): Preset => ({
+  stageId: column,
+  dueDate: lane === NO_DATE ? null : dueInWeek(null, lane, today)
+})
+
+const typeOptions = computed(() => (operationTypes.value ?? [])
+  .map(type => ({ value: type.code, label: t(`app.operationTypes.${type.code}`) })))
+const suggestions = computed(() => quick.value ? suggestTypes(quick.value.text, typeOptions.value).slice(0, 3) : [])
+
+function startQuick(lane: string, column: string) {
+  quick.value = { lane, column, text: '' }
+}
+
+function quickToEditor(operationType: string | null = null) {
+  if (!quick.value) return
+  const { lane, column, text } = quick.value
+  quick.value = null
+  openEditor(null, { ...cellPreset(lane, column), operationType, title: operationType ? null : text.trim() || null })
+}
+
+function onQuickTab(event: KeyboardEvent) {
+  const first = suggestions.value[0]
+  if (!first) return
+  event.preventDefault()
+  quickToEditor(first.value)
+}
+
+const myId = computed(() => {
+  const id = me.value?.user.id
+  return id && (members.value ?? []).some(m => m.assignable && m.user.id === id) ? id : null
+})
+
+async function createQuick() {
+  if (!quick.value || quickBusy.value) return
+  const { lane, column, text } = quick.value
+  if (!text.trim()) {
+    quick.value = null
+    return
+  }
+  quickBusy.value = true
+  const { dueDate } = cellPreset(lane, column)
+  const { data } = await api.POST('/api/farms/{farm_id}/tasks', {
+    params: { path: { farm_id: farm.value!.id } },
+    body: {
+      title: text.trim(),
+      priority: 'none',
+      done: false,
+      field_ids: [],
+      stage_id: column,
+      due_date: dueDate ?? null,
+      assignee_id: myId.value,
+      plot_ids: plotFilter.value ? [plotFilter.value] : []
+    }
+  })
+  quickBusy.value = false
+  if (!data) return refuse('failed')
+  // Stay in the cell for the next one.
+  quick.value = { lane, column, text: '' }
+  await refresh()
 }
 
 const completing = ref(false)
@@ -190,13 +264,17 @@ async function advance(task: Task) {
     if (!await setStage(task, next)) return refuse('failed')
     await refresh()
     toast.add({
-      title: t('app.tasks.board.moved', { task: task.title, stage: stageName(next) }),
+      title: t('app.tasks.board.moved', { task: taskName(task), stage: stageName(next) }),
       color: 'neutral',
       icon: 'i-lucide-arrow-right',
       actions: [{ label: t('app.tasks.board.undo'), onClick: () => undo(() => setStage(task, before)) }]
     })
     return
   }
+  await finish(task)
+}
+
+async function finish(task: Task) {
   if (!task.allowed_actions.includes('complete_task')) {
     return refuse(task.allowed_actions.includes('edit_task') ? 'role' : 'locked')
   }
@@ -209,10 +287,87 @@ async function advance(task: Task) {
   if (!await command(task, 'complete')) return refuse('failed')
   await refresh()
   toast.add({
-    title: t('app.tasks.board.done', { task: task.title }),
+    title: t('app.tasks.board.done', { task: taskName(task) }),
     color: 'success',
     icon: 'i-lucide-check',
     actions: [{ label: t('app.tasks.board.undo'), onClick: () => undo(() => command(task, 'reopen')) }]
+  })
+}
+
+// ── Drag and drop: the column sets the status, the lane the due date ──────
+const dragged = ref<Task | null>(null)
+const dropTarget = ref<string | null>(null)
+
+function canDrop(task: Task, lane: string, column: string): boolean {
+  const sameLane = lane === laneOf(task)
+  if (sameLane && column === columnOf(task)) return false
+  // Overdue is where Tasks end up, not where they are put; done work keeps its date.
+  if (!sameLane && (lane === OVERDUE || column === DONE || task.status === 'done')) return false
+  return true
+}
+
+function onDragStart(event: DragEvent, task: Task) {
+  clearTimeout(pending)
+  dragged.value = task
+  event.dataTransfer?.setData('text/plain', task.id)
+  if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move'
+}
+
+function onDragEnd() {
+  dragged.value = null
+  dropTarget.value = null
+}
+
+function onDragOver(event: DragEvent, lane: string, column: string) {
+  if (!dragged.value || !canDrop(dragged.value, lane, column)) return
+  event.preventDefault()
+  if (event.dataTransfer) event.dataTransfer.dropEffect = 'move'
+  dropTarget.value = `${lane}|${column}`
+}
+
+async function onDrop(lane: string, column: string) {
+  const task = dragged.value
+  onDragEnd()
+  if (task && canDrop(task, lane, column)) await moveTo(task, lane, column)
+}
+
+async function moveTo(task: Task, lane: string, column: string) {
+  if (column === DONE) return finish(task)
+  if (task.status === 'done') return reopenInto(task, column)
+  if (!task.allowed_actions.includes('edit_task')) return refuse(task.harvest_year ? 'locked' : 'role')
+  const before = { stage_id: columnOf(task), due_date: task.due_date }
+  const body: Schemas['TaskUpdate'] = {}
+  if (column !== before.stage_id) body.stage_id = column
+  if (lane !== laneOf(task)) body.due_date = lane === NO_DATE ? null : dueInWeek(task.due_date, lane, today)
+  const { data } = await api.PATCH('/api/farms/{farm_id}/tasks/{task_id}', {
+    params: { path: { farm_id: farm.value!.id, task_id: task.id } },
+    body
+  })
+  if (!data) return refuse('failed')
+  await refresh()
+  const where = body.stage_id ? stageName(column) : body.due_date ? day(body.due_date) : t('app.tasks.board.noDate')
+  toast.add({
+    title: t('app.tasks.board.moved', { task: taskName(task), stage: where }),
+    color: 'neutral',
+    icon: 'i-lucide-arrow-right',
+    actions: [{
+      label: t('app.tasks.board.undo'),
+      onClick: () => undo(() => api.PATCH('/api/farms/{farm_id}/tasks/{task_id}', {
+        params: { path: { farm_id: farm.value!.id, task_id: task.id } },
+        body: before
+      }))
+    }]
+  })
+}
+
+async function reopenInto(task: Task, column: string) {
+  if (!task.allowed_actions.includes('reopen_task')) return refuse(task.harvest_year ? 'locked' : 'role')
+  if (!await command(task, 'reopen') || !await setStage(task, column)) return refuse('failed')
+  await refresh()
+  toast.add({
+    title: t('app.tasks.board.moved', { task: taskName(task), stage: stageName(column) }),
+    color: 'neutral',
+    icon: 'i-lucide-rotate-ccw'
   })
 }
 
@@ -248,7 +403,19 @@ function operationBadge(task: Task) {
   return `${kind} · ${counted.filter(o => o.status === 'done').length}/${counted.length}`
 }
 
-const PRIORITY_COLOR = { high: 'error', normal: 'warning', low: 'neutral', none: 'neutral' } as const
+const priorityOpen = ref<string | null>(null)
+
+async function setPriority(task: Task, priority: Schemas['Priority']) {
+  priorityOpen.value = null
+  if (priority === task.priority) return
+  if (!task.allowed_actions.includes('edit_task')) return refuse(task.harvest_year ? 'locked' : 'role')
+  const { data } = await api.PATCH('/api/farms/{farm_id}/tasks/{task_id}', {
+    params: { path: { farm_id: farm.value!.id, task_id: task.id } },
+    body: { priority }
+  })
+  if (!data) return refuse('failed')
+  await refresh()
+}
 </script>
 
 <template>
@@ -351,7 +518,7 @@ const PRIORITY_COLOR = { high: 'error', normal: 'warning', low: 'neutral', none:
               class="size-4 shrink-0"
               :class="task.status === 'done' ? 'text-primary' : 'text-muted'"
             />
-            <span class="min-w-0 flex-1 truncate text-toned">{{ task.title }}</span>
+            <span class="min-w-0 flex-1 truncate text-toned">{{ taskName(task) }}</span>
             <UBadge
               v-if="task.operation_type"
               color="primary"
@@ -409,19 +576,29 @@ const PRIORITY_COLOR = { high: 'error', normal: 'warning', low: 'neutral', none:
           <div
             v-for="column in columns"
             :key="`${lane.key}-${column.key}`"
-            class="min-h-12 space-y-2 rounded-lg bg-elevated/50 p-1.5"
+            class="min-h-12 space-y-2 rounded-lg p-1.5 transition-colors"
+            :class="dropTarget === `${lane.key}|${column.key}` ? 'bg-primary/15 ring-2 ring-primary/50' : 'bg-elevated/50'"
+            data-testid="board-cell"
+            :data-lane="lane.key"
+            :data-column="column.key"
+            @dragover="onDragOver($event, lane.key, column.key)"
+            @dragleave="dropTarget = null"
+            @drop.prevent="onDrop(lane.key, column.key)"
           >
             <div
               v-for="task in cards(lane.key, column.key)"
               :key="task.id"
               role="button"
               tabindex="0"
+              draggable="true"
               class="group cursor-pointer rounded-md border border-default bg-default p-2.5 text-sm shadow-xs transition-colors select-none hover:border-primary/60"
-              :class="{ 'opacity-70': task.status === 'done' }"
-              :aria-label="t('app.tasks.board.cardLabel', { task: task.title })"
+              :class="{ 'opacity-70': task.status === 'done', 'opacity-40': dragged?.id === task.id }"
+              :aria-label="t('app.tasks.board.cardLabel', { task: taskName(task) })"
               data-testid="task-card"
               @click="onClick(task)"
               @dblclick="onDoubleClick(task)"
+              @dragstart="onDragStart($event, task)"
+              @dragend="onDragEnd"
               @keydown.enter.prevent="advance(task)"
               @keydown.space.prevent="openEditor(task)"
             >
@@ -430,8 +607,55 @@ const PRIORITY_COLOR = { high: 'error', normal: 'warning', low: 'neutral', none:
                   class="min-w-0 flex-1 font-medium"
                   :class="task.status === 'done' ? 'text-muted line-through decoration-1' : 'text-highlighted'"
                 >
-                  {{ task.title }}
+                  {{ taskName(task) }}
                 </span>
+                <UPopover
+                  :open="priorityOpen === task.id"
+                  :content="{ align: 'end' }"
+                  @update:open="(open: boolean) => priorityOpen = open ? task.id : null"
+                >
+                  <button
+                    type="button"
+                    class="-m-1 flex shrink-0 rounded p-1.5 hover:bg-elevated disabled:cursor-default"
+                    :disabled="!task.allowed_actions.includes('edit_task')"
+                    :aria-label="t('app.tasks.board.priority', { priority: t(`app.tasks.priority.${task.priority}`) })"
+                    :title="t('app.tasks.board.priority', { priority: t(`app.tasks.priority.${task.priority}`) })"
+                    data-testid="task-priority"
+                    :data-priority="task.priority"
+                    @click.stop
+                    @dblclick.stop
+                    @keydown.stop
+                  >
+                    <span
+                      class="size-2.5 rounded-full"
+                      :class="PRIORITY_DOT[task.priority]"
+                    />
+                  </button>
+                  <template #content>
+                    <div
+                      class="flex flex-col p-1"
+                      role="menu"
+                      data-testid="priority-picker"
+                    >
+                      <button
+                        v-for="priority in [...PRIORITIES].reverse()"
+                        :key="priority"
+                        type="button"
+                        role="menuitemradio"
+                        :aria-checked="priority === task.priority"
+                        class="flex items-center gap-2 rounded px-2 py-1.5 text-left text-sm hover:bg-elevated"
+                        :class="{ 'font-semibold text-highlighted': priority === task.priority }"
+                        @click="setPriority(task, priority)"
+                      >
+                        <span
+                          class="size-2.5 shrink-0 rounded-full"
+                          :class="PRIORITY_DOT[priority]"
+                        />
+                        {{ t(`app.tasks.priority.${priority}`) }}
+                      </button>
+                    </div>
+                  </template>
+                </UPopover>
                 <button
                   type="button"
                   class="-m-1 shrink-0 rounded p-1 text-muted hover:text-highlighted"
@@ -466,13 +690,6 @@ const PRIORITY_COLOR = { high: 'error', normal: 'warning', low: 'neutral', none:
                   :label="operationBadge(task)"
                   data-testid="operation-badge"
                 />
-                <UBadge
-                  v-if="task.priority !== 'none'"
-                  :color="PRIORITY_COLOR[task.priority]"
-                  variant="subtle"
-                  size="sm"
-                  :label="t(`app.tasks.priority.${task.priority}`)"
-                />
                 <span
                   v-if="task.assignee"
                   class="flex items-center gap-1"
@@ -486,6 +703,81 @@ const PRIORITY_COLOR = { high: 'error', normal: 'warning', low: 'neutral', none:
                 <AppTaskAreas :task="task" />
               </div>
             </div>
+            <div
+              v-if="quick && quick.lane === lane.key && quick.column === column.key"
+              class="space-y-1.5 rounded-md border border-primary/50 bg-default p-1.5"
+              data-testid="quick-entry"
+            >
+              <div class="flex items-center gap-1">
+                <UInput
+                  v-model="quick.text"
+                  size="sm"
+                  autofocus
+                  class="min-w-0 flex-1"
+                  :placeholder="t('app.tasks.quick.placeholder')"
+                  :aria-label="t('app.tasks.quick.label')"
+                  :loading="quickBusy"
+                  @keydown.enter.prevent="createQuick"
+                  @keydown.tab="onQuickTab"
+                  @keydown.esc.prevent="quick = null"
+                />
+                <UButton
+                  size="xs"
+                  color="neutral"
+                  variant="ghost"
+                  icon="i-lucide-maximize-2"
+                  :aria-label="t('app.tasks.quick.more')"
+                  :title="t('app.tasks.quick.more')"
+                  data-testid="quick-more"
+                  @click="quickToEditor()"
+                />
+              </div>
+              <div
+                v-if="suggestions.length"
+                class="flex flex-wrap items-center gap-1 text-xs"
+                data-testid="quick-suggestions"
+              >
+                <button
+                  v-for="(type, i) in suggestions"
+                  :key="type.value"
+                  type="button"
+                  class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5"
+                  :class="i === 0 ? 'border-primary bg-primary/10 text-highlighted' : 'border-default text-muted hover:border-primary/50'"
+                  @click="quickToEditor(type.value)"
+                >
+                  <UIcon
+                    :name="operationIcon(type.value)"
+                    class="size-3"
+                  />
+                  {{ type.label }}
+                  <UKbd
+                    v-if="i === 0"
+                    value="Tab"
+                    size="sm"
+                  />
+                </button>
+              </div>
+              <p
+                v-else
+                class="px-1 text-[11px] text-dimmed"
+              >
+                {{ t('app.tasks.quick.hint') }}
+              </p>
+            </div>
+            <button
+              v-else-if="canAddIn(lane.key, column.key)"
+              type="button"
+              class="flex w-full justify-center rounded-md py-0.5 text-dimmed opacity-60 transition hover:bg-default hover:text-primary hover:opacity-100 focus-visible:opacity-100"
+              :aria-label="t('app.tasks.board.addHere', { stage: column.label, lane: lane.label })"
+              :title="t('app.tasks.board.addHere', { stage: column.label, lane: lane.label })"
+              data-testid="board-add"
+              @click="startQuick(lane.key, column.key)"
+            >
+              <UIcon
+                name="i-lucide-plus"
+                class="size-3.5"
+              />
+            </button>
           </div>
         </template>
       </div>
@@ -508,6 +800,11 @@ const PRIORITY_COLOR = { high: 'error', normal: 'warning', low: 'neutral', none:
       :task="editing"
       :members="members ?? []"
       :harvest-year="harvestYear"
+      :preset-stage-id="preset.stageId"
+      :preset-due-date="preset.dueDate"
+      :preset-operation-type="preset.operationType"
+      :preset-title="preset.title"
+      :preset-plot-ids="plotFilter ? [plotFilter] : undefined"
       @changed="changed()"
     />
     <AppCompleteOperations

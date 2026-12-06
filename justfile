@@ -59,12 +59,13 @@ typecheck:
 # Web unit tests and API tests (the API tests need `just db-up`)
 test:
     pnpm -r test
-    uv run pytest
+    uv run pytest -n 4
 
 # Browser tests against the production web build, a real API and PostGIS (needs `just db-up`).
 # First time: `pnpm --filter @cropstar/web exec playwright install --with-deps chromium`
-e2e: build
-    pnpm --filter @cropstar/web test:e2e
+# Pass a file or name to run only some: `just e2e tasks`, `just e2e -g "dragged"`
+e2e *args: build
+    pnpm --filter @cropstar/web test:e2e {{args}}
 
 # Regenerate the typed API client from the API's OpenAPI schema; commit the result
 generate-api-client:
@@ -85,8 +86,18 @@ check-api-client:
         exit 1
     fi
 
-# Everything CI runs, in the same order
+# Everything CI runs, in the same order. Before a commit, together with `just e2e`
 check: lint typecheck test check-api-client build
+
+# Fast feedback while developing (about 20 s): lint, types and web unit tests, no API tests or build.
+# Run the API tests of what you touched with `uv run pytest apps/api/tests/test_x.py`
+quick:
+    pnpm -r lint
+    pnpm -r typecheck
+    pnpm -r test
+    uv run ruff check .
+    uv run ruff format --check .
+    uv run mypy
 
 # Build both production container images
 docker-build:

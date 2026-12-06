@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDaysIso, isOverdue, isoWeek, todayIso, weekStartIso } from '../app/utils/dates'
+import { addDaysIso, dueInWeek, isOverdue, isoWeek, todayIso, weekStartIso } from '../app/utils/dates'
 
 describe('dates', () => {
   it('formats today as an ISO calendar date', () => {
@@ -29,5 +29,12 @@ describe('calendar weeks', () => {
     expect(isoWeek('2026-01-01')).toBe(1)
     expect(isoWeek('2027-01-01')).toBe(53)
     expect(isoWeek('2024-12-30')).toBe(1)
+  })
+
+  it('moves a due date into another week, keeping the weekday but never before today', () => {
+    // 2026-11-11 is a Wednesday.
+    expect(dueInWeek('2026-11-11', '2026-11-23', '2026-11-10')).toBe('2026-11-25')
+    expect(dueInWeek(null, '2026-11-23', '2026-11-10')).toBe('2026-11-29')
+    expect(dueInWeek('2026-11-02', '2026-11-09', '2026-11-12')).toBe('2026-11-12')
   })
 })

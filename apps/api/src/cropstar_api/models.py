@@ -400,7 +400,8 @@ class Task(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     farm_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("farms.id", ondelete="CASCADE"))
-    title: Mapped[str] = mapped_column(String(200))
+    # Optional for Operations, which are named by their type and details.
+    title: Mapped[str | None] = mapped_column(String(200))
     description: Mapped[str | None] = mapped_column(Text)
     due_date: Mapped[date | None]
     priority: Mapped[Priority] = mapped_column(_pg_enum(Priority, "priority"))

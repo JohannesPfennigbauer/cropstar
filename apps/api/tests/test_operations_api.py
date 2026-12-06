@@ -395,3 +395,23 @@ def test_earlier_operations_stay_within_the_farm(farm: Farm, areas: Areas) -> No
         f"/api/farms/{farm.id}/plots/{areas.plot_2027_a}/operations/earlier"
     ).status_code in (403, 404)
     assert earlier_log(farm, areas.elsewhere_plot) == []
+
+
+def test_a_title_is_optional_for_operations_only(farm: Farm, areas: Areas) -> None:
+    url = tasks_url(farm)
+    general = farm.worker.client.post(url, json={"description": "ohne Titel"})
+    assert (general.status_code, general.json()["detail"]) == (422, "title_required")
+
+    task = farm.worker.client.post(
+        url, json={"operation_type": "tillage", "plot_ids": [areas.plot_2027_a]}
+    ).json()
+    assert task["title"] is None
+    titled = create(farm.worker, farm)
+    cleared = farm.worker.client.patch(tasks_url(farm, f"/{titled['id']}"), json={"title": None})
+    assert (cleared.status_code, cleared.json()["detail"]) == (422, "title_required")
+    renamed = farm.worker.client.patch(
+        tasks_url(farm, f"/{task['id']}"), json={"title": "Grubbern"}
+    )
+    assert renamed.json()["title"] == "Grubbern"
+    untitled = farm.worker.client.patch(tasks_url(farm, f"/{task['id']}"), json={"title": None})
+    assert untitled.json()["title"] is None

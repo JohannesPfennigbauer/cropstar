@@ -8,6 +8,8 @@ export function useSmoothOffset(initial: number, bounds: () => [number, number])
     return Math.max(lo, Math.min(Math.max(lo, hi), value))
   }
   const target = ref(clamp(initial))
+  // At the upper end the position sticks there while the bounds grow, e.g. when content arrives later.
+  let atEnd = target.value >= bounds()[1]
   const offset = ref(target.value)
   let frame = 0
 
@@ -27,6 +29,7 @@ export function useSmoothOffset(initial: number, bounds: () => [number, number])
     const next = clamp(target.value + delta)
     if (next === target.value) return false
     target.value = next
+    atEnd = next >= bounds()[1]
     if (!frame) frame = requestAnimationFrame(step)
     return true
   }
@@ -35,10 +38,11 @@ export function useSmoothOffset(initial: number, bounds: () => [number, number])
   function reset(value: number) {
     target.value = clamp(value)
     offset.value = target.value
+    atEnd = target.value >= bounds()[1]
   }
 
   // Bounds move when the layout changes; keep the position inside them.
-  watch(bounds, () => reset(target.value))
+  watch(bounds, () => reset(atEnd ? Infinity : target.value))
 
   onBeforeUnmount(() => cancelAnimationFrame(frame))
   return { offset, nudge, reset }
