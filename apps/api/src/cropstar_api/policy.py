@@ -13,7 +13,10 @@ from cropstar_api.models import Role
 
 class Action(enum.StrEnum):
     READ = "read"
-    READ_FARM_NUMBER = "read_farm_number"
+    # Reports such as the crop production log; their farm identity is a separate matter.
+    READ_REPORTS = "read_reports"
+    # The AMA farm number, holder and address.
+    READ_FARM_IDENTITY = "read_farm_identity"
     MANAGE_FARM = "manage_farm"
     MANAGE_MEMBERS = "manage_members"
     LOCK_HARVEST_YEAR = "lock_harvest_year"
@@ -61,7 +64,7 @@ ALLOW = Decision(True)
 
 _ADMIN_ONLY = frozenset(
     {
-        Action.READ_FARM_NUMBER,
+        Action.READ_FARM_IDENTITY,
         Action.MANAGE_FARM,
         Action.MANAGE_MEMBERS,
         Action.LOCK_HARVEST_YEAR,
@@ -99,7 +102,7 @@ def decide(actor: Actor, action: Action, task: TaskFacts | None = None) -> Decis
             return ALLOW
         is_creator = task is not None and task.created_by == actor.user_id
         return ALLOW if is_creator else Decision(False, Denial.NOT_CREATOR)
-    # READ, CREATE_TASK, EDIT_TASK: every member.
+    # READ, READ_REPORTS, CREATE_TASK, EDIT_TASK: every member.
     return ALLOW
 
 

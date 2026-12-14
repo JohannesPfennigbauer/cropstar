@@ -143,7 +143,12 @@ def test_other_farms_are_invisible(
     with TestClient(create_app(settings)) as stranger:
         response = stranger.post(
             "/api/auth/register",
-            json={"email": "bert@example.at", "password": "correct horse", "farm_name": "Hof B"},
+            json={
+                "email": "bert@example.at",
+                "password": "correct horse",
+                "name": "Bert",
+                "farm_name": "Hof B",
+            },
         )
         assert response.status_code == 201
         for path in (

@@ -24,6 +24,7 @@ class Person:
     client: TestClient
     id: str
     email: str
+    name: str
 
 
 @dataclass
@@ -47,27 +48,30 @@ def farm(settings: Settings, db: Session) -> Iterator[Farm]:
     """Admin Anna's Farm with Worker Wolf and Advisor Berta, plus Stefan from another Farm."""
     clients: list[TestClient] = []
 
-    def register(email: str, farm_name: str) -> tuple[Person, str]:
+    def register(email: str, name: str, farm_name: str) -> tuple[Person, str]:
         client = TestClient(create_app(settings))
         clients.append(client)
         me = client.post(
             "/api/auth/register",
-            json={"email": email, "password": PASSWORD, "farm_name": farm_name},
+            json={"email": email, "password": PASSWORD, "name": name, "farm_name": farm_name},
         ).json()
-        return Person(client, me["user"]["id"], email), me["memberships"][0]["farm"]["id"]
+        return Person(client, me["user"]["id"], email, name), me["memberships"][0]["farm"]["id"]
 
-    admin, farm_id = register("anna@example.at", "Hof Gruber")
-    stranger, _ = register("stefan@example.at", "Hof Huber")
+    admin, farm_id = register("anna@example.at", "Anna Gruber", "Hof Gruber")
+    stranger, _ = register("stefan@example.at", "Stefan Huber", "Hof Huber")
 
     auth = PasswordAuthProvider(timedelta(days=1))
     people = {}
-    for email, role in (("wolf@example.at", Role.WORKER), ("berta@example.at", Role.ADVISOR)):
-        identity = auth.register(db, email, PASSWORD)
+    for email, name, role in (
+        ("wolf@example.at", "Wolf", Role.WORKER),
+        ("berta@example.at", "Berta", Role.ADVISOR),
+    ):
+        identity = auth.register(db, email, PASSWORD, name)
         db.add(Membership(farm_id=farm_id, user_id=identity.user_id, role=role))
         db.commit()
         client = sign_in(settings, email)
         clients.append(client)
-        people[role] = Person(client, str(identity.user_id), email)
+        people[role] = Person(client, str(identity.user_id), email, name)
 
     yield Farm(farm_id, admin, people[Role.WORKER], people[Role.ADVISOR], stranger)
     for client in clients:

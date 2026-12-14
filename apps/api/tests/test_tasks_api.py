@@ -24,7 +24,7 @@ def test_recording_work_after_the_fact(farm: Farm) -> None:
     task = create(farm.worker, farm, title="Traktor-Service", done=True)
 
     assert task["status"] == "done"
-    assert task["completed_by"]["email"] == "wolf@example.at"
+    assert task["completed_by"]["name"] == "Wolf"
     assert task["completed_at"] is not None
 
 
@@ -67,7 +67,7 @@ def test_editing_changes_only_what_is_sent(farm: Farm) -> None:
 
 def test_assignees_are_admins_or_workers_of_this_farm(farm: Farm) -> None:
     task = create(farm.admin, farm, assignee_id=farm.worker.id)
-    assert task["assignee"]["email"] == "wolf@example.at"
+    assert task["assignee"]["name"] == "Wolf"
 
     for nobody in (farm.advisor.id, farm.stranger.id):
         response = farm.admin.client.patch(
@@ -154,10 +154,10 @@ def test_list_filters(farm: Farm) -> None:
 def test_members_list_shows_who_can_be_assigned(farm: Farm) -> None:
     members = farm.advisor.client.get(f"/api/farms/{farm.id}/members").json()
 
-    assert [(m["user"]["email"], m["role"], m["assignable"]) for m in members] == [
-        ("anna@example.at", "admin", True),
-        ("berta@example.at", "advisor", False),
-        ("wolf@example.at", "worker", True),
+    assert [(m["user"]["name"], m["role"], m["assignable"]) for m in members] == [
+        ("Anna Gruber", "admin", True),
+        ("Berta", "advisor", False),
+        ("Wolf", "worker", True),
     ]
 
 

@@ -241,7 +241,8 @@
       "farm": "Farm",
       "userMenu": "User menu",
       "plots": "Plots",
-      "tasks": "Tasks"
+      "tasks": "Tasks",
+      "cropLog": "Crop log"
     },
     "home": {
       "title": "Welcome to {farm}",
@@ -255,11 +256,13 @@
       "newPassword": "New password",
       "currentPassword": "Current password",
       "repeatPassword": "Repeat password",
-      "farmName": "Name of your farm"
+      "farmName": "Name of your farm",
+      "name": "Your name"
     },
     "hints": {
       "password": "At least 8 characters.",
-      "farmName": "What your farm is called in Cropstar. You can change it later."
+      "farmName": "What your farm is called in Cropstar. You can change it later.",
+      "name": "How others on your farms see you. Your email address stays private."
     },
     "validation": {
       "email": "Please enter a valid email address.",
@@ -315,7 +318,11 @@
       "deleteLead": "Deletes your account for good. Farms where you are the only member are deleted with it. On other farms your work stays on record, as a “former member”.",
       "delete": "Delete account",
       "deleted": "Your account was deleted.",
-      "handOver": "You are the last admin of: {farms}. Make someone else admin there first."
+      "handOver": "You are the last admin of: {farms}. Make someone else admin there first.",
+      "nameTitle": "Name",
+      "nameLead": "How others on your farms see you, instead of your email address.",
+      "nameSubmit": "Save name",
+      "nameSaved": "Name saved."
     },
     "errors": {
       "invalid_credentials": "Email or password is not correct.",
@@ -678,7 +685,7 @@
       "leaveTitle": "Leave this farm?",
       "leaveLead": "You lose access to {farm}. The work you completed stays on record.",
       "removeTitle": "Remove member?",
-      "removeLead": "{email} loses access immediately. Their tasks stay, but are no longer assigned to anyone.",
+      "removeLead": "{name} loses access immediately. Their tasks stay, but are no longer assigned to anyone.",
       "left": "You left the farm.",
       "invitations": "Invitations",
       "invitationsLead": "An invitation link works for one person and expires. Whoever has the link can join with it – only give it to the right person.",
@@ -732,7 +739,14 @@
         "didLock": "Harvest year {year} locked.",
         "didUnlock": "Harvest year {year} unlocked.",
         "empty": "No harvest years yet – they arrive with the field import."
-      }
+      },
+      "identity": "Farm identity",
+      "identityHelp": "Only admins see the farm number, holder and address. They head the reports.",
+      "holderName": "Holder",
+      "holderNameHelp": "As in the AMA application: the person or company running the farm.",
+      "street": "Street and number",
+      "postcode": "Postcode",
+      "town": "Town"
     },
     "farmInputs": {
       "title": "Farm inputs",
@@ -949,7 +963,7 @@
     "invite": {
       "title": "Invitation",
       "lead": "You are invited to join {farm} as {role}.",
-      "by": "Invited by {email}",
+      "by": "Invited by {name}",
       "validUntil": "Valid until {date}",
       "notFound": "This invitation link does not exist. Check that it is complete.",
       "state": {
@@ -1095,6 +1109,60 @@
         "undated": "No date · background by priority: {priority}"
       },
       "origin": "harvest year {year}, field {field} · plot {plot}, covers {overlap} % of this plot"
+    },
+    "cropLog": {
+      "title": "Crop production log",
+      "lead": "Every Done Operation on the Harvest Year's plots, from its Actual Details. The same work on the same day shares one line.",
+      "print": "Print / save as PDF",
+      "noFarm": "Choose a farm first.",
+      "noYear": "No Harvest Year with plots yet. Upload the eAMA export on the plots view.",
+      "empty": "No Operation of Harvest Year {year} is Done yet.",
+      "open": "Harvest Year {year} is open: the log may still change. Lock the Harvest Year on the farm view once it is complete.",
+      "locked": "Harvest Year {year} is locked. This log is final.",
+      "columns": {
+        "date": "Date",
+        "plots": "Field.Plot",
+        "crop": "Crop",
+        "activity": "Activity",
+        "product": "Product",
+        "amount": "Amount",
+        "origin": "Origin"
+      },
+      "recorded": "recorded",
+      "imported": "from farmdok, {date}",
+      "openTask": "Open task",
+      "incompleteTitle": "Incomplete Operations",
+      "incompleteLead": "These Done Operations are in the log with what is known. Complete them before an inspection. This list is not printed.",
+      "missingList": "missing: {fields}",
+      "missing": {
+        "date": "date",
+        "seed": "seed",
+        "rate": "seed rate",
+        "fertiliser": "fertiliser",
+        "amount": "amount",
+        "yield": "yield"
+      },
+      "identityMissing": "The printout's header still lacks: {fields}.",
+      "toFarm": "Add on the farm view",
+      "header": {
+        "holder": "Holder",
+        "address": "Address",
+        "farmNumber": "Farm number",
+        "harvestYear": "Harvest Year",
+        "farm": "Farm"
+      },
+      "footer": "Produced on {date} with Cropstar from the Actual Details of Done Operations.",
+      "units": {
+        "kg_per_ha": "kg/ha",
+        "t_per_ha": "t/ha",
+        "m3_per_ha": "m³/ha",
+        "l_per_ha": "l/ha",
+        "seeds_per_m2": "seeds/m²",
+        "seeds_per_ha": "seeds/ha"
+      },
+      "cardTitle": "Reports",
+      "cardLead": "The crop production log per Harvest Year, to view, print or save as PDF for the inspection.",
+      "openReport": "Open crop production log"
     }
   }
 }

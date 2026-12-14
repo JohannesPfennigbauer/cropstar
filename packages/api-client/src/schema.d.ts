@@ -198,7 +198,8 @@ export interface paths {
         delete: operations["deleteAccount"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Update Me */
+        patch: operations["updateMe"];
         trace?: never;
     };
     "/api/farms": {
@@ -886,6 +887,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/farms/{farm_id}/imports/farmdok-assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Farmdok Assignments
+         * @description What imports remember about farmdok's crops, activities and products, so that a
+         *     check against farmdok's reports maps them the same way.
+         */
+        get: operations["listFarmdokAssignments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/farms/{farm_id}/import-batches": {
         parameters: {
             query?: never;
@@ -924,6 +946,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/farms/{farm_id}/harvest-years/{year}/crop-log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Crop Log
+         * @description The crop production log (_Pflanzenbaujournal_): every Done Operation on the Harvest
+         *     Year's Plots, from Actual Details, with equal work on one day on one line.
+         */
+        get: operations["getCropLog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -937,7 +980,7 @@ export interface components {
          * Action
          * @enum {string}
          */
-        Action: "read" | "read_farm_number" | "manage_farm" | "manage_members" | "lock_harvest_year" | "upload_areas" | "import_data" | "undo_import" | "manage_farm_inputs" | "create_task" | "edit_task" | "complete_task" | "reopen_task" | "discard_task" | "restore_task" | "delete_task";
+        Action: "read" | "read_reports" | "read_farm_identity" | "manage_farm" | "manage_members" | "lock_harvest_year" | "upload_areas" | "import_data" | "undo_import" | "manage_farm_inputs" | "create_task" | "edit_task" | "complete_task" | "reopen_task" | "discard_task" | "restore_task" | "delete_task";
         /** ApiStatus */
         ApiStatus: {
             /**
@@ -1170,6 +1213,38 @@ export interface components {
             current_password: string;
             /** New Password */
             new_password: string;
+        };
+        /** CropLogLine */
+        CropLogLine: {
+            /** Performed On */
+            performed_on: string | null;
+            /** Plots */
+            plots: components["schemas"]["LogPlot"][];
+            /** Land Use Code */
+            land_use_code: string;
+            /** Land Use Name */
+            land_use_name: string;
+            /** Operation Type */
+            operation_type: string;
+            /** Detail */
+            detail: string | null;
+            farm_input: components["schemas"]["LogFarmInput"] | null;
+            /** Amount */
+            amount: number | null;
+            unit: components["schemas"]["LogUnit"] | null;
+            /** Tasks */
+            tasks: components["schemas"]["LogTask"][];
+        };
+        /** CropLogOut */
+        CropLogOut: {
+            /** Harvest Year */
+            harvest_year: number;
+            header: components["schemas"]["ReportHeader"];
+            lock: components["schemas"]["LockOut"] | null;
+            /** Lines */
+            lines: components["schemas"]["CropLogLine"][];
+            /** Incomplete */
+            incomplete: components["schemas"]["IncompleteOperationOut"][];
         };
         /** CropLogPreview */
         CropLogPreview: {
@@ -1530,13 +1605,44 @@ export interface components {
          * @enum {string}
          */
         FarmInputUnit: "t" | "m3" | "100kg";
-        /** FarmUpdate */
+        /**
+         * FarmUpdate
+         * @description Only the fields sent are changed; send null or blank to clear an optional one.
+         */
         FarmUpdate: {
             /** Name */
             name?: string | null;
             /** Ama Farm Number */
             ama_farm_number?: string | null;
+            /** Holder Name */
+            holder_name?: string | null;
+            /** Street */
+            street?: string | null;
+            /** Postcode */
+            postcode?: string | null;
+            /** Town */
+            town?: string | null;
         };
+        /**
+         * FarmdokAssignmentOut
+         * @description An Admin's answer to a farmdok term, remembered for later imports.
+         */
+        FarmdokAssignmentOut: {
+            kind: components["schemas"]["FarmdokTermKind"];
+            /** Name */
+            name: string;
+            /** Land Use Code */
+            land_use_code: string | null;
+            /** Operation Type */
+            operation_type: string | null;
+            /** Farm Input Id */
+            farm_input_id: string | null;
+        };
+        /**
+         * FarmdokTermKind
+         * @enum {string}
+         */
+        FarmdokTermKind: "crop" | "activity" | "product";
         /** FertilisationDetails */
         FertilisationDetails: {
             /** Note */
@@ -1810,6 +1916,26 @@ export interface components {
             declared_area_ha: number;
             geometry_match: components["schemas"]["GeometryMatch"];
         };
+        /** IncompleteOperationOut */
+        IncompleteOperationOut: {
+            /**
+             * Operation Id
+             * Format: uuid
+             */
+            operation_id: string;
+            /**
+             * Task Id
+             * Format: uuid
+             */
+            task_id: string;
+            /** Performed On */
+            performed_on: string | null;
+            plot: components["schemas"]["LogPlot"];
+            /** Operation Type */
+            operation_type: string;
+            /** Missing */
+            missing: components["schemas"]["Missing"][];
+        };
         /** InvalidExport */
         InvalidExport: {
             /**
@@ -1959,6 +2085,16 @@ export interface components {
             /** Product */
             product: string | null;
         };
+        /** LogFarmInput */
+        LogFarmInput: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+        };
         /** LogInputRef */
         LogInputRef: {
             /**
@@ -1971,6 +2107,18 @@ export interface components {
             kind: components["schemas"]["FarmInputKind"];
             /** Archived */
             archived: boolean;
+        };
+        /** LogPlot */
+        LogPlot: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Field Number */
+            field_number: number;
+            /** Number */
+            number: number;
         };
         /** LogPlotRef */
         LogPlotRef: {
@@ -1986,11 +2134,31 @@ export interface components {
             /** Land Use Name */
             land_use_name: string;
         };
+        /** LogTask */
+        LogTask: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            imported: components["schemas"]["ImportedFrom"] | null;
+        };
+        /**
+         * LogUnit
+         * @description Every amount in the log is per hectare.
+         * @enum {string}
+         */
+        LogUnit: "kg_per_ha" | "t_per_ha" | "m3_per_ha" | "l_per_ha" | "seeds_per_m2" | "seeds_per_ha";
         /** Me */
         Me: {
             user: components["schemas"]["UserOut"];
             /** Memberships */
             memberships: components["schemas"]["MembershipOut"][];
+        };
+        /** MeUpdate */
+        MeUpdate: {
+            /** Name */
+            name: string;
         };
         /** MechanicalWeedControlDetails */
         MechanicalWeedControlDetails: {
@@ -2020,6 +2188,11 @@ export interface components {
             farm: components["schemas"]["cropstar_api__routes__auth__FarmOut"];
             role: components["schemas"]["Role"];
         };
+        /**
+         * Missing
+         * @enum {string}
+         */
+        Missing: "date" | "seed" | "rate" | "fertiliser" | "amount" | "yield";
         /**
          * MulchedMaterial
          * @enum {string}
@@ -2168,8 +2341,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
-            /** Email */
-            email: string;
+            /** Name */
+            name: string;
         };
         /** PlannedTaskOut */
         PlannedTaskOut: {
@@ -2260,10 +2433,29 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+            /** Name */
+            name: string;
             /** Farm Name */
             farm_name?: string | null;
             /** Invitation Token */
             invitation_token?: string | null;
+        };
+        /** ReportHeader */
+        ReportHeader: {
+            /** Farm Name */
+            farm_name: string;
+            /** Ama Farm Number */
+            ama_farm_number: string | null;
+            /** Holder Name */
+            holder_name: string | null;
+            /** Street */
+            street: string | null;
+            /** Postcode */
+            postcode: string | null;
+            /** Town */
+            town: string | null;
+            /** Identity Visible */
+            identity_visible: boolean;
         };
         /**
          * Role
@@ -2616,6 +2808,8 @@ export interface components {
             id: string;
             /** Email */
             email: string;
+            /** Name */
+            name: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -2682,6 +2876,14 @@ export interface components {
             name: string;
             /** Ama Farm Number */
             ama_farm_number: string | null;
+            /** Holder Name */
+            holder_name: string | null;
+            /** Street */
+            street: string | null;
+            /** Postcode */
+            postcode: string | null;
+            /** Town */
+            town: string | null;
             role: components["schemas"]["Role"];
             /** Member Count */
             member_count: number;
@@ -2973,6 +3175,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -4547,6 +4782,37 @@ export interface operations {
             };
         };
     };
+    listFarmdokAssignments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                farm_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FarmdokAssignmentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     listImportBatches: {
         parameters: {
             query?: never;
@@ -4596,6 +4862,38 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getCropLog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year: number;
+                farm_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CropLogOut"];
+                };
             };
             /** @description Validation Error */
             422: {

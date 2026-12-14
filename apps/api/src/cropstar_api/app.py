@@ -16,6 +16,7 @@ from cropstar_api.routes import (
     farms,
     harvest_years,
     imports,
+    reports,
     status,
     task_stages,
     tasks,
@@ -55,4 +56,5 @@ def create_app(settings: Settings | None = None, mailer: Mailer | None = None) -
     app.include_router(task_stages.router, prefix="/api")
     app.include_router(farm_inputs.router, prefix="/api")
     app.include_router(imports.router, prefix="/api")
+    app.include_router(reports.router, prefix="/api")
     return app

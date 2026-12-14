@@ -7,7 +7,12 @@ from cropstar_api.app import create_app
 from cropstar_api.settings import Settings
 from tests.conftest import RecordingMailer
 
-ANNA = {"email": "anna@example.at", "password": "correct horse", "farm_name": "Hof Gruber"}
+ANNA = {
+    "email": "anna@example.at",
+    "password": "correct horse",
+    "name": "Anna Gruber",
+    "farm_name": "Hof Gruber",
+}
 
 
 def register(client: TestClient) -> Any:
@@ -21,9 +26,18 @@ def test_registering_creates_a_farm_with_the_user_as_admin_and_signs_in(
 ) -> None:
     me = register(client)
 
-    assert me["user"]["email"] == "anna@example.at"
+    assert (me["user"]["email"], me["user"]["name"]) == ("anna@example.at", "Anna Gruber")
     assert [(m["farm"]["name"], m["role"]) for m in me["memberships"]] == [("Hof Gruber", "admin")]
     assert client.get("/api/me").json() == me
+
+
+def test_users_change_their_name(client: TestClient) -> None:
+    register(client)
+
+    me = client.patch("/api/me", json={"name": "  Anna Pfennigbauer "}).json()
+
+    assert me["user"]["name"] == "Anna Pfennigbauer"
+    assert client.patch("/api/me", json={"name": ""}).status_code == 422
 
 
 def test_session_cookie_is_http_only_strict_and_persistent(client: TestClient) -> None:
@@ -50,8 +64,9 @@ def test_an_email_can_register_only_once(client: TestClient) -> None:
     assert response.json()["detail"] == "email_taken"
 
 
-def test_registration_rejects_short_passwords_and_blank_farm_names(client: TestClient) -> None:
+def test_registration_rejects_short_passwords_and_blank_names(client: TestClient) -> None:
     assert client.post("/api/auth/register", json={**ANNA, "password": "short"}).status_code == 422
+    assert client.post("/api/auth/register", json={**ANNA, "name": "  "}).status_code == 422
     assert client.post("/api/auth/register", json={**ANNA, "farm_name": "  "}).status_code == 422
     assert (
         client.post("/api/auth/register", json={**ANNA, "email": "not-an-email"}).status_code == 422

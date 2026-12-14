@@ -330,6 +330,45 @@
             }
           }
         }
+      },
+      "patch": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Update Me",
+        "operationId": "updateMe",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MeUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/farms": {
@@ -2994,6 +3033,54 @@
         }
       }
     },
+    "/api/farms/{farm_id}/imports/farmdok-assignments": {
+      "get": {
+        "tags": [
+          "imports"
+        ],
+        "summary": "List Farmdok Assignments",
+        "description": "What imports remember about farmdok's crops, activities and products, so that a\ncheck against farmdok's reports maps them the same way.",
+        "operationId": "listFarmdokAssignments",
+        "parameters": [
+          {
+            "name": "farm_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Farm Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FarmdokAssignmentOut"
+                  },
+                  "title": "Response Listfarmdokassignments"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/farms/{farm_id}/import-batches": {
       "get": {
         "tags": [
@@ -3087,6 +3174,61 @@
           }
         }
       }
+    },
+    "/api/farms/{farm_id}/harvest-years/{year}/crop-log": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Read Crop Log",
+        "description": "The crop production log (_Pflanzenbaujournal_): every Done Operation on the Harvest\nYear's Plots, from Actual Details, with equal work on one day on one line.",
+        "operationId": "getCropLog",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2200,
+              "minimum": 1990,
+              "title": "Year"
+            }
+          },
+          {
+            "name": "farm_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Farm Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CropLogOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3109,7 +3251,8 @@
         "type": "string",
         "enum": [
           "read",
-          "read_farm_number",
+          "read_reports",
+          "read_farm_identity",
           "manage_farm",
           "manage_members",
           "lock_harvest_year",
@@ -3721,6 +3864,148 @@
           "new_password"
         ],
         "title": "ChangePasswordRequest"
+      },
+      "CropLogLine": {
+        "properties": {
+          "performed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Performed On"
+          },
+          "plots": {
+            "items": {
+              "$ref": "#/components/schemas/LogPlot"
+            },
+            "type": "array",
+            "title": "Plots"
+          },
+          "land_use_code": {
+            "type": "string",
+            "title": "Land Use Code"
+          },
+          "land_use_name": {
+            "type": "string",
+            "title": "Land Use Name"
+          },
+          "operation_type": {
+            "type": "string",
+            "title": "Operation Type"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "farm_input": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LogFarmInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LogUnit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/LogTask"
+            },
+            "type": "array",
+            "title": "Tasks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "performed_on",
+          "plots",
+          "land_use_code",
+          "land_use_name",
+          "operation_type",
+          "detail",
+          "farm_input",
+          "amount",
+          "unit",
+          "tasks"
+        ],
+        "title": "CropLogLine"
+      },
+      "CropLogOut": {
+        "properties": {
+          "harvest_year": {
+            "type": "integer",
+            "title": "Harvest Year"
+          },
+          "header": {
+            "$ref": "#/components/schemas/ReportHeader"
+          },
+          "lock": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LockOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/CropLogLine"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "incomplete": {
+            "items": {
+              "$ref": "#/components/schemas/IncompleteOperationOut"
+            },
+            "type": "array",
+            "title": "Incomplete"
+          }
+        },
+        "type": "object",
+        "required": [
+          "harvest_year",
+          "header",
+          "lock",
+          "lines",
+          "incomplete"
+        ],
+        "title": "CropLogOut"
       },
       "CropLogPreview": {
         "properties": {
@@ -5067,10 +5352,123 @@
               }
             ],
             "title": "Ama Farm Number"
+          },
+          "holder_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Holder Name"
+          },
+          "street": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Street"
+          },
+          "postcode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 10
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Postcode"
+          },
+          "town": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Town"
           }
         },
         "type": "object",
-        "title": "FarmUpdate"
+        "title": "FarmUpdate",
+        "description": "Only the fields sent are changed; send null or blank to clear an optional one."
+      },
+      "FarmdokAssignmentOut": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/FarmdokTermKind"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "land_use_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Land Use Code"
+          },
+          "operation_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operation Type"
+          },
+          "farm_input_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Farm Input Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "name",
+          "land_use_code",
+          "operation_type",
+          "farm_input_id"
+        ],
+        "title": "FarmdokAssignmentOut",
+        "description": "An Admin's answer to a farmdok term, remembered for later imports."
+      },
+      "FarmdokTermKind": {
+        "type": "string",
+        "enum": [
+          "crop",
+          "activity",
+          "product"
+        ],
+        "title": "FarmdokTermKind"
       },
       "FertilisationDetails": {
         "properties": {
@@ -5838,6 +6236,56 @@
         ],
         "title": "ImportedPlotProperties"
       },
+      "IncompleteOperationOut": {
+        "properties": {
+          "operation_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Operation Id"
+          },
+          "task_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Task Id"
+          },
+          "performed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Performed On"
+          },
+          "plot": {
+            "$ref": "#/components/schemas/LogPlot"
+          },
+          "operation_type": {
+            "type": "string",
+            "title": "Operation Type"
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/Missing"
+            },
+            "type": "array",
+            "title": "Missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "operation_id",
+          "task_id",
+          "performed_on",
+          "plot",
+          "operation_type",
+          "missing"
+        ],
+        "title": "IncompleteOperationOut"
+      },
       "InvalidExport": {
         "properties": {
           "code": {
@@ -6194,6 +6642,25 @@
         ],
         "title": "LogEntryOut"
       },
+      "LogFarmInput": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "LogFarmInput"
+      },
       "LogInputRef": {
         "properties": {
           "id": {
@@ -6221,6 +6688,30 @@
           "archived"
         ],
         "title": "LogInputRef"
+      },
+      "LogPlot": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "field_number": {
+            "type": "integer",
+            "title": "Field Number"
+          },
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "field_number",
+          "number"
+        ],
+        "title": "LogPlot"
       },
       "LogPlotRef": {
         "properties": {
@@ -6251,6 +6742,44 @@
         ],
         "title": "LogPlotRef"
       },
+      "LogTask": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "imported": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImportedFrom"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "imported"
+        ],
+        "title": "LogTask"
+      },
+      "LogUnit": {
+        "type": "string",
+        "enum": [
+          "kg_per_ha",
+          "t_per_ha",
+          "m3_per_ha",
+          "l_per_ha",
+          "seeds_per_m2",
+          "seeds_per_ha"
+        ],
+        "title": "LogUnit",
+        "description": "Every amount in the log is per hectare."
+      },
       "Me": {
         "properties": {
           "user": {
@@ -6270,6 +6799,21 @@
           "memberships"
         ],
         "title": "Me"
+      },
+      "MeUpdate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "MeUpdate"
       },
       "MechanicalWeedControlDetails": {
         "properties": {
@@ -6348,6 +6892,18 @@
           "role"
         ],
         "title": "MembershipOut"
+      },
+      "Missing": {
+        "type": "string",
+        "enum": [
+          "date",
+          "seed",
+          "rate",
+          "fertiliser",
+          "amount",
+          "yield"
+        ],
+        "title": "Missing"
       },
       "MulchedMaterial": {
         "type": "string",
@@ -7050,15 +7606,15 @@
             "format": "uuid",
             "title": "Id"
           },
-          "email": {
+          "name": {
             "type": "string",
-            "title": "Email"
+            "title": "Name"
           }
         },
         "type": "object",
         "required": [
           "id",
-          "email"
+          "name"
         ],
         "title": "PersonOut"
       },
@@ -7301,6 +7857,12 @@
             "minLength": 8,
             "title": "Password"
           },
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name"
+          },
           "farm_name": {
             "anyOf": [
               {
@@ -7330,9 +7892,88 @@
         "type": "object",
         "required": [
           "email",
-          "password"
+          "password",
+          "name"
         ],
         "title": "RegisterRequest"
+      },
+      "ReportHeader": {
+        "properties": {
+          "farm_name": {
+            "type": "string",
+            "title": "Farm Name"
+          },
+          "ama_farm_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ama Farm Number"
+          },
+          "holder_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Holder Name"
+          },
+          "street": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Street"
+          },
+          "postcode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Postcode"
+          },
+          "town": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Town"
+          },
+          "identity_visible": {
+            "type": "boolean",
+            "title": "Identity Visible"
+          }
+        },
+        "type": "object",
+        "required": [
+          "farm_name",
+          "ama_farm_number",
+          "holder_name",
+          "street",
+          "postcode",
+          "town",
+          "identity_visible"
+        ],
+        "title": "ReportHeader"
       },
       "Role": {
         "type": "string",
@@ -8566,12 +9207,17 @@
           "email": {
             "type": "string",
             "title": "Email"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
           }
         },
         "type": "object",
         "required": [
           "id",
-          "email"
+          "email",
+          "name"
         ],
         "title": "UserOut"
       },
@@ -8731,6 +9377,50 @@
             ],
             "title": "Ama Farm Number"
           },
+          "holder_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Holder Name"
+          },
+          "street": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Street"
+          },
+          "postcode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Postcode"
+          },
+          "town": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Town"
+          },
           "role": {
             "$ref": "#/components/schemas/Role"
           },
@@ -8744,6 +9434,10 @@
           "id",
           "name",
           "ama_farm_number",
+          "holder_name",
+          "street",
+          "postcode",
+          "town",
           "role",
           "member_count"
         ],

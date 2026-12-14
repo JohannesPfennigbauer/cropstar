@@ -29,12 +29,13 @@ const schema = computed(() => z.object({
   farm_name: invitation.value
     ? z.string()
     : z.string().trim().min(1, t('app.validation.required')).max(200),
+  name: z.string().trim().min(1, t('app.validation.required')).max(100),
   email: z.string().trim().email(t('app.validation.email')),
   password: z.string().min(8, t('app.validation.passwordLength')).max(256)
 }))
 type Schema = z.output<typeof schema.value>
 
-const state = reactive({ farm_name: '', email: '', password: '' })
+const state = reactive({ farm_name: '', name: '', email: '', password: '' })
 const errorCode = ref<ApiErrorCode | null>(null)
 const submitting = ref(false)
 
@@ -42,7 +43,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
   submitting.value = true
   errorCode.value = null
   const result = await register(invitation.value
-    ? { email: event.data.email, password: event.data.password, invitation_token: invitationToken.value }
+    ? { name: event.data.name, email: event.data.email, password: event.data.password, invitation_token: invitationToken.value }
     : event.data)
   submitting.value = false
   if (!result.ok) {
@@ -103,6 +104,17 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
           <UInput
             v-model="state.farm_name"
             autocomplete="organization"
+            class="w-full"
+          />
+        </UFormField>
+        <UFormField
+          :label="t('app.fields.name')"
+          :help="t('app.hints.name')"
+          name="name"
+        >
+          <UInput
+            v-model="state.name"
+            autocomplete="name"
             class="w-full"
           />
         </UFormField>

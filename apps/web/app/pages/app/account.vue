@@ -33,6 +33,27 @@ async function deleteAccount() {
 
 useSeoMeta({ title: () => t('app.account.title') })
 
+const nameSchema = computed(() => z.object({
+  name: z.string().trim().min(1, t('app.validation.required')).max(100)
+}))
+const nameState = reactive({ name: me.value?.user.name ?? '' })
+watch(() => me.value?.user.name, (name) => {
+  nameState.name = name ?? ''
+})
+const savingName = ref(false)
+
+async function saveName(event: FormSubmitEvent<z.output<typeof nameSchema.value>>) {
+  savingName.value = true
+  const { data, error } = await api.PATCH('/api/me', { body: { name: event.data.name } })
+  savingName.value = false
+  if (!data) {
+    toast.add({ title: t(`app.errors.${apiErrorCode(error)}`), color: 'error', icon: 'i-lucide-circle-alert' })
+    return
+  }
+  me.value = data
+  toast.add({ title: t('app.account.nameSaved'), color: 'success', icon: 'i-lucide-check' })
+}
+
 const schema = computed(() => z.object({
   current_password: z.string().min(1, t('app.validation.required')),
   new_password: z.string().min(8, t('app.validation.passwordLength')).max(256)
@@ -68,6 +89,39 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
     <p class="mt-2 text-muted">
       {{ t('app.account.signedInAs', { email: me?.user.email ?? '' }) }}
     </p>
+
+    <UCard class="mt-8">
+      <h2 class="text-lg font-semibold text-highlighted">
+        {{ t('app.account.nameTitle') }}
+      </h2>
+      <p class="mt-1 text-sm text-muted">
+        {{ t('app.account.nameLead') }}
+      </p>
+      <UForm
+        :schema="nameSchema"
+        :state="nameState"
+        class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-start"
+        @submit="saveName"
+      >
+        <UFormField
+          name="name"
+          class="w-full"
+        >
+          <UInput
+            v-model="nameState.name"
+            autocomplete="name"
+            :aria-label="t('app.account.nameTitle')"
+            class="w-full"
+            data-testid="account-name"
+          />
+        </UFormField>
+        <UButton
+          type="submit"
+          :loading="savingName"
+          :label="t('app.account.nameSubmit')"
+        />
+      </UForm>
+    </UCard>
 
     <UCard class="mt-8">
       <h2 class="text-lg font-semibold text-highlighted">

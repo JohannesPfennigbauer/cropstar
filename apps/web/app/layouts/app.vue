@@ -13,6 +13,7 @@ watch(() => farm.value?.id, () => loadHarvestYears())
 const navigation = computed(() => [
   { label: t('app.nav.home'), to: localePath('/app'), exact: true },
   { label: t('app.nav.tasks'), to: localePath('/app/tasks'), exact: false },
+  { label: t('app.nav.cropLog'), to: localePath('/app/crop-log'), exact: false },
   { label: t('app.nav.farm'), to: localePath('/app/farm'), exact: false }
 ])
 
@@ -42,7 +43,7 @@ async function onSignOut() {
 
 const userMenu = computed<DropdownMenuItem[][]>(() => [
   [
-    { label: me.value?.user.email ?? '', type: 'label' }
+    { label: me.value?.user.name ?? '', type: 'label' }
   ],
   // On phones the header has no farm switcher; switching lives here instead.
   (me.value?.memberships ?? []).map(m => ({
@@ -59,7 +60,7 @@ const userMenu = computed<DropdownMenuItem[][]>(() => [
 
 <template>
   <div class="flex min-h-screen flex-col bg-default text-default">
-    <header class="sticky top-0 z-50 border-b border-default bg-default/90 backdrop-blur-md">
+    <header class="sticky top-0 z-50 border-b border-default bg-default/90 backdrop-blur-md print:hidden">
       <div class="container-page container-wide flex h-16 items-center justify-between gap-4">
         <div class="flex min-w-0 items-center gap-4">
           <NuxtLink
@@ -113,7 +114,7 @@ const userMenu = computed<DropdownMenuItem[][]>(() => [
     </header>
 
     <main
-      class="container-page flex-1 py-10"
+      class="container-page flex-1 py-10 print:py-0"
       :class="{ 'container-wide': route.meta.wide }"
     >
       <slot />

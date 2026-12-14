@@ -8,9 +8,14 @@ production logs. For every Harvest Year this compares what Cropstar holds with t
 - a year with only a farmdok field list: the same Plots and areas, geometry provisional and
   about as large as the Plot (borrowed by a wrong number, it would not be);
 - every crop production log entry: a Done Task imported from it, on the same date, on
-  Plots of the entry's Fields; entries without one are listed, to be explained.
+  Plots of the entry's Fields; entries without one are listed, to be explained;
+- farmdok's crop production log against the one Cropstar produces: the same work on the same
+  day on the same Fields, with the same crop, activity, product and amount. farmdok lists
+  Fields, Cropstar Plots, so both are compared Field by Field. Crops, activities, products
+  and units are mapped the way the import mapped them, including the Admin's remembered
+  answers; layout and wording do not count.
 
-Pure: parsed reports and the Farm's areas and Tasks (as the HTTP API returns them) in,
+Pure: parsed reports and the Farm's areas, Tasks and log (as the HTTP API returns them) in,
 a list of findings out.
 """
 
@@ -28,7 +33,9 @@ import shapely
 from shapely.geometry import shape
 
 from cropstar_api.eama import AreaDeclaration
-from cropstar_api.farmdok.crop_log import CropLog
+from cropstar_api.farmdok import crops
+from cropstar_api.farmdok.crop_log import CropLog, CropLogEntry
+from cropstar_api.farmdok.crop_log_plan import INPUT_KINDS, known_activity, recorded_amount
 from cropstar_api.farmdok.field_list import FieldList
 
 _HA = Decimal("0.0001")
@@ -173,6 +180,249 @@ def check_crop_log(log: CropLog, state: YearState) -> list[Finding]:
             )
         )
     return findings
+
+
+# ── Crop production log against farmdok's ──────────────────────────────────
+
+_TYPE_NAMES = {
+    "tillage": "Bodenbearbeitung",
+    "mechanical_weed_control": "Mechanische Beikrautregulierung",
+    "mulching": "Mulchen",
+    "sowing": "Aussaat",
+    "fertilisation": "Düngung",
+    "harvest": "Ernte",
+}
+_UNIT_NAMES = {
+    "kg_per_ha": "kg/ha",
+    "t_per_ha": "t/ha",
+    "m3_per_ha": "m³/ha",
+    "l_per_ha": "l/ha",
+    "seeds_per_m2": "Kö/m²",
+    "seeds_per_ha": "Kö/ha",
+}
+# Amounts as the import recorded them; this only absorbs float noise and rounding on entry.
+_AMOUNT_TOLERANCE = 1e-3
+
+
+@dataclass(frozen=True)
+class Assignments:
+    """The Admin's remembered answers to farmdok terms, as the API lists them."""
+
+    crops: dict[str, str]
+    # None: entries with this activity were skipped.
+    activities: dict[str, str | None]
+    # None: imported without a Farm Input.
+    products: dict[str, str | None]
+
+    @classmethod
+    def of(cls, rows: Sequence[dict[str, Any]]) -> "Assignments":
+        def by(kind: str, key: str) -> dict[str, Any]:
+            return {r["name"]: r[key] for r in rows if r["kind"] == kind}
+
+        return cls(
+            by("crop", "land_use_code"),
+            by("activity", "operation_type"),
+            by("product", "farm_input_id"),
+        )
+
+
+@dataclass(frozen=True)
+class _Expected:
+    """One Field's share of a farmdok entry, in Cropstar's terms; None means "any"."""
+
+    entry: CropLogEntry
+    field_number: int
+    land_use_code: str | None
+    operation_type: str
+    detail: str | None
+    # For sowing and fertilisation: the Farm Input by id, or by name when nothing was
+    # remembered; both None means none at all.
+    input_id: str | None
+    input_name: str | None
+    amount: float | None
+    unit: str | None
+
+
+@dataclass(frozen=True)
+class _Held:
+    """One Field's share of a line of Cropstar's log."""
+
+    line: int
+    field_number: int
+
+
+def check_crop_production_log(
+    log: CropLog, journal: dict[str, Any], assignments: Assignments
+) -> list[Finding]:
+    """`journal`: the crop production log as `GET …/harvest-years/{year}/crop-log` returns it."""
+    year = log.harvest_year
+    lines: list[dict[str, Any]] = journal["lines"]
+    findings: list[Finding] = []
+    expected: list[_Expected] = []
+    for entry in log.entries:
+        mapped = _expect(entry, assignments)
+        if isinstance(mapped, str):
+            findings.append(Finding(year, Severity.CHECK, f"{_entry_text(entry)}: {mapped}"))
+        else:
+            expected += mapped
+    # Equal entries from several Tasks share a line, so a line covers as many as it has Tasks.
+    capacity = {
+        _Held(i, n): len(line["tasks"])
+        for i, line in enumerate(lines)
+        for n in {p["field_number"] for p in line["plots"]}
+    }
+    missing: dict[int, list[_Expected]] = defaultdict(list)
+    for share in expected:
+        held = next(
+            (
+                h
+                for h, left in capacity.items()
+                if left
+                and h.field_number == share.field_number
+                and not _differences(share, lines[h.line])
+            ),
+            None,
+        )
+        if held is None:
+            missing[share.entry.row].append(share)
+        else:
+            capacity[held] -= 1
+    complete = len({s.entry.row for s in expected} - missing.keys())
+    total = len(log.entries)
+    findings.insert(
+        0,
+        Finding(
+            year,
+            Severity.OK if complete == total else Severity.CHECK,
+            f"{complete} von {total} farmdok-Einträgen stehen gleich im Cropstar-Journal",
+        ),
+    )
+    for shares in missing.values():
+        findings.append(Finding(year, Severity.MISMATCH, _missing_text(shares, lines)))
+    used = {h for h, left in capacity.items() if left < len(lines[h.line]["tasks"])}
+    extra: dict[int, list[int]] = defaultdict(list)
+    for held in capacity:
+        if held not in used:
+            extra[held.line].append(held.field_number)
+    for index, fields in sorted(extra.items()):
+        line = lines[index]
+        recorded = all(t["imported"] is None for t in line["tasks"])
+        findings.append(
+            Finding(
+                year,
+                Severity.CHECK if recorded else Severity.MISMATCH,
+                f"Cropstar-Journal {_line_text(line)}, Feldstück "
+                f"{', '.join(map(str, sorted(fields)))}: nicht im farmdok-Journal"
+                + (" (in Cropstar erfasst)" if recorded else ""),
+            )
+        )
+    return findings
+
+
+def _expect(entry: CropLogEntry, assignments: Assignments) -> list[_Expected] | str:
+    """The entry's shares, or why it has none."""
+    if entry.activity in assignments.activities:
+        operation_type = assignments.activities[entry.activity]
+        if operation_type is None:
+            return "beim Import übersprungen (gemerkte Antwort)"
+        detail = None
+    else:
+        known = known_activity(entry.activity)
+        if known is None:
+            return "Tätigkeit ohne Zuordnung"
+        operation_type, detail = known
+    land_use = assignments.crops.get(entry.crop) or (crops.land_use(entry.crop) or (None,))[0]
+    input_id = input_name = None
+    if operation_type in INPUT_KINDS and entry.product:
+        if entry.product in assignments.products:
+            input_id = assignments.products[entry.product]
+        else:
+            input_name = entry.product
+    amount, unit = recorded_amount(entry, operation_type)
+    return [
+        _Expected(
+            entry, number, land_use, operation_type, detail, input_id, input_name, amount, unit
+        )
+        for number in entry.field_numbers
+    ]
+
+
+def _differences(share: _Expected, line: dict[str, Any]) -> list[str]:
+    """What keeps `line` from standing for `share`; empty when it does."""
+    if line["performed_on"] != share.entry.performed_on.isoformat():
+        return ["Datum"]
+    if line["operation_type"] != share.operation_type:
+        return ["Tätigkeit"]
+    found = []
+    if share.land_use_code is not None and line["land_use_code"] != share.land_use_code:
+        found.append("Kultur")
+    if share.detail is not None and line["detail"] != share.detail:
+        found.append("Tätigkeit")
+    if share.operation_type in INPUT_KINDS:
+        held = line["farm_input"]
+        if share.input_name is not None:
+            fits = held is not None and _same_name(held["name"], share.input_name)
+        else:
+            fits = (held and held["id"]) == share.input_id
+        if not fits:
+            found.append("Produkt")
+    if share.unit != line["unit"] or not _same_amount(share.amount, line["amount"]):
+        found.append("Menge")
+    return found
+
+
+def _same_name(a: str, b: str) -> bool:
+    return " ".join(a.split()).casefold() == " ".join(b.split()).casefold()
+
+
+def _same_amount(a: float | None, b: float | None) -> bool:
+    if a is None or b is None:
+        return a is b
+    return math.isclose(a, b, rel_tol=_AMOUNT_TOLERANCE)
+
+
+def _missing_text(shares: list[_Expected], lines: list[dict[str, Any]]) -> str:
+    entry = shares[0].entry
+    fields = ", ".join(str(s.field_number) for s in shares)
+    text = f"{_entry_text(entry)}, Feldstück {fields}: fehlt im Cropstar-Journal"
+    # The closest line on the same day and Field, to show what differs.
+    for share in shares:
+        for line in lines:
+            differences = _differences(share, line)
+            same_field = share.field_number in {p["field_number"] for p in line["plots"]}
+            if same_field and differences and differences[0] not in ("Datum", "Tätigkeit"):
+                return f"{text}; ähnlich {_line_text(line)}, anders: {', '.join(differences)}"
+    return text
+
+
+def _entry_text(entry: CropLogEntry) -> str:
+    product = f", {entry.product}" if entry.product else ""
+    amount = (
+        f" {entry.amount.normalize():f} {entry.unit or ''}".rstrip()
+        if entry.amount is not None
+        else ""
+    )
+    return (
+        f"farmdok Zeile {entry.row}, {entry.performed_on:%d.%m.%Y} {entry.activity}, "
+        f"{entry.crop}{product}{amount}"
+    )
+
+
+def _line_text(line: dict[str, Any]) -> str:
+    day = date.fromisoformat(line["performed_on"]) if line["performed_on"] else None
+    plots = ", ".join(f"{p['field_number']}.{p['number']}" for p in line["plots"])
+    kind = _TYPE_NAMES.get(line["operation_type"], line["operation_type"])
+    detail = f" ({line['detail']})" if line["detail"] else ""
+    product = f", {line['farm_input']['name']}" if line["farm_input"] else ""
+    amount = (
+        f" {line['amount']:g} {_UNIT_NAMES.get(line['unit'], line['unit'])}"
+        if line["amount"] is not None
+        else ""
+    )
+    return (
+        f"„{f'{day:%d.%m.%Y}' if day else '-'} {plots} {line['land_use_name']} "
+        f"{kind}{detail}{product}{amount}“"
+    )
 
 
 def _matches(

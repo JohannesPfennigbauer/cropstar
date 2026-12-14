@@ -26,7 +26,8 @@ Y = None  # allowed
 # Admin, Worker, Advisor (None = allowed, otherwise the Denial).
 MATRIX: list[tuple[Action, TaskFacts | None, Denial | None, Denial | None, Denial | None]] = [
     (Action.READ, None, Y, Y, Y),
-    (Action.READ_FARM_NUMBER, None, Y, Denial.ROLE, Denial.ROLE),
+    (Action.READ_REPORTS, None, Y, Y, Y),
+    (Action.READ_FARM_IDENTITY, None, Y, Denial.ROLE, Denial.ROLE),
     (Action.MANAGE_FARM, None, Y, Denial.ROLE, Denial.ROLE),
     (Action.MANAGE_MEMBERS, None, Y, Denial.ROLE, Denial.ROLE),
     (Action.LOCK_HARVEST_YEAR, None, Y, Denial.ROLE, Denial.ROLE),

@@ -270,6 +270,30 @@ def can_create_seed(product: str) -> bool:
     return _seed_land_use(product) is not None
 
 
+def known_activity(name: str) -> tuple[str, str | None] | None:
+    """The Operation Type and detail a farmdok activity stands for by the shipped table."""
+    found = _table().get(_normalise(name))
+    return (found.operation_type, found.detail) if found else None
+
+
+def recorded_amount(entry: CropLogEntry, operation_type: str) -> tuple[float | None, str | None]:
+    """The entry's amount and unit as the import records them in the details: sowing and
+    fertilisation in their own units, yields in t/ha; (None, None) for an unknown unit."""
+    if entry.amount is None:
+        return None, None
+    unit = _unit_key(entry.unit or "")
+    match operation_type:
+        case "sowing" if unit in _SOWING_UNITS:
+            sowing, factor = _SOWING_UNITS[unit]
+            return float(entry.amount * factor), sowing.value
+        case "fertilisation" if unit in _FERTILISATION_UNITS:
+            fertilisation, factor = _FERTILISATION_UNITS[unit]
+            return float(entry.amount * factor), fertilisation.value
+        case "harvest" if unit in _YIELD_UNITS:
+            return float(round(entry.amount * _YIELD_UNITS[unit], 3)), "t_per_ha"
+    return None, None
+
+
 # ── Internals ───────────────────────────────────────────────────────────────
 
 _SKIP = object()

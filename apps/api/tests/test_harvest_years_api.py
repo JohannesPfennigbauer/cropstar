@@ -24,11 +24,11 @@ def test_only_admins_lock_and_unlock_and_everyone_sees_who_did(farm: Farm, areas
 
     locked = lock(farm.admin, farm, 2027)
     assert locked.status_code == 200, locked.text
-    assert locked.json()["lock"]["locked_by"]["email"] == farm.admin.email
+    assert locked.json()["lock"]["locked_by"]["name"] == farm.admin.name
 
     seen = years(farm.advisor, farm)
     assert seen[2026] is None
-    assert seen[2027]["locked_by"]["email"] == farm.admin.email
+    assert seen[2027]["locked_by"]["name"] == farm.admin.name
     assert seen[2027]["locked_at"] == locked.json()["lock"]["locked_at"]
 
     # Locking again keeps the original lock.

@@ -47,6 +47,8 @@ class User(Base):
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     # Stored normalised (trimmed, lower-case) so uniqueness is case-insensitive.
     email: Mapped[str] = mapped_column(String(320), unique=True)
+    # How others see this person; the e-mail address stays private.
+    name: Mapped[str] = mapped_column(String(100))
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
     # The database cascades deletes; the ORM must not try to blank the keys first.
@@ -103,6 +105,11 @@ class Farm(Base):
     name: Mapped[str] = mapped_column(String(200))
     # Sensitive: shown to Admins only.
     ama_farm_number: Mapped[str | None] = mapped_column(String(20))
+    # Sensitive like the farm number: the holder (Bewirtschafter) and the farm's address.
+    holder_name: Mapped[str | None] = mapped_column(String(200))
+    street: Mapped[str | None] = mapped_column(String(200))
+    postcode: Mapped[str | None] = mapped_column(String(10))
+    town: Mapped[str | None] = mapped_column(String(100))
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
     memberships: Mapped[list["Membership"]] = relationship(

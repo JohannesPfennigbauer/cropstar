@@ -61,6 +61,7 @@ export async function registerFarm(page: Page) {
   await page.goto('/app/sign-in')
   await page.getByRole('link', { name: 'Betrieb anlegen' }).click()
   await page.getByLabel('Name deines Betriebs').fill('Hof Upload')
+  await page.getByLabel('Dein Name').fill('E2E Person')
   await page.getByLabel('E-Mail').fill(email)
   await page.getByLabel('Passwort').fill('correct horse battery')
   await page.getByRole('button', { name: 'Konto und Betrieb anlegen' }).click()

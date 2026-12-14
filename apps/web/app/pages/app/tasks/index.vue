@@ -76,7 +76,7 @@ const assigneeItems = computed(() => [
   { label: t('app.tasks.filters.anyone'), value: 'all' },
   { label: t('app.tasks.filters.me'), value: 'me' },
   { label: t('app.tasks.filters.unassigned'), value: 'none' },
-  ...(members.value ?? []).filter(m => m.assignable).map(m => ({ label: m.user.email, value: m.user.id }))
+  ...(members.value ?? []).filter(m => m.assignable).map(m => ({ label: m.user.name, value: m.user.id }))
 ])
 
 const typeItems = computed(() => [
@@ -698,7 +698,7 @@ async function setPriority(task: Task, priority: Schemas['Priority']) {
                     name="i-lucide-user"
                     class="size-3.5"
                   />
-                  {{ task.assignee.email }}
+                  {{ task.assignee.name }}
                 </span>
                 <AppTaskAreas :task="task" />
               </div>

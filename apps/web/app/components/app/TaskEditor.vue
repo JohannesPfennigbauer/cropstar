@@ -241,7 +241,7 @@ const assigneeItems = computed<Pill[]>(() => [
   ...[...assignable.value]
     .sort((a, b) => Number(b.user.id === me.value?.user.id) - Number(a.user.id === me.value?.user.id))
     .map(m => ({
-      label: m.user.id === me.value?.user.id ? t('app.tasks.me') : m.user.email.split('@')[0]!,
+      label: m.user.id === me.value?.user.id ? t('app.tasks.me') : m.user.name,
       value: m.user.id,
       icon: 'i-lucide-user'
     })),
@@ -261,7 +261,7 @@ const allowed = computed(() => new Set(current.value?.allowed_actions ?? []))
 const readOnly = computed(() => current.value !== null && !allowed.value.has('edit_task'))
 
 function person(value: Schemas['PersonOut'] | null) {
-  return value?.email ?? t('app.tasks.formerMember')
+  return value?.name ?? t('app.tasks.formerMember')
 }
 
 // Task rules answer with their own codes; those with a translation are shown as such.

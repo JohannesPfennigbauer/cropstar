@@ -12,7 +12,7 @@ const description = computed(() => {
   if (!lock.value) return ''
   return [
     t('app.harvestYear.lockedBy', {
-      person: lock.value.locked_by?.email ?? t('app.tasks.formerMember'),
+      person: lock.value.locked_by?.name ?? t('app.tasks.formerMember'),
       date: moment(lock.value.locked_at)
     }),
     t('app.harvestYear.lockedHint'),

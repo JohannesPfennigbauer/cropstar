@@ -72,7 +72,7 @@ Description = Annotated[str, StringConstraints(strip_whitespace=True, max_length
 
 class PersonOut(BaseModel):
     id: uuid.UUID
-    email: str
+    name: str
 
 
 class TaskFieldRef(BaseModel):
@@ -561,7 +561,7 @@ def _people(db: DbSession, ids: set[uuid.UUID]) -> dict[uuid.UUID, PersonOut]:
     if not ids:
         return {}
     return {
-        user.id: PersonOut(id=user.id, email=user.email)
+        user.id: PersonOut(id=user.id, name=user.name)
         for user in db.scalars(select(User).where(User.id.in_(ids)))
     }
 

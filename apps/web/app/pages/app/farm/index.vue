@@ -48,12 +48,20 @@ function failed(error: unknown) {
 // ── Master data ──────────────────────────────────────────────────────────
 const masterSchema = z.object({
   name: z.string().trim().min(1).max(200),
-  ama_farm_number: z.string().trim().regex(/^[0-9]*$/, t('app.farm.amaNumberDigits')).max(20)
+  ama_farm_number: z.string().trim().regex(/^[0-9]*$/, t('app.farm.amaNumberDigits')).max(20),
+  holder_name: z.string().trim().max(200),
+  street: z.string().trim().max(200),
+  postcode: z.string().trim().max(10),
+  town: z.string().trim().max(100)
 })
-const master = reactive({ name: '', ama_farm_number: '' })
+const master = reactive({ name: '', ama_farm_number: '', holder_name: '', street: '', postcode: '', town: '' })
 watch(details, (value) => {
   master.name = value?.name ?? ''
   master.ama_farm_number = value?.ama_farm_number ?? ''
+  master.holder_name = value?.holder_name ?? ''
+  master.street = value?.street ?? ''
+  master.postcode = value?.postcode ?? ''
+  master.town = value?.town ?? ''
 }, { immediate: true })
 const savingMaster = ref(false)
 
@@ -61,7 +69,16 @@ async function saveMaster(event: FormSubmitEvent<z.output<typeof masterSchema>>)
   savingMaster.value = true
   const { data, error } = await api.PATCH('/api/farms/{farm_id}', {
     params: { path: path.value },
-    body: { name: event.data.name, ama_farm_number: event.data.ama_farm_number || null }
+    body: isAdmin.value
+      ? {
+          name: event.data.name,
+          ama_farm_number: event.data.ama_farm_number || null,
+          holder_name: event.data.holder_name || null,
+          street: event.data.street || null,
+          postcode: event.data.postcode || null,
+          town: event.data.town || null
+        }
+      : { name: event.data.name }
   })
   savingMaster.value = false
   if (!data) return failed(error)
@@ -233,18 +250,72 @@ async function deleteFarm() {
               class="w-full"
             />
           </UFormField>
-          <UFormField
+          <fieldset
             v-if="isAdmin"
-            :label="t('app.farm.amaNumber')"
-            :help="t('app.farm.amaNumberHelp')"
-            name="ama_farm_number"
+            class="space-y-4 rounded-md border border-default p-4"
+            data-testid="farm-identity"
           >
-            <UInput
-              v-model="master.ama_farm_number"
-              inputmode="numeric"
-              class="w-full sm:w-48"
-            />
-          </UFormField>
+            <legend class="px-1 text-sm font-medium text-highlighted">
+              {{ t('app.farm.identity') }}
+            </legend>
+            <p class="-mt-2 text-xs text-muted">
+              {{ t('app.farm.identityHelp') }}
+            </p>
+            <UFormField
+              :label="t('app.farm.amaNumber')"
+              :help="t('app.farm.amaNumberHelp')"
+              name="ama_farm_number"
+            >
+              <UInput
+                v-model="master.ama_farm_number"
+                inputmode="numeric"
+                class="w-full sm:w-48"
+              />
+            </UFormField>
+            <UFormField
+              :label="t('app.farm.holderName')"
+              :help="t('app.farm.holderNameHelp')"
+              name="holder_name"
+            >
+              <UInput
+                v-model="master.holder_name"
+                autocomplete="name"
+                class="w-full"
+              />
+            </UFormField>
+            <UFormField
+              :label="t('app.farm.street')"
+              name="street"
+            >
+              <UInput
+                v-model="master.street"
+                autocomplete="street-address"
+                class="w-full"
+              />
+            </UFormField>
+            <div class="grid gap-4 sm:grid-cols-[8rem_1fr]">
+              <UFormField
+                :label="t('app.farm.postcode')"
+                name="postcode"
+              >
+                <UInput
+                  v-model="master.postcode"
+                  autocomplete="postal-code"
+                  class="w-full"
+                />
+              </UFormField>
+              <UFormField
+                :label="t('app.farm.town')"
+                name="town"
+              >
+                <UInput
+                  v-model="master.town"
+                  autocomplete="address-level2"
+                  class="w-full"
+                />
+              </UFormField>
+            </div>
+          </fieldset>
           <UButton
             v-if="isAdmin"
             type="submit"
@@ -252,6 +323,27 @@ async function deleteFarm() {
             :label="t('app.tasks.save')"
           />
         </UForm>
+      </UCard>
+
+      <UCard>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-semibold text-highlighted">
+              {{ t('app.cropLog.cardTitle') }}
+            </h2>
+            <p class="mt-1 text-sm text-muted">
+              {{ t('app.cropLog.cardLead') }}
+            </p>
+          </div>
+          <UButton
+            :to="localePath('/app/crop-log')"
+            color="neutral"
+            variant="outline"
+            icon="i-lucide-notebook-text"
+            :label="t('app.cropLog.openReport')"
+            data-testid="open-crop-log"
+          />
+        </div>
       </UCard>
 
       <UCard>
@@ -304,7 +396,7 @@ async function deleteFarm() {
           >
             <span class="min-w-0 flex-1">
               <span class="block truncate text-sm font-medium text-highlighted">
-                {{ member.user.email }}
+                {{ member.user.name }}
                 <span
                   v-if="member.user.id === me?.user.id"
                   class="font-normal text-muted"
@@ -369,7 +461,7 @@ async function deleteFarm() {
               <span class="text-xs text-muted">
                 {{ entry.lock
                   ? t('app.farm.harvestYears.lockedBy', {
-                    person: entry.lock.locked_by?.email ?? t('app.tasks.formerMember'),
+                    person: entry.lock.locked_by?.name ?? t('app.tasks.formerMember'),
                     date: moment(entry.lock.locked_at)
                   })
                   : t('app.farm.harvestYears.open') }}
@@ -597,7 +689,7 @@ async function deleteFarm() {
       :title="removing?.user.id === me?.user.id ? t('app.farm.leaveTitle') : t('app.farm.removeTitle')"
       :description="removing?.user.id === me?.user.id
         ? t('app.farm.leaveLead', { farm: details?.name ?? '' })
-        : t('app.farm.removeLead', { email: removing?.user.email ?? '' })"
+        : t('app.farm.removeLead', { name: removing?.user.name ?? '' })"
       @update:open="(open: boolean) => { if (!open) removing = null }"
     >
       <template #footer>

@@ -34,6 +34,7 @@ from cropstar_api.farmdok.report import FarmdokError, ProblemCode
 from cropstar_api.farms import FarmMembership
 from cropstar_api.land_use import LandUseCategory, land_use_category
 from cropstar_api.models import (
+    FarmdokAssignment,
     FarmdokTermKind,
     FarmInput,
     FarmInputKind,
@@ -494,6 +495,42 @@ def import_crop_log(
     return _batches(db, membership.farm_id, batch.id)[0]
 
 
+class FarmdokAssignmentOut(BaseModel):
+    """An Admin's answer to a farmdok term, remembered for later imports."""
+
+    kind: FarmdokTermKind
+    # As farmdok names it.
+    name: str
+    # Crops: the AMA Land Use code.
+    land_use_code: str | None
+    # Activities: the Operation Type; null means entries with this activity are skipped.
+    operation_type: str | None
+    # Products: the Farm Input; null means imported without one.
+    farm_input_id: uuid.UUID | None
+
+
+@router.get("/imports/farmdok-assignments", operation_id="listFarmdokAssignments")
+def list_farmdok_assignments(membership: FarmMembership, db: Db) -> list[FarmdokAssignmentOut]:
+    """What imports remember about farmdok's crops, activities and products, so that a
+    check against farmdok's reports maps them the same way."""
+    _require(membership, Action.IMPORT_DATA)
+    rows = db.scalars(
+        select(FarmdokAssignment)
+        .where(FarmdokAssignment.farm_id == membership.farm_id)
+        .order_by(FarmdokAssignment.kind, FarmdokAssignment.name)
+    )
+    return [
+        FarmdokAssignmentOut(
+            kind=a.kind,
+            name=a.name,
+            land_use_code=a.land_use_code,
+            operation_type=a.operation_type,
+            farm_input_id=a.farm_input_id,
+        )
+        for a in rows
+    ]
+
+
 @router.get("/import-batches", operation_id="listImportBatches")
 def list_import_batches(membership: FarmMembership, db: Db) -> list[ImportBatchOut]:
     return _batches(db, membership.farm_id)
@@ -622,7 +659,7 @@ def _batches(
         select(func.count(Task.id)).where(Task.import_batch_id == ImportBatch.id).scalar_subquery()
     )
     query = (
-        select(ImportBatch, User.email, field_count, plot_count, task_count)
+        select(ImportBatch, User.name, field_count, plot_count, task_count)
         .outerjoin(User, User.id == ImportBatch.created_by_id)
         .where(ImportBatch.farm_id == farm_id)
         .order_by(ImportBatch.harvest_year.desc(), ImportBatch.created_at.desc())
@@ -635,11 +672,11 @@ def _batches(
             kind=batch.kind,
             harvest_year=batch.harvest_year,
             source_name=batch.source_name,
-            created_by=email,
+            created_by=name,
             created_at=batch.created_at,
             field_count=fields,
             plot_count=plots,
             task_count=tasks,
         )
-        for batch, email, fields, plots, tasks in db.execute(query)
+        for batch, name, fields, plots, tasks in db.execute(query)
     ]

@@ -103,7 +103,7 @@ def test_completing_operations_one_by_one_and_the_operation_log(farm: Farm, area
         (e["operation_type"], e["task_title"], e["performed_on"], e["actual_details"])
         for e in log.json()
     ] == [("tillage", "Striegeln", "2027-03-12", as_returned(cultivate(3, note="feucht")))]
-    assert log.json()[0]["completed_by"]["email"] == "wolf@example.at"
+    assert log.json()[0]["completed_by"]["name"] == "Wolf"
 
 
 def test_only_done_operations_enter_the_log(farm: Farm, areas: Areas) -> None:

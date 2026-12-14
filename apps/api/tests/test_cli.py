@@ -5,7 +5,12 @@ from fastapi.testclient import TestClient
 
 from cropstar_api.cli import main
 
-ANNA = {"email": "anna@example.at", "password": "correct horse", "farm_name": "Hof Gruber"}
+ANNA = {
+    "email": "anna@example.at",
+    "password": "correct horse",
+    "name": "Anna Gruber",
+    "farm_name": "Hof Gruber",
+}
 
 
 def run_reset(monkeypatch: pytest.MonkeyPatch, database_url: str, email: str, password: str) -> int:

@@ -31,6 +31,10 @@ router = APIRouter(tags=["farms"])
 
 FarmName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 AmaFarmNumber = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^[0-9]{1,20}$")]
+HolderName = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
+Street = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
+Postcode = Annotated[str, StringConstraints(strip_whitespace=True, max_length=10)]
+Town = Annotated[str, StringConstraints(strip_whitespace=True, max_length=100)]
 Locale = Literal["de", "en"]
 
 
@@ -44,20 +48,31 @@ class FarmCreate(BaseModel):
 class FarmOut(BaseModel):
     id: uuid.UUID
     name: str
-    # Only Admins see it; null for everyone else.
+    # The farm identity: only Admins see it; null for everyone else.
     ama_farm_number: str | None
+    holder_name: str | None
+    street: str | None
+    postcode: str | None
+    town: str | None
     role: Role
     member_count: int
 
 
 class FarmUpdate(BaseModel):
+    """Only the fields sent are changed; send null or blank to clear an optional one."""
+
     name: FarmName | None = None
     ama_farm_number: AmaFarmNumber | None = None
+    holder_name: HolderName | None = None
+    street: Street | None = None
+    postcode: Postcode | None = None
+    town: Town | None = None
 
 
+# Another person on the Farm, by name; their e-mail address stays private.
 class PersonOut(BaseModel):
     id: uuid.UUID
-    email: str
+    name: str
 
 
 class MemberOut(BaseModel):
@@ -131,8 +146,9 @@ def update_farm(body: FarmUpdate, membership: FarmMembership, db: Db) -> FarmOut
         if body.name is None:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail="name_required")
         farm.name = body.name
-    if "ama_farm_number" in body.model_fields_set:
-        farm.ama_farm_number = body.ama_farm_number
+    for optional in ("ama_farm_number", "holder_name", "street", "postcode", "town"):
+        if optional in body.model_fields_set:
+            setattr(farm, optional, getattr(body, optional) or None)
     db.flush()
     return _farm_out(db, membership)
 
@@ -166,11 +182,11 @@ def list_members(membership: FarmMembership, db: Db) -> list[MemberOut]:
         select(User, Membership)
         .join(Membership, Membership.user_id == User.id)
         .where(Membership.farm_id == membership.farm_id)
-        .order_by(User.email)
+        .order_by(User.name, User.id)
     ).all()
     return [
         MemberOut(
-            user=PersonOut(id=user.id, email=user.email),
+            user=PersonOut(id=user.id, name=user.name),
             role=member.role,
             assignable=can_be_assigned(member.role),
             joined_at=member.created_at,
@@ -192,7 +208,7 @@ def change_member_role(
     db.flush()
     user = db.get_one(User, user_id)
     return MemberOut(
-        user=PersonOut(id=user.id, email=user.email),
+        user=PersonOut(id=user.id, name=user.name),
         role=target.role,
         assignable=can_be_assigned(target.role),
         joined_at=target.created_at,
@@ -308,7 +324,7 @@ def preview_invitation(token: str, db: Db) -> InvitationPreview:
     return InvitationPreview(
         farm_name=farm.name,
         role=invitation.role,
-        invited_by=inviter.email if inviter else None,
+        invited_by=inviter.name if inviter else None,
         expires_at=invitation.expires_at,
         state=invitation_state(invitation, datetime.now(UTC)),
     )
@@ -335,11 +351,15 @@ def _require(membership: Membership, action: Action) -> None:
 
 def _farm_out(db: DbSession, membership: Membership) -> FarmOut:
     farm = db.get_one(Farm, membership.farm_id)
-    sees_number = decide(Actor(membership.user_id, membership.role), Action.READ_FARM_NUMBER)
+    sees_identity = decide(Actor(membership.user_id, membership.role), Action.READ_FARM_IDENTITY)
     return FarmOut(
         id=farm.id,
         name=farm.name,
-        ama_farm_number=farm.ama_farm_number if sees_number else None,
+        ama_farm_number=farm.ama_farm_number if sees_identity else None,
+        holder_name=farm.holder_name if sees_identity else None,
+        street=farm.street if sees_identity else None,
+        postcode=farm.postcode if sees_identity else None,
+        town=farm.town if sees_identity else None,
         role=membership.role,
         member_count=_member_count(db, farm.id),
     )

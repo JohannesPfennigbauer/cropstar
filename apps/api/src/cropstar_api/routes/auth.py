@@ -37,6 +37,7 @@ router = APIRouter(tags=["auth"])
 NewPassword = Annotated[str, Field(min_length=MIN_PASSWORD_LENGTH, max_length=MAX_PASSWORD_LENGTH)]
 AnyPassword = Annotated[str, Field(max_length=MAX_PASSWORD_LENGTH)]
 FarmName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+UserName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 Locale = Literal["de", "en"]
 
 
@@ -51,6 +52,8 @@ class AuthConfig(BaseModel):
 class RegisterRequest(BaseModel):
     email: EmailStr
     password: NewPassword
+    # How others on the Farm see this person.
+    name: UserName
     # A new Farm for the new User; not needed when joining one by invitation.
     farm_name: FarmName | None = None
     invitation_token: Annotated[str, Field(max_length=200)] | None = None
@@ -83,6 +86,11 @@ class PasswordResetCompletion(BaseModel):
 class UserOut(BaseModel):
     id: uuid.UUID
     email: str
+    name: str
+
+
+class MeUpdate(BaseModel):
+    name: UserName
 
 
 class FarmOut(BaseModel):
@@ -124,7 +132,7 @@ def register(
     if invitation is None and body.farm_name is None:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail="farm_name_required")
     try:
-        identity = auth.register(db, body.email, body.password)
+        identity = auth.register(db, body.email, body.password, body.name)
     except EmailTakenError:
         raise HTTPException(status.HTTP_409_CONFLICT, detail="email_taken") from None
     if invitation is not None:
@@ -263,6 +271,14 @@ def delete_account(
     clear_session_cookie(response, settings)
 
 
+@router.patch("/me", operation_id="updateMe")
+def update_me(body: MeUpdate, identity: CurrentIdentity, db: Db) -> Me:
+    user = db.get_one(User, identity.user_id)
+    user.name = body.name
+    db.flush()
+    return me_of(db, identity)
+
+
 @router.get("/me", operation_id="getMe")
 def read_me(identity: CurrentIdentity, db: Db) -> Me:
     """The signed-in User and the Farms they are a member of."""
@@ -280,8 +296,9 @@ def me_of(db: DbSession, identity: Identity) -> Me:
         .where(Membership.user_id == identity.user_id)
         .order_by(Farm.name, Farm.id)
     ).all()
+    user = db.get_one(User, identity.user_id)
     return Me(
-        user=UserOut(id=identity.user_id, email=identity.email),
+        user=UserOut(id=user.id, email=user.email, name=user.name),
         memberships=[
             MembershipOut(farm=FarmOut(id=m.farm.id, name=m.farm.name), role=m.role)
             for m in memberships

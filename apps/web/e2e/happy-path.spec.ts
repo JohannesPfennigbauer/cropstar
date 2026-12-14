@@ -119,7 +119,7 @@ test('plots, an Operation on two of them, its log, and a locked season', async (
   // The season is closed: everything referring to it becomes read-only.
   await page.getByRole('link', { name: 'Betrieb', exact: true }).click()
   await page.getByTestId('lock-year').click()
-  await expect(page.getByTestId('harvest-year-row')).toContainText(`Gesperrt von ${email}`)
+  await expect(page.getByTestId('harvest-year-row')).toContainText(`Gesperrt von ${email.split('@')[0]}`)
 
   await page.goto(plotPage)
   await expect(page.getByTestId('plot-panel').getByTestId('lock-notice')).toBeVisible()

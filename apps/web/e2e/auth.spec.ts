@@ -13,6 +13,7 @@ test('register, sign out and sign in again', async ({ page }) => {
 
   await page.getByRole('link', { name: 'Betrieb anlegen' }).click()
   await page.getByLabel('Name deines Betriebs').fill('Hof Playwright')
+  await page.getByLabel('Dein Name').fill('E2E Person')
   await page.getByLabel('E-Mail').fill(email)
   await page.getByLabel('Passwort').fill(password)
   await page.getByRole('button', { name: 'Konto und Betrieb anlegen' }).click()
@@ -45,6 +46,7 @@ test('register, sign out and sign in again', async ({ page }) => {
 test('signed-in state survives a reload', async ({ page }) => {
   await page.goto('/en/app/register')
   await page.getByLabel('Name of your farm').fill('Reload Farm')
+  await page.getByLabel('Your name').fill('E2E Person')
   await page.getByLabel('Email').fill(uniqueEmail())
   await page.getByLabel('Password').fill('correct horse battery')
   await page.getByRole('button', { name: 'Create account and farm' }).click()

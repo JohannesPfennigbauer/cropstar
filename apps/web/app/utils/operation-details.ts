@@ -48,6 +48,18 @@ export const DETAIL_FIELDS: Record<OperationTypeCode, DetailField[]> = {
   ]
 }
 
+/**
+ * Per Operation Type the detail that best tells one such Operation from another, and the group of
+ * its value names: what names a Task without title and what the crop production log shows.
+ */
+export const TELLING_DETAIL: Record<string, { key: string, group: string }> = {
+  tillage: { key: 'implement', group: 'tillageImplement' },
+  mechanical_weed_control: { key: 'implement', group: 'weedControlImplement' },
+  mulching: { key: 'material', group: 'mulchedMaterial' },
+  sowing: { key: 'purpose', group: 'sowingPurpose' },
+  harvest: { key: 'product', group: 'harvestedProduct' }
+}
+
 export function emptyDetails(type: OperationTypeCode): OperationDetails {
   return { type } as OperationDetails
 }

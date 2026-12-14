@@ -241,7 +241,8 @@
       "farm": "Betrieb",
       "userMenu": "Benutzermenü",
       "plots": "Schläge",
-      "tasks": "Aufgaben"
+      "tasks": "Aufgaben",
+      "cropLog": "Journal"
     },
     "home": {
       "title": "Willkommen bei {farm}",
@@ -255,11 +256,13 @@
       "newPassword": "Neues Passwort",
       "currentPassword": "Aktuelles Passwort",
       "repeatPassword": "Passwort wiederholen",
-      "farmName": "Name deines Betriebs"
+      "farmName": "Name deines Betriebs",
+      "name": "Dein Name"
     },
     "hints": {
       "password": "Mindestens 8 Zeichen.",
-      "farmName": "So heißt dein Betrieb in Cropstar. Du kannst ihn später ändern."
+      "farmName": "So heißt dein Betrieb in Cropstar. Du kannst ihn später ändern.",
+      "name": "So sehen dich die anderen in deinen Betrieben. Deine E-Mail-Adresse bleibt privat."
     },
     "validation": {
       "email": "Bitte gib eine gültige E-Mail-Adresse ein.",
@@ -315,7 +318,11 @@
       "deleteLead": "Löscht dein Konto endgültig. Betriebe, in denen du das einzige Mitglied bist, werden mitgelöscht. In anderen Betrieben bleibt deine Arbeit im Protokoll, als „ehemaliges Mitglied“.",
       "delete": "Konto löschen",
       "deleted": "Dein Konto wurde gelöscht.",
-      "handOver": "Du bist der letzte Admin von: {farms}. Mach dort zuerst jemand anderen zum Admin."
+      "handOver": "Du bist der letzte Admin von: {farms}. Mach dort zuerst jemand anderen zum Admin.",
+      "nameTitle": "Name",
+      "nameLead": "So sehen dich die anderen in deinen Betrieben, statt deiner E-Mail-Adresse.",
+      "nameSubmit": "Name speichern",
+      "nameSaved": "Name gespeichert."
     },
     "errors": {
       "invalid_credentials": "E-Mail oder Passwort stimmen nicht.",
@@ -678,7 +685,7 @@
       "leaveTitle": "Betrieb verlassen?",
       "leaveLead": "Du verlierst den Zugriff auf {farm}. Deine erledigten Aufgaben bleiben im Protokoll.",
       "removeTitle": "Mitglied entfernen?",
-      "removeLead": "{email} verliert sofort den Zugriff. Ihre Aufgaben bleiben, sind aber niemandem mehr zugewiesen.",
+      "removeLead": "{name} verliert sofort den Zugriff. Ihre Aufgaben bleiben, sind aber niemandem mehr zugewiesen.",
       "left": "Du hast den Betrieb verlassen.",
       "invitations": "Einladungen",
       "invitationsLead": "Ein Einladungslink gilt für eine Person und läuft ab. Wer den Link hat, kann damit beitreten – gib ihn nur der richtigen Person.",
@@ -732,7 +739,14 @@
         "didLock": "Erntejahr {year} gesperrt.",
         "didUnlock": "Erntejahr {year} entsperrt.",
         "empty": "Noch keine Erntejahre – sie entstehen mit dem Import der Feldstücke."
-      }
+      },
+      "identity": "Betriebsidentität",
+      "identityHelp": "Betriebsnummer, Bewirtschafter und Adresse sehen nur Admins. Sie stehen im Kopf der Berichte.",
+      "holderName": "Bewirtschafter",
+      "holderNameHelp": "Wie im Mehrfachantrag: die Person oder Gesellschaft, die den Betrieb bewirtschaftet.",
+      "street": "Straße und Hausnummer",
+      "postcode": "PLZ",
+      "town": "Ort"
     },
     "farmInputs": {
       "title": "Betriebsmittel",
@@ -949,7 +963,7 @@
     "invite": {
       "title": "Einladung",
       "lead": "Du bist eingeladen, {farm} als {role} beizutreten.",
-      "by": "Eingeladen von {email}",
+      "by": "Eingeladen von {name}",
       "validUntil": "Gültig bis {date}",
       "notFound": "Diesen Einladungslink gibt es nicht. Prüfe, ob er vollständig ist.",
       "state": {
@@ -1095,6 +1109,60 @@
         "undated": "Ohne Datum · Hintergrund nach Priorität: {priority}"
       },
       "origin": "Erntejahr {year}, Feldstück {field} · Schlag {plot}, deckt {overlap} % dieses Schlags"
+    },
+    "cropLog": {
+      "title": "Pflanzenbaujournal",
+      "lead": "Alle erledigten Maßnahmen auf den Schlägen des Erntejahres, aus ihren Ist-Details. Gleiche Arbeit am selben Tag steht in einer Zeile.",
+      "print": "Drucken / als PDF speichern",
+      "noFarm": "Wähle zuerst einen Betrieb.",
+      "noYear": "Noch kein Erntejahr mit Schlägen. Lade unter Schläge den eAMA-Export hoch.",
+      "empty": "In Erntejahr {year} ist noch keine Maßnahme erledigt.",
+      "open": "Erntejahr {year} ist offen: Das Journal kann sich noch ändern. Sperre das Erntejahr unter Betrieb, wenn es fertig ist.",
+      "locked": "Erntejahr {year} ist gesperrt. Dieses Journal ist endgültig.",
+      "columns": {
+        "date": "Datum",
+        "plots": "Feldstück.Schlag",
+        "crop": "Kultur",
+        "activity": "Tätigkeit",
+        "product": "Produkt",
+        "amount": "Menge",
+        "origin": "Herkunft"
+      },
+      "recorded": "erfasst",
+      "imported": "aus farmdok, {date}",
+      "openTask": "Aufgabe öffnen",
+      "incompleteTitle": "Unvollständige Maßnahmen",
+      "incompleteLead": "Diese erledigten Maßnahmen stehen mit dem, was bekannt ist, im Journal. Ergänze sie vor einer Kontrolle. Im Ausdruck erscheint diese Liste nicht.",
+      "missingList": "fehlt: {fields}",
+      "missing": {
+        "date": "Datum",
+        "seed": "Saatgut",
+        "rate": "Saatmenge",
+        "fertiliser": "Dünger",
+        "amount": "Menge",
+        "yield": "Ertrag"
+      },
+      "identityMissing": "Für den Kopf des Ausdrucks fehlt noch: {fields}.",
+      "toFarm": "Unter Betrieb ergänzen",
+      "header": {
+        "holder": "Bewirtschafter",
+        "address": "Adresse",
+        "farmNumber": "Betriebsnummer",
+        "harvestYear": "Erntejahr",
+        "farm": "Betrieb"
+      },
+      "footer": "Erstellt am {date} mit Cropstar aus den Ist-Details der erledigten Maßnahmen.",
+      "units": {
+        "kg_per_ha": "kg/ha",
+        "t_per_ha": "t/ha",
+        "m3_per_ha": "m³/ha",
+        "l_per_ha": "l/ha",
+        "seeds_per_m2": "Kö/m²",
+        "seeds_per_ha": "Kö/ha"
+      },
+      "cardTitle": "Berichte",
+      "cardLead": "Das Pflanzenbaujournal je Erntejahr, zum Ansehen, Drucken oder als PDF für die Kontrolle.",
+      "openReport": "Pflanzenbaujournal öffnen"
     }
   }
 }

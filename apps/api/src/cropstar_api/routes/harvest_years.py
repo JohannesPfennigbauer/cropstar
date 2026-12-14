@@ -39,14 +39,14 @@ def list_harvest_years(membership: FarmMembership, db: Db) -> list[HarvestYearOu
         .order_by(Field.harvest_year.desc())
     )
     locks = _locks(db, membership)
-    return [HarvestYearOut(year=year, lock=_lock_out(locks.get(year))) for year in years]
+    return [HarvestYearOut(year=year, lock=lock_out(locks.get(year))) for year in years]
 
 
 @router.put("/harvest-years/{year}/lock", operation_id="lockHarvestYear")
 def lock_harvest_year(year: Year, membership: FarmMembership, db: Db) -> HarvestYearOut:
     """Freezes everything referring to the Harvest Year. Locking it again keeps the first lock."""
     _require_admin(membership)
-    _require_year(db, membership, year)
+    require_year(db, membership, year)
     lock = db.get(HarvestYearLock, (membership.farm_id, year))
     if lock is None:
         lock = HarvestYearLock(
@@ -57,13 +57,13 @@ def lock_harvest_year(year: Year, membership: FarmMembership, db: Db) -> Harvest
         )
         db.add(lock)
         db.flush()
-    return HarvestYearOut(year=year, lock=_lock_out(lock))
+    return HarvestYearOut(year=year, lock=lock_out(lock))
 
 
 @router.delete("/harvest-years/{year}/lock", operation_id="unlockHarvestYear")
 def unlock_harvest_year(year: Year, membership: FarmMembership, db: Db) -> HarvestYearOut:
     _require_admin(membership)
-    _require_year(db, membership, year)
+    require_year(db, membership, year)
     lock = db.get(HarvestYearLock, (membership.farm_id, year))
     if lock is not None:
         db.delete(lock)
@@ -78,7 +78,7 @@ def _require_admin(membership: Membership) -> None:
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail=decision.denial.value)
 
 
-def _require_year(db: DbSession, membership: Membership, year: int) -> None:
+def require_year(db: DbSession, membership: Membership, year: int) -> None:
     exists = db.scalar(
         select(Field.id)
         .where(Field.farm_id == membership.farm_id, Field.harvest_year == year)
@@ -93,11 +93,11 @@ def _locks(db: DbSession, membership: Membership) -> dict[int, HarvestYearLock]:
     return {lock.harvest_year: lock for lock in locks}
 
 
-def _lock_out(lock: HarvestYearLock | None) -> LockOut | None:
+def lock_out(lock: HarvestYearLock | None) -> LockOut | None:
     if lock is None:
         return None
     by = lock.locked_by
     return LockOut(
-        locked_by=PersonOut(id=by.id, email=by.email) if by else None,
+        locked_by=PersonOut(id=by.id, name=by.name) if by else None,
         locked_at=lock.locked_at,
     )

@@ -85,6 +85,22 @@ h3 {
   }
 }
 
+/* Reports print as documents: without the app's chrome, page padding and paper tint. */
+@page {
+  margin: 15mm;
+}
+
+@media print {
+  .container-page {
+    max-width: none;
+    padding-inline: 0;
+  }
+
+  body {
+    background: white;
+  }
+}
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;

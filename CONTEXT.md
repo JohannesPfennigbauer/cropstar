@@ -11,9 +11,13 @@ The agricultural holding that owns all farm data — fields, plots, tasks. Every
 farm data belongs to exactly one Farm, never to a User directly.
 _Avoid_: Account, Tenant, Organisation, Hof
 
+**Farm Identity** (de: _Betriebsidentität_):
+The AMA farm number, the holder (_Bewirtschafter_) and the address of a Farm. Only Admins see
+it; it heads the Farm's reports.
+
 **User** (de: _Benutzer_):
 A person who can sign in. A User has no farm data of their own; access comes only through
-Memberships.
+Memberships. Others see a User by name; the e-mail address is only for signing in.
 _Avoid_: Account, Farmer (a Farmer is a role in the real world, not an identity)
 
 **Membership** (de: _Mitgliedschaft_):
@@ -175,3 +179,10 @@ rotation on that ground and the Operations of earlier years.
 What the Operations imply about the soil surface of a Plot: a growing crop from sowing, ripening
 towards its harvest; stubble after the harvest; bare soil from tillage until the next sowing;
 unknown before the first record. Derived and descriptive, never measured.
+
+**Crop Production Log** (de: _Pflanzenbaujournal_):
+The report of all Done Operations on a Harvest Year's Plots, from their Actual Details. Equal
+work on one day (same Land Use, Operation Type, telling detail, Farm Input and amount) shares a
+line across Plots and Tasks. Computed on request, never stored; final once the Harvest Year is
+locked.
+_Avoid_: Journal (unqualified), Schlagkartei, Operation Log (that is one Plot's)

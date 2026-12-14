@@ -42,6 +42,11 @@ def normalize_email(email: str) -> str:
     return email.strip().lower()
 
 
+def default_name(email: str) -> str:
+    """Until someone sets their own name: the part of their address before the @."""
+    return normalize_email(email).split("@", 1)[0][:100]
+
+
 def hash_token(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
@@ -68,11 +73,13 @@ class PasswordAuthProvider:
 
     # ── Accounts ────────────────────────────────────────────────────────────
 
-    def register(self, db: DbSession, email: str, password: str) -> Identity:
+    def register(
+        self, db: DbSession, email: str, password: str, name: str | None = None
+    ) -> Identity:
         email = normalize_email(email)
         if db.scalar(select(User.id).where(User.email == email)) is not None:
             raise EmailTakenError(email)
-        user = User(email=email)
+        user = User(email=email, name=name or default_name(email))
         try:
             # A savepoint, so losing a race against a concurrent registration leaves the
             # surrounding transaction usable.

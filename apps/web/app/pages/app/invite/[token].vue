@@ -63,7 +63,7 @@ async function accept() {
         v-if="preview.invited_by"
         class="mt-1 text-sm text-muted"
       >
-        {{ t('app.invite.by', { email: preview.invited_by }) }}
+        {{ t('app.invite.by', { name: preview.invited_by }) }}
       </p>
 
       <UAlert

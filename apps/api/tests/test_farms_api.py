@@ -33,7 +33,8 @@ def new_client(settings: Settings, mailer: RecordingMailer) -> Iterator[Client]:
 
 def register(client: TestClient, email: str, **body: Any) -> Any:
     response = client.post(
-        "/api/auth/register", json={"email": email, "password": PASSWORD, **body}
+        "/api/auth/register",
+        json={"email": email, "password": PASSWORD, "name": email.split("@")[0], **body},
     )
     assert response.status_code == 201, response.text
     return response.json()
@@ -86,7 +87,7 @@ def test_a_user_can_run_several_farms(anna: tuple[TestClient, str]) -> None:
 
 def test_registering_needs_a_farm_name_unless_invited(new_client: Client) -> None:
     response = new_client().post(
-        "/api/auth/register", json={"email": "x@example.at", "password": PASSWORD}
+        "/api/auth/register", json={"email": "x@example.at", "password": PASSWORD, "name": "X"}
     )
 
     assert (response.status_code, response.json()["detail"]) == (422, "farm_name_required")
@@ -153,7 +154,7 @@ def test_invited_people_register_even_when_registration_is_closed(
     assert (preview["farm_name"], preview["role"], preview["invited_by"], preview["state"]) == (
         "Hof Gruber",
         "advisor",
-        "anna@example.at",
+        "anna",
         "valid",
     )
 
@@ -166,7 +167,12 @@ def test_invited_people_register_even_when_registration_is_closed(
     assert admin.get(f"/api/farms/{farm_id}/invitations").json() == []
     again = new_client().post(
         "/api/auth/register",
-        json={"email": "carla@example.at", "password": PASSWORD, "invitation_token": token},
+        json={
+            "email": "carla@example.at",
+            "password": PASSWORD,
+            "name": "Carla",
+            "invitation_token": token,
+        },
     )
     assert (again.status_code, again.json()["detail"]) == (410, "invitation_used")
 
@@ -252,11 +258,12 @@ def test_members_and_roles(anna: tuple[TestClient, str], new_client: Client) -> 
 
     members = admin.get(f"/api/farms/{farm_id}/members").json()
 
-    assert [(m["user"]["email"], m["role"], m["assignable"]) for m in members] == [
-        ("anna@example.at", "admin", True),
-        ("berta@example.at", "advisor", False),
-        ("wolf@example.at", "worker", True),
+    assert [(m["user"]["name"], m["role"], m["assignable"]) for m in members] == [
+        ("anna", "admin", True),
+        ("berta", "advisor", False),
+        ("wolf", "worker", True),
     ]
+    assert all("email" not in m["user"] for m in members)
 
 
 def test_the_farm_always_keeps_an_admin(anna: tuple[TestClient, str], new_client: Client) -> None:

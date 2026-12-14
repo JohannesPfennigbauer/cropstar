@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 test('a task moves across the board with clicks, and back with undo', async ({ page }) => {
   await page.goto('/app/register')
   await page.getByLabel('Name deines Betriebs').fill('Hof Aufgaben')
+  await page.getByLabel('Dein Name').fill('E2E Person')
   await page.getByLabel('E-Mail').fill(`e2e-tasks-${Date.now()}@example.at`)
   await page.getByLabel('Passwort').fill('correct horse battery')
   await page.getByRole('button', { name: 'Konto und Betrieb anlegen' }).click()
@@ -59,6 +60,7 @@ test('a task moves across the board with clicks, and back with undo', async ({ p
 test('a task is dragged into another status and week, and back with undo', async ({ page }) => {
   await page.goto('/app/register')
   await page.getByLabel('Name deines Betriebs').fill('Hof Ziehen')
+  await page.getByLabel('Dein Name').fill('E2E Person')
   await page.getByLabel('E-Mail').fill(`e2e-drag-${Date.now()}@example.at`)
   await page.getByLabel('Passwort').fill('correct horse battery')
   await page.getByRole('button', { name: 'Konto und Betrieb anlegen' }).click()

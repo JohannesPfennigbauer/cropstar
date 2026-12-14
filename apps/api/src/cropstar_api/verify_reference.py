@@ -2,12 +2,15 @@
 
 Talks to the instance over its HTTP API as a member of the Farm, so the same command checks
 a local rehearsal and production. The reports are read locally and never sent anywhere.
+For every Harvest Year with a farmdok crop production log it checks the import and compares
+the log Cropstar produces with farmdok's; as an Admin, with the import's remembered answers.
 """
 
 import getpass
 import json
 import os
 import re
+import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Iterable
@@ -19,10 +22,12 @@ from cropstar_api.farmdok.crop_log import CropLog, read_crop_log
 from cropstar_api.farmdok.field_list import FieldList, read_field_list
 from cropstar_api.farmdok.report import FarmdokError
 from cropstar_api.reference_check import (
+    Assignments,
     Finding,
     Severity,
     YearState,
     check_crop_log,
+    check_crop_production_log,
     check_eama,
     check_field_list,
 )
@@ -115,6 +120,22 @@ def verify(
     by_list = {f.harvest_year: f for f in field_lists}
     by_log = {log.harvest_year: log for log in logs}
     findings: list[Finding] = []
+    assignments = Assignments({}, {}, {})
+    if by_log:
+        try:
+            assignments = Assignments.of(
+                instance.get(f"/api/farms/{farm_id}/imports/farmdok-assignments")
+            )
+        except urllib.error.HTTPError as error:
+            findings += [
+                Finding(
+                    year,
+                    Severity.CHECK,
+                    f"Gemerkte Import-Antworten nicht lesbar (HTTP {error.code}, nur für "
+                    "Admins): Kulturen, Tätigkeiten und Produkte nur nach Tabelle und Namen",
+                )
+                for year in sorted(by_log)
+            ]
     for year in sorted({*by_eama, *by_list, *by_log}):
         state = YearState(
             plots=[
@@ -135,7 +156,19 @@ def verify(
             findings += check_field_list(by_list[year], state)
         if year in by_log:
             findings += check_crop_log(by_log[year], state)
-    return findings
+            try:
+                journal = instance.get(f"/api/farms/{farm_id}/harvest-years/{year}/crop-log")
+            except urllib.error.HTTPError as error:
+                findings.append(
+                    Finding(
+                        year,
+                        Severity.MISMATCH,
+                        f"Cropstar-Journal nicht abrufbar (HTTP {error.code})",
+                    )
+                )
+            else:
+                findings += check_crop_production_log(by_log[year], journal, assignments)
+    return sorted(findings, key=lambda f: f.harvest_year)
 
 
 def run(base_url: str, email: str, farm: str, directory: Path) -> int:
