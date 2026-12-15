@@ -14,6 +14,7 @@ const navigation = computed(() => [
   { label: t('app.nav.home'), to: localePath('/app'), exact: true },
   { label: t('app.nav.tasks'), to: localePath('/app/tasks'), exact: false },
   { label: t('app.nav.cropLog'), to: localePath('/app/crop-log'), exact: false },
+  { label: t('app.nav.fertiliserReport'), to: localePath('/app/fertiliser-report'), exact: false },
   { label: t('app.nav.farm'), to: localePath('/app/farm'), exact: false }
 ])
 

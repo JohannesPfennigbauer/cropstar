@@ -21,7 +21,7 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 # Stable constraint names keep Alembic migrations reviewable and reversible.
@@ -252,6 +252,8 @@ class Field(Base):
         CheckConstraint(
             "(geometry IS NULL) = (geometry_source::text = 'none')", name="geometry_only_when_known"
         ),
+        CheckConstraint("kg_number BETWEEN 1 AND 99999", name="kg_number_range"),
+        CheckConstraint("ackerzahl BETWEEN 1 AND 100", name="ackerzahl_range"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
@@ -274,6 +276,11 @@ class Field(Base):
     import_batch_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("import_batches.id", ondelete="SET NULL"), index=True
     )
+    # Cadastral municipality (Katastralgemeinde) the Field lies in; decides the legal areas
+    # (NAPV Anlage 5, ÖPUL Gebietskulissen) its fertilisation rules depend on.
+    kg_number: Mapped[int | None]
+    # Average Ackerzahl (soil quality, 1 to 100); below 30 no "high" yield level is allowed.
+    ackerzahl: Mapped[int | None] = mapped_column(SmallInteger)
 
     plots: Mapped[list["Plot"]] = relationship(back_populates="field", cascade="all, delete")
 
@@ -310,7 +317,54 @@ class Plot(Base):
         ForeignKey("import_batches.id", ondelete="SET NULL"), index=True
     )
 
+    # Fertilisation details the report needs and cannot derive; all optional.
+    # A chosen yield level (Ertragslage) instead of the one the yield gives, and why.
+    yield_level: Mapped[str | None] = mapped_column(String(10))
+    yield_level_reason: Mapped[str | None] = mapped_column(String(500))
+    # The NAPV crop where the Land Use leaves it open (wheat quality, feed or malting barley).
+    crop_variant: Mapped[str | None] = mapped_column(String(40))
+    # The predecessor credit class chosen where Cropstar cannot derive it.
+    predecessor_class: Mapped[str | None] = mapped_column(String(40))
+    # Soy, pea, bean: footnote 1 applies (not inoculated, poor nodulation, first cultivation).
+    legume_cap_condition: Mapped[bool] = mapped_column(server_default="false")
+    # A cap for crops the NAPV does not list, with where it comes from.
+    cap_kg_n_per_ha: Mapped[Decimal | None] = mapped_column(Numeric(6, 1))
+    cap_source: Mapped[str | None] = mapped_column(String(500))
+    # E.g. conditions of an ÖPUL nature-conservation confirmation; Cropstar does not check them.
+    fertilisation_note: Mapped[str | None] = mapped_column(Text)
+    # ÖPUL 16: the N carried over from the year before, entered where Cropstar cannot compute it
+    # (e.g. the first year in Cropstar); replaces the computed carry-over.
+    starting_carry: Mapped[Decimal | None] = mapped_column(Numeric(6, 1))
+    # The legume share and use of a cover crop before the main crop: "none" (up to 60 %
+    # legumes), "used_over_60" or "unused_over_60" (NAPV Anlage 3 Abschn. III).
+    cover_crop_credit: Mapped[str | None] = mapped_column(String(20))
+
     field: Mapped[Field] = relationship(back_populates="plots")
+
+
+class FarmYearSettings(Base):
+    """What decides which fertilisation rules apply to a Farm in one Harvest Year. A new year
+    starts as a copy of the latest earlier one; each year is changed on its own."""
+
+    __tablename__ = "farm_year_settings"
+
+    farm_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("farms.id", ondelete="CASCADE"), primary_key=True
+    )
+    harvest_year: Mapped[int] = mapped_column(SmallInteger, primary_key=True)
+    # Null: not stated yet.
+    organic: Mapped[bool | None]
+    # ÖPUL 2023 measure numbers taken part in, e.g. "1B", "6", "16".
+    oepul_measures: Mapped[list[str]] = mapped_column(ARRAY(String(5)), server_default="{}")
+    # Share of the N balance carried forward in ÖPUL 16 (0.8 dry, 0.6 other areas).
+    oepul16_factor: Mapped[Decimal | None] = mapped_column(Numeric(3, 2))
+    keeps_animals: Mapped[bool | None]
+    irrigates: Mapped[bool | None]
+    n_consuming_rotation: Mapped[bool | None]
+    seat_kg_number: Mapped[int | None]
+    # The year it was copied from, if it started as a copy.
+    copied_from_year: Mapped[int | None] = mapped_column(SmallInteger)
+    updated_at: Mapped[datetime]
 
 
 class HarvestYearLock(Base):
@@ -497,6 +551,39 @@ class ValueSource(enum.StrEnum):
     MANUFACTURER = "manufacturer"
 
 
+class FertiliserCategory(enum.StrEnum):
+    """What kind of fertiliser it is, as the NAPV distinguishes them for losses and annual
+    availability (§ 1 Abs. 2 Z 14)."""
+
+    CATTLE_SLURRY = "cattle_slurry"
+    PIG_SLURRY = "pig_slurry"
+    POULTRY_SLURRY = "poultry_slurry"
+    LIQUID_MANURE = "liquid_manure"
+    SOLID_MANURE = "solid_manure"
+    ROTTED_MANURE = "rotted_manure"
+    COMPOST = "compost"
+    MINERAL = "mineral"
+    # Commercial organic fertilisers and the like: the NAPV sets no factor for them.
+    OTHER_ORGANIC = "other_organic"
+
+
+class FertiliserOrigin(enum.StrEnum):
+    """Where a fertiliser comes from, as the whole-farm report shows manure (NAPV § 8 Abs. 1
+    Z 2): the Farm's own animals, taken over under a contract, or bought."""
+
+    OWN = "own"
+    CONTRACT = "contract"
+    PURCHASED = "purchased"
+
+
+class OrganicStatus(enum.StrEnum):
+    """The organic status of a fertiliser's origin, as stated by the Farm; recorded, not judged."""
+
+    ORGANIC = "organic"
+    IN_CONVERSION = "in_conversion"
+    CONVENTIONAL = "conventional"
+
+
 class FarmInput(Base):
     """A fertiliser, seed or other input a Farm uses; Operations refer to it."""
 
@@ -509,7 +596,12 @@ class FarmInput(Base):
     name: Mapped[str] = mapped_column(String(200))
     note: Mapped[str | None] = mapped_column(Text)
 
-    # Fertilisers: contents per unit, in kg, except dry matter in percent.
+    # Fertilisers: the category decides the legal loss and availability factors; contents are
+    # per unit, in kg, except dry matter in percent. Total N is N ab Lager (after stall and
+    # storage losses).
+    category: Mapped[FertiliserCategory | None] = mapped_column(
+        _pg_enum(FertiliserCategory, "fertiliser_category")
+    )
     unit: Mapped[FarmInputUnit | None] = mapped_column(_pg_enum(FarmInputUnit, "farm_input_unit"))
     dry_matter_percent: Mapped[Decimal | None] = mapped_column(Numeric(6, 2))
     total_n: Mapped[Decimal | None] = mapped_column(Numeric(8, 3))
@@ -523,6 +615,16 @@ class FarmInput(Base):
     analysed_on: Mapped[date | None]
     # The catalogue entry the values were copied from, if any; the copy is independent.
     catalogue_entry: Mapped[str | None] = mapped_column(String(50))
+    # Origin and organic evidence: recorded for the report and an inspection, never judged.
+    origin: Mapped[FertiliserOrigin | None] = mapped_column(String(20))
+    origin_partner: Mapped[str | None] = mapped_column(String(200))
+    origin_contract: Mapped[str | None] = mapped_column(String(200))
+    organic_status: Mapped[OrganicStatus | None] = mapped_column(String(20))
+    from_industrial_livestock: Mapped[bool | None]
+    # Entry and condition of Reg. (EU) 2021/1165 Annex II the product is used under.
+    annex_ii_entry: Mapped[str | None] = mapped_column(String(500))
+    annex_ii_condition: Mapped[str | None] = mapped_column(Text)
+    evidence_reference: Mapped[str | None] = mapped_column(String(500))
 
     # Seed.
     land_use_code: Mapped[str | None] = mapped_column(String(10))

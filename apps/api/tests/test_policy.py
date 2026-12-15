@@ -32,6 +32,7 @@ MATRIX: list[tuple[Action, TaskFacts | None, Denial | None, Denial | None, Denia
     (Action.MANAGE_MEMBERS, None, Y, Denial.ROLE, Denial.ROLE),
     (Action.LOCK_HARVEST_YEAR, None, Y, Denial.ROLE, Denial.ROLE),
     (Action.UPLOAD_AREAS, None, Y, Denial.ROLE, Denial.ROLE),
+    (Action.EDIT_AREA_DETAILS, None, Y, Denial.ROLE, Denial.ROLE),
     (Action.IMPORT_DATA, None, Y, Denial.ROLE, Denial.ROLE),
     (Action.UNDO_IMPORT, None, Y, Denial.ROLE, Denial.ROLE),
     (Action.MANAGE_FARM_INPUTS, None, Y, Y, Denial.ROLE),

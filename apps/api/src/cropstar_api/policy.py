@@ -21,6 +21,8 @@ class Action(enum.StrEnum):
     MANAGE_MEMBERS = "manage_members"
     LOCK_HARVEST_YEAR = "lock_harvest_year"
     UPLOAD_AREAS = "upload_areas"
+    # Facts about a Field the reports need, e.g. its cadastral municipality.
+    EDIT_AREA_DETAILS = "edit_area_details"
     IMPORT_DATA = "import_data"
     UNDO_IMPORT = "undo_import"
     MANAGE_FARM_INPUTS = "manage_farm_inputs"
@@ -69,6 +71,7 @@ _ADMIN_ONLY = frozenset(
         Action.MANAGE_MEMBERS,
         Action.LOCK_HARVEST_YEAR,
         Action.UPLOAD_AREAS,
+        Action.EDIT_AREA_DETAILS,
         Action.IMPORT_DATA,
         Action.UNDO_IMPORT,
     }

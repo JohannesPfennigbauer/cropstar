@@ -21,7 +21,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from functools import cache
 from importlib.resources import files
 
-from cropstar_api.models import FarmInputUnit
+from cropstar_api.models import FarmInputUnit, FertiliserCategory
 
 EDITION = "RSD, 8. Auflage (aktualisierte Version 2023), BMLUK"
 _CENT = Decimal("0.01")
@@ -31,6 +31,7 @@ _CENT = Decimal("0.01")
 class CatalogueEntry:
     code: str
     name: str
+    category: FertiliserCategory
     unit: FarmInputUnit
     dry_matter_percent: Decimal | None
     total_n: Decimal | None
@@ -65,6 +66,7 @@ def _derive(row: dict[str, str]) -> CatalogueEntry:
     return CatalogueEntry(
         code=row["code"],
         name=row["name"],
+        category=FertiliserCategory(row["category"]),
         unit=FarmInputUnit.CUBIC_METRE,
         dry_matter_percent=None,
         total_n=_round(total_n),

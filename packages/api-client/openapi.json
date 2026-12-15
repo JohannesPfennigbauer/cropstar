@@ -992,6 +992,134 @@
         }
       }
     },
+    "/api/farms/{farm_id}/fields/{field_id}": {
+      "patch": {
+        "tags": [
+          "areas"
+        ],
+        "summary": "Update Field Details",
+        "description": "Admins set the Field's cadastral municipality and Ackerzahl; not in a Locked Harvest\nYear.",
+        "operationId": "updateFieldDetails",
+        "parameters": [
+          {
+            "name": "field_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Field Id"
+            }
+          },
+          {
+            "name": "farm_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Farm Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FieldDetails"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FieldRef"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/farms/{farm_id}/plots/{plot_id}/fertilisation": {
+      "patch": {
+        "tags": [
+          "areas"
+        ],
+        "summary": "Update Plot Fertilisation",
+        "description": "Admins state what the report cannot derive for a Plot; not in a Locked Harvest Year.",
+        "operationId": "updatePlotFertilisation",
+        "parameters": [
+          {
+            "name": "plot_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Plot Id"
+            }
+          },
+          {
+            "name": "farm_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Farm Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlotFertilisation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlotFertilisationOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/farms/{farm_id}/plots": {
       "get": {
         "tags": [
@@ -1403,6 +1531,124 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HarvestYearOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/farms/{farm_id}/harvest-years/{year}/settings": {
+      "get": {
+        "tags": [
+          "harvest years"
+        ],
+        "summary": "Read Farm Year Settings",
+        "description": "The year's settings; the first read of a new year copies the latest earlier year's.",
+        "operationId": "getFarmYearSettings",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2200,
+              "minimum": 1990,
+              "title": "Year"
+            }
+          },
+          {
+            "name": "farm_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Farm Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FarmYearSettingsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "harvest years"
+        ],
+        "summary": "Update Farm Year Settings",
+        "description": "Admins state the year's settings; not in a Locked Harvest Year.",
+        "operationId": "updateFarmYearSettings",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2200,
+              "minimum": 1990,
+              "title": "Year"
+            }
+          },
+          {
+            "name": "farm_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Farm Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FarmYearSettingsIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FarmYearSettingsOut"
                 }
               }
             }
@@ -2373,6 +2619,18 @@
               "title": "Archived"
             },
             "description": "Only archived (true) or only current (false) inputs"
+          },
+          {
+            "name": "uncategorised",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only fertilisers without a category (fertiliser report)",
+              "default": false,
+              "title": "Uncategorised"
+            },
+            "description": "Only fertilisers without a category (fertiliser report)"
           }
         ],
         "responses": {
@@ -3229,6 +3487,61 @@
           }
         }
       }
+    },
+    "/api/farms/{farm_id}/harvest-years/{year}/fertiliser-report": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Read Fertiliser Report",
+        "description": "The fertiliser report (_Düngebericht_): the field balance of every Plot of the Harvest\nYear by NAPV Anlage 3, every figure with its inputs and legal source, or what is missing.",
+        "operationId": "getFertiliserReport",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2200,
+              "minimum": 1990,
+              "title": "Year"
+            }
+          },
+          {
+            "name": "farm_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Farm Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FertiliserReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3257,6 +3570,7 @@
           "manage_members",
           "lock_harvest_year",
           "upload_areas",
+          "edit_area_details",
           "import_data",
           "undo_import",
           "manage_farm_inputs",
@@ -3269,6 +3583,35 @@
           "delete_task"
         ],
         "title": "Action"
+      },
+      "AmountOut": {
+        "properties": {
+          "kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kg"
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/cropstar_api__field_balance__Missing"
+            },
+            "type": "array",
+            "title": "Missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kg",
+          "missing"
+        ],
+        "title": "AmountOut",
+        "description": "kg N on the whole farm; null when it cannot be assessed."
       },
       "ApiStatus": {
         "properties": {
@@ -3293,6 +3636,14 @@
         ],
         "title": "ApiStatus"
       },
+      "AppliedBasis": {
+        "type": "string",
+        "enum": [
+          "legal_factors",
+          "farm_input"
+        ],
+        "title": "AppliedBasis"
+      },
       "AppliedInput": {
         "properties": {
           "farm_input": {
@@ -3316,6 +3667,154 @@
         ],
         "title": "AppliedInput",
         "description": "The Farm Input Planned or Actual Details refer to, and what it applied."
+      },
+      "AppliedPartOut": {
+        "properties": {
+          "operation_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Operation Id"
+          },
+          "task_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Task Id"
+          },
+          "performed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Performed On"
+          },
+          "farm_input": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LogFarmInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "category": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FertiliserCategory"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FertilisationUnit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "basis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AppliedBasis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "total_n": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total N"
+          },
+          "application_loss": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Application Loss"
+          },
+          "annual_availability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annual Availability"
+          },
+          "effective_n": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective N"
+          },
+          "citation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CitationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "operation_id",
+          "task_id",
+          "performed_on",
+          "farm_input",
+          "category",
+          "amount",
+          "unit",
+          "basis",
+          "total_n",
+          "application_loss",
+          "annual_availability",
+          "effective_n",
+          "citation"
+        ],
+        "title": "AppliedPartOut"
       },
       "AreaCandidate": {
         "properties": {
@@ -3453,6 +3952,14 @@
         ],
         "title": "AreaStatus"
       },
+      "AreaType": {
+        "type": "string",
+        "enum": [
+          "standard",
+          "anlage5"
+        ],
+        "title": "AreaType"
+      },
       "AreaUploadBlocker": {
         "type": "string",
         "enum": [
@@ -3564,6 +4071,394 @@
           "password_reset_by_email"
         ],
         "title": "AuthConfig"
+      },
+      "BalancePlotOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "field_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Field Id"
+          },
+          "field_number": {
+            "type": "integer",
+            "title": "Field Number"
+          },
+          "field_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field Name"
+          },
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "land_use_code": {
+            "type": "string",
+            "title": "Land Use Code"
+          },
+          "land_use_name": {
+            "type": "string",
+            "title": "Land Use Name"
+          },
+          "land_use_category": {
+            "$ref": "#/components/schemas/LandUseCategory"
+          },
+          "declared_area_ha": {
+            "type": "number",
+            "title": "Declared Area Ha"
+          },
+          "kg_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kg Number"
+          },
+          "ackerzahl": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ackerzahl"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "field_id",
+          "field_number",
+          "field_name",
+          "number",
+          "land_use_code",
+          "land_use_name",
+          "land_use_category",
+          "declared_area_ha",
+          "kg_number",
+          "ackerzahl"
+        ],
+        "title": "BalancePlotOut"
+      },
+      "BalanceRowOut": {
+        "properties": {
+          "plot": {
+            "$ref": "#/components/schemas/BalancePlotOut"
+          },
+          "excluded": {
+            "type": "boolean",
+            "title": "Excluded"
+          },
+          "crop": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CropOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "land_use_citation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CitationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "area_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AreaType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "area_citation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CitationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "yield_t_per_ha": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yield T Per Ha"
+          },
+          "moisture_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moisture Percent"
+          },
+          "crude_protein_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crude Protein Percent"
+          },
+          "harvests": {
+            "items": {
+              "$ref": "#/components/schemas/HarvestOut"
+            },
+            "type": "array",
+            "title": "Harvests"
+          },
+          "yield_level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/YieldLevel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "yield_level_citation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CitationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "yield_level_basis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LevelBasis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "yield_level_unverified": {
+            "type": "boolean",
+            "title": "Yield Level Unverified"
+          },
+          "details": {
+            "$ref": "#/components/schemas/PlotFertilisationOut"
+          },
+          "variant_options": {
+            "items": {
+              "$ref": "#/components/schemas/CropOut"
+            },
+            "type": "array",
+            "title": "Variant Options"
+          },
+          "legume_condition_applies": {
+            "type": "boolean",
+            "title": "Legume Condition Applies"
+          },
+          "cap": {
+            "$ref": "#/components/schemas/FigureOut"
+          },
+          "credit": {
+            "$ref": "#/components/schemas/FigureOut"
+          },
+          "credit_parts": {
+            "items": {
+              "$ref": "#/components/schemas/CreditPartOut"
+            },
+            "type": "array",
+            "title": "Credit Parts"
+          },
+          "carry": {
+            "$ref": "#/components/schemas/FigureOut"
+          },
+          "carry_basis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CarryBasis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "carry_parts": {
+            "items": {
+              "$ref": "#/components/schemas/CarryPartOut"
+            },
+            "type": "array",
+            "title": "Carry Parts"
+          },
+          "carry_factor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carry Factor"
+          },
+          "carry_threshold": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carry Threshold"
+          },
+          "carry_cap": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carry Cap"
+          },
+          "allowed": {
+            "$ref": "#/components/schemas/FigureOut"
+          },
+          "applied": {
+            "$ref": "#/components/schemas/FigureOut"
+          },
+          "applied_parts": {
+            "items": {
+              "$ref": "#/components/schemas/AppliedPartOut"
+            },
+            "type": "array",
+            "title": "Applied Parts"
+          },
+          "removal": {
+            "$ref": "#/components/schemas/FigureOut"
+          },
+          "removal_detail": {
+            "$ref": "#/components/schemas/RemovalDetailOut"
+          },
+          "balance_per_ha": {
+            "$ref": "#/components/schemas/FigureOut"
+          },
+          "balance_per_plot": {
+            "$ref": "#/components/schemas/FigureOut"
+          },
+          "exceeded_by": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exceeded By"
+          },
+          "notices": {
+            "items": {
+              "$ref": "#/components/schemas/NoticeOut"
+            },
+            "type": "array",
+            "title": "Notices"
+          },
+          "deviations": {
+            "items": {
+              "$ref": "#/components/schemas/DeviationOut"
+            },
+            "type": "array",
+            "title": "Deviations"
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/MissingOut"
+            },
+            "type": "array",
+            "title": "Missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plot",
+          "excluded",
+          "crop",
+          "land_use_citation",
+          "area_type",
+          "area_citation",
+          "yield_t_per_ha",
+          "moisture_percent",
+          "crude_protein_percent",
+          "harvests",
+          "yield_level",
+          "yield_level_citation",
+          "yield_level_basis",
+          "yield_level_unverified",
+          "details",
+          "variant_options",
+          "legume_condition_applies",
+          "cap",
+          "credit",
+          "credit_parts",
+          "carry",
+          "carry_basis",
+          "carry_parts",
+          "carry_factor",
+          "carry_threshold",
+          "carry_cap",
+          "allowed",
+          "applied",
+          "applied_parts",
+          "removal",
+          "removal_detail",
+          "balance_per_ha",
+          "balance_per_plot",
+          "exceeded_by",
+          "notices",
+          "deviations",
+          "missing"
+        ],
+        "title": "BalanceRowOut"
       },
       "Body_applyAreaUpload": {
         "properties": {
@@ -3757,6 +4652,53 @@
         ],
         "title": "Body_previewFarmdokFieldList"
       },
+      "CarryBasis": {
+        "type": "string",
+        "enum": [
+          "not_participating",
+          "outside_area",
+          "previous_not_participating",
+          "computed",
+          "starting"
+        ],
+        "title": "CarryBasis"
+      },
+      "CarryPartOut": {
+        "properties": {
+          "predecessor": {
+            "$ref": "#/components/schemas/PredecessorOut"
+          },
+          "balance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Balance"
+          },
+          "carried": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carried"
+          }
+        },
+        "type": "object",
+        "required": [
+          "predecessor",
+          "balance",
+          "carried"
+        ],
+        "title": "CarryPartOut"
+      },
       "CatalogueEntryOut": {
         "properties": {
           "code": {
@@ -3766,6 +4708,9 @@
           "name": {
             "type": "string",
             "title": "Name"
+          },
+          "category": {
+            "$ref": "#/components/schemas/FertiliserCategory"
           },
           "unit": {
             "$ref": "#/components/schemas/FarmInputUnit"
@@ -3834,6 +4779,7 @@
         "required": [
           "code",
           "name",
+          "category",
           "unit",
           "dry_matter_percent",
           "total_n",
@@ -3843,6 +4789,81 @@
           "source"
         ],
         "title": "CatalogueEntryOut"
+      },
+      "CategoryLineOut": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/FertiliserCategory"
+          },
+          "manure": {
+            "type": "boolean",
+            "title": "Manure"
+          },
+          "by_origin": {
+            "items": {
+              "$ref": "#/components/schemas/OriginAmountOut"
+            },
+            "type": "array",
+            "title": "By Origin"
+          },
+          "ab_lager": {
+            "type": "number",
+            "title": "Ab Lager"
+          },
+          "application_loss": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Application Loss"
+          },
+          "field_applied": {
+            "type": "number",
+            "title": "Field Applied"
+          },
+          "annual_availability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annual Availability"
+          },
+          "effective": {
+            "type": "number",
+            "title": "Effective"
+          },
+          "citation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CitationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "category",
+          "manure",
+          "by_origin",
+          "ab_lager",
+          "application_loss",
+          "field_applied",
+          "annual_availability",
+          "effective",
+          "citation"
+        ],
+        "title": "CategoryLineOut"
       },
       "ChangePasswordRequest": {
         "properties": {
@@ -3864,6 +4885,331 @@
           "new_password"
         ],
         "title": "ChangePasswordRequest"
+      },
+      "CheckOut": {
+        "properties": {
+          "limit": {
+            "$ref": "#/components/schemas/Limit"
+          },
+          "kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kg"
+          },
+          "per_ha": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Per Ha"
+          },
+          "limit_kg_n_per_ha": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit Kg N Per Ha"
+          },
+          "result": {
+            "$ref": "#/components/schemas/CheckResult"
+          },
+          "exceeded_by": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exceeded By"
+          },
+          "citation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CitationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/cropstar_api__field_balance__Missing"
+            },
+            "type": "array",
+            "title": "Missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "limit",
+          "kg",
+          "per_ha",
+          "limit_kg_n_per_ha",
+          "result",
+          "exceeded_by",
+          "citation",
+          "missing"
+        ],
+        "title": "CheckOut"
+      },
+      "CheckResult": {
+        "type": "string",
+        "enum": [
+          "met",
+          "exceeded",
+          "not_assessable"
+        ],
+        "title": "CheckResult"
+      },
+      "CitationOut": {
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "title": "Source Id"
+          },
+          "ref": {
+            "type": "string",
+            "title": "Ref"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_id",
+          "ref",
+          "note"
+        ],
+        "title": "CitationOut"
+      },
+      "CoverCropCredit": {
+        "type": "string",
+        "enum": [
+          "none",
+          "used_over_60",
+          "unused_over_60"
+        ],
+        "title": "CoverCropCredit",
+        "description": "What a cover crop before the main crop adds (NAPV Anlage 3 Abschn. III Tab. 1)."
+      },
+      "CreditBasis": {
+        "type": "string",
+        "enum": [
+          "table",
+          "dry_matter",
+          "same_perennial",
+          "chosen",
+          "cover_crop"
+        ],
+        "title": "CreditBasis"
+      },
+      "CreditPartOut": {
+        "properties": {
+          "predecessor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PredecessorOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "basis": {
+            "$ref": "#/components/schemas/CreditBasis"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "credit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credit"
+          },
+          "citation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CitationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dry_matter_t_per_ha": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dry Matter T Per Ha"
+          }
+        },
+        "type": "object",
+        "required": [
+          "predecessor",
+          "basis",
+          "label",
+          "credit",
+          "citation",
+          "dry_matter_t_per_ha"
+        ],
+        "title": "CreditPartOut"
+      },
+      "CropBasis": {
+        "type": "string",
+        "enum": [
+          "land_use",
+          "crude_protein",
+          "chosen",
+          "entered_cap"
+        ],
+        "title": "CropBasis"
+      },
+      "CropCapOut": {
+        "properties": {
+          "crop_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crop Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "yield_level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/YieldLevel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "area_ha": {
+            "type": "number",
+            "title": "Area Ha"
+          },
+          "plots": {
+            "type": "integer",
+            "title": "Plots"
+          },
+          "cap": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap"
+          },
+          "carry": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carry"
+          },
+          "credit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credit"
+          },
+          "allowed_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowed Kg"
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/cropstar_api__field_balance__Missing"
+            },
+            "type": "array",
+            "title": "Missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "crop_key",
+          "label",
+          "yield_level",
+          "area_ha",
+          "plots",
+          "cap",
+          "carry",
+          "credit",
+          "allowed_kg",
+          "missing"
+        ],
+        "title": "CropCapOut"
       },
       "CropLogLine": {
         "properties": {
@@ -4093,6 +5439,35 @@
           "operation_types"
         ],
         "title": "CropLogPreview"
+      },
+      "CropOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "basis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CropBasis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "basis"
+        ],
+        "title": "CropOut"
       },
       "CurrentFieldCollection": {
         "properties": {
@@ -4366,6 +5741,29 @@
         ],
         "title": "DatabaseStatus"
       },
+      "DeviationKind": {
+        "type": "string",
+        "enum": [
+          "oepul16_demand"
+        ],
+        "title": "DeviationKind"
+      },
+      "DeviationOut": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/DeviationKind"
+          },
+          "citation": {
+            "$ref": "#/components/schemas/CitationOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "citation"
+        ],
+        "title": "DeviationOut"
+      },
       "EarlierOperationLogEntry": {
         "properties": {
           "operation_id": {
@@ -4638,6 +6036,98 @@
         ],
         "title": "FarmCreate"
       },
+      "FarmDemandOut": {
+        "properties": {
+          "caps_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caps Kg"
+          },
+          "carry_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carry Kg"
+          },
+          "credit_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credit Kg"
+          },
+          "demand_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Demand Kg"
+          },
+          "effective_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Kg"
+          },
+          "balance_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Balance Kg"
+          },
+          "result": {
+            "$ref": "#/components/schemas/CheckResult"
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/cropstar_api__field_balance__Missing"
+            },
+            "type": "array",
+            "title": "Missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "caps_kg",
+          "carry_kg",
+          "credit_kg",
+          "demand_kg",
+          "effective_kg",
+          "balance_kg",
+          "result",
+          "missing"
+        ],
+        "title": "FarmDemandOut"
+      },
       "FarmInputBody": {
         "properties": {
           "name": {
@@ -4657,6 +6147,16 @@
               }
             ],
             "title": "Note"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FertiliserCategory"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "unit": {
             "anyOf": [
@@ -4792,6 +6292,97 @@
               }
             ],
             "title": "Catalogue Entry"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FertiliserOrigin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "origin_partner": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin Partner"
+          },
+          "origin_contract": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin Contract"
+          },
+          "organic_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrganicStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "from_industrial_livestock": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Industrial Livestock"
+          },
+          "annex_ii_entry": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annex Ii Entry"
+          },
+          "annex_ii_condition": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annex Ii Condition"
+          },
+          "evidence_reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Reference"
           },
           "land_use_code": {
             "anyOf": [
@@ -4861,6 +6452,16 @@
             ],
             "title": "Note"
           },
+          "category": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FertiliserCategory"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "unit": {
             "anyOf": [
               {
@@ -4995,6 +6596,97 @@
               }
             ],
             "title": "Catalogue Entry"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FertiliserOrigin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "origin_partner": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin Partner"
+          },
+          "origin_contract": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin Contract"
+          },
+          "organic_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrganicStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "from_industrial_livestock": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Industrial Livestock"
+          },
+          "annex_ii_entry": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annex Ii Entry"
+          },
+          "annex_ii_condition": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annex Ii Condition"
+          },
+          "evidence_reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Reference"
           },
           "land_use_code": {
             "anyOf": [
@@ -5081,6 +6773,16 @@
             ],
             "title": "Note"
           },
+          "category": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FertiliserCategory"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "unit": {
             "anyOf": [
               {
@@ -5190,6 +6892,92 @@
             ],
             "title": "Catalogue Entry"
           },
+          "origin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FertiliserOrigin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "origin_partner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin Partner"
+          },
+          "origin_contract": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin Contract"
+          },
+          "organic_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrganicStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "from_industrial_livestock": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Industrial Livestock"
+          },
+          "annex_ii_entry": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annex Ii Entry"
+          },
+          "annex_ii_condition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annex Ii Condition"
+          },
+          "evidence_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Reference"
+          },
           "land_use_code": {
             "anyOf": [
               {
@@ -5267,6 +7055,7 @@
           "kind",
           "name",
           "note",
+          "category",
           "unit",
           "dry_matter_percent",
           "total_n",
@@ -5277,6 +7066,14 @@
           "source_reference",
           "analysed_on",
           "catalogue_entry",
+          "origin",
+          "origin_partner",
+          "origin_contract",
+          "organic_status",
+          "from_industrial_livestock",
+          "annex_ii_entry",
+          "annex_ii_condition",
+          "evidence_reference",
           "land_use_code",
           "land_use_name",
           "variety",
@@ -5405,6 +7202,199 @@
         "type": "object",
         "title": "FarmUpdate",
         "description": "Only the fields sent are changed; send null or blank to clear an optional one."
+      },
+      "FarmYearSettingsIn": {
+        "properties": {
+          "organic": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organic"
+          },
+          "oepul_measures": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Oepul Measures",
+            "default": []
+          },
+          "oepul16_factor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oepul16 Factor"
+          },
+          "keeps_animals": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keeps Animals"
+          },
+          "irrigates": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Irrigates"
+          },
+          "n_consuming_rotation": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Consuming Rotation"
+          },
+          "seat_kg_number": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 99999.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seat Kg Number"
+          }
+        },
+        "type": "object",
+        "title": "FarmYearSettingsIn",
+        "description": "The whole of a year's settings; null means \"not stated\"."
+      },
+      "FarmYearSettingsOut": {
+        "properties": {
+          "organic": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organic"
+          },
+          "oepul_measures": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Oepul Measures",
+            "default": []
+          },
+          "oepul16_factor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oepul16 Factor"
+          },
+          "keeps_animals": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keeps Animals"
+          },
+          "irrigates": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Irrigates"
+          },
+          "n_consuming_rotation": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Consuming Rotation"
+          },
+          "seat_kg_number": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 99999.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seat Kg Number"
+          },
+          "harvest_year": {
+            "type": "integer",
+            "title": "Harvest Year"
+          },
+          "copied_from_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Copied From Year"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "harvest_year",
+          "copied_from_year",
+          "updated_at"
+        ],
+        "title": "FarmYearSettingsOut"
       },
       "FarmdokAssignmentOut": {
         "properties": {
@@ -5539,6 +7529,92 @@
         ],
         "title": "FertilisationUnit"
       },
+      "FertiliserCategory": {
+        "type": "string",
+        "enum": [
+          "cattle_slurry",
+          "pig_slurry",
+          "poultry_slurry",
+          "liquid_manure",
+          "solid_manure",
+          "rotted_manure",
+          "compost",
+          "mineral",
+          "other_organic"
+        ],
+        "title": "FertiliserCategory",
+        "description": "What kind of fertiliser it is, as the NAPV distinguishes them for losses and annual\navailability (§ 1 Abs. 2 Z 14)."
+      },
+      "FertiliserOrigin": {
+        "type": "string",
+        "enum": [
+          "own",
+          "contract",
+          "purchased"
+        ],
+        "title": "FertiliserOrigin",
+        "description": "Where a fertiliser comes from, as the whole-farm report shows manure (NAPV § 8 Abs. 1\nZ 2): the Farm's own animals, taken over under a contract, or bought."
+      },
+      "FertiliserReportOut": {
+        "properties": {
+          "harvest_year": {
+            "type": "integer",
+            "title": "Harvest Year"
+          },
+          "header": {
+            "$ref": "#/components/schemas/ReportHeader"
+          },
+          "lock": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LockOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "settings": {
+            "$ref": "#/components/schemas/FarmYearSettingsOut"
+          },
+          "predecessor_classes": {
+            "items": {
+              "$ref": "#/components/schemas/PredecessorClassOut"
+            },
+            "type": "array",
+            "title": "Predecessor Classes"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/BalanceRowOut"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "whole_farm": {
+            "$ref": "#/components/schemas/WholeFarmOut"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceOut"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "harvest_year",
+          "header",
+          "lock",
+          "settings",
+          "predecessor_classes",
+          "rows",
+          "whole_farm",
+          "sources"
+        ],
+        "title": "FertiliserReportOut"
+      },
       "FieldCollection": {
         "properties": {
           "type": {
@@ -5560,6 +7636,39 @@
           "features"
         ],
         "title": "FieldCollection"
+      },
+      "FieldDetails": {
+        "properties": {
+          "kg_number": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 99999.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kg Number"
+          },
+          "ackerzahl": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ackerzahl"
+          }
+        },
+        "type": "object",
+        "title": "FieldDetails",
+        "description": "Facts about a Field the reports need beyond what AMA declares. Only the fields sent are\nchanged; null clears one."
       },
       "FieldFeature": {
         "properties": {
@@ -5711,6 +7820,28 @@
             "type": "integer",
             "title": "Plot Count"
           },
+          "kg_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kg Number"
+          },
+          "ackerzahl": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ackerzahl"
+          },
           "provenance": {
             "$ref": "#/components/schemas/AreaProvenance"
           }
@@ -5725,6 +7856,8 @@
           "land_use_name",
           "declared_area_ha",
           "plot_count",
+          "kg_number",
+          "ackerzahl",
           "provenance"
         ],
         "title": "FieldProperties"
@@ -5750,15 +7883,90 @@
               }
             ],
             "title": "Name"
+          },
+          "kg_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kg Number"
+          },
+          "ackerzahl": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ackerzahl"
           }
         },
         "type": "object",
         "required": [
           "id",
           "number",
-          "name"
+          "name",
+          "kg_number",
+          "ackerzahl"
         ],
         "title": "FieldRef"
+      },
+      "FigureOut": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "citation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CitationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rule": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Rule"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/cropstar_api__field_balance__Missing"
+            },
+            "type": "array",
+            "title": "Missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "citation",
+          "rule",
+          "missing"
+        ],
+        "title": "FigureOut",
+        "description": "kg N per ha (per Plot for the Plot's balance); null when it cannot be assessed."
       },
       "GeometryMatch": {
         "type": "string",
@@ -5855,6 +8063,99 @@
         "additionalProperties": false,
         "type": "object",
         "title": "HarvestDetails"
+      },
+      "HarvestOut": {
+        "properties": {
+          "operation_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Operation Id"
+          },
+          "task_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Task Id"
+          },
+          "performed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Performed On"
+          },
+          "product": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HarvestedProduct"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "yield_t_per_ha": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yield T Per Ha"
+          },
+          "moisture_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moisture Percent"
+          },
+          "crude_protein_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crude Protein Percent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "operation_id",
+          "task_id",
+          "performed_on",
+          "product",
+          "note",
+          "yield_t_per_ha",
+          "moisture_percent",
+          "crude_protein_percent"
+        ],
+        "title": "HarvestOut",
+        "description": "A harvest counted for the balance, with all its Actual Details so it can be edited."
       },
       "HarvestYearOut": {
         "properties": {
@@ -6269,7 +8570,7 @@
           },
           "missing": {
             "items": {
-              "$ref": "#/components/schemas/Missing"
+              "$ref": "#/components/schemas/cropstar_api__crop_production_log__Missing"
             },
             "type": "array",
             "title": "Missing"
@@ -6548,6 +8849,27 @@
         ],
         "title": "LandUseOut"
       },
+      "LevelBasis": {
+        "type": "string",
+        "enum": [
+          "yield",
+          "chosen",
+          "ackerzahl"
+        ],
+        "title": "LevelBasis"
+      },
+      "Limit": {
+        "type": "string",
+        "enum": [
+          "napv_manure",
+          "organic_manure",
+          "wrg",
+          "wrg_n_consuming",
+          "organic_mineral_n"
+        ],
+        "title": "Limit",
+        "description": "A limit of the whole-farm report (farm_limits.csv)."
+      },
       "Liveness": {
         "properties": {
           "status": {
@@ -6780,6 +9102,24 @@
         "title": "LogUnit",
         "description": "Every amount in the log is per hectare."
       },
+      "MatrixCellOut": {
+        "properties": {
+          "crude_protein_percent": {
+            "type": "number",
+            "title": "Crude Protein Percent"
+          },
+          "moisture_percent": {
+            "type": "number",
+            "title": "Moisture Percent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "crude_protein_percent",
+          "moisture_percent"
+        ],
+        "title": "MatrixCellOut"
+      },
       "Me": {
         "properties": {
           "user": {
@@ -6893,17 +9233,151 @@
         ],
         "title": "MembershipOut"
       },
-      "Missing": {
-        "type": "string",
-        "enum": [
-          "date",
-          "seed",
-          "rate",
-          "fertiliser",
-          "amount",
-          "yield"
+      "MineralUseOut": {
+        "properties": {
+          "plot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Plot Id"
+          },
+          "field_number": {
+            "type": "integer",
+            "title": "Field Number"
+          },
+          "plot_number": {
+            "type": "integer",
+            "title": "Plot Number"
+          },
+          "land_use_name": {
+            "type": "string",
+            "title": "Land Use Name"
+          },
+          "operation_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Operation Id"
+          },
+          "task_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Task Id"
+          },
+          "performed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Performed On"
+          },
+          "farm_input": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LogFarmInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kg": {
+            "type": "number",
+            "title": "Kg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plot_id",
+          "field_number",
+          "plot_number",
+          "land_use_name",
+          "operation_id",
+          "task_id",
+          "performed_on",
+          "farm_input",
+          "kg"
         ],
-        "title": "Missing"
+        "title": "MineralUseOut"
+      },
+      "MissingOut": {
+        "properties": {
+          "what": {
+            "$ref": "#/components/schemas/cropstar_api__field_balance__Missing"
+          },
+          "operation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operation Id"
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Task Id"
+          },
+          "farm_input_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Farm Input Id"
+          },
+          "farm_input_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Farm Input Name"
+          },
+          "plot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plot Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "what",
+          "operation_id",
+          "task_id",
+          "farm_input_id",
+          "farm_input_name",
+          "plot_id"
+        ],
+        "title": "MissingOut"
       },
       "MulchedMaterial": {
         "type": "string",
@@ -6987,6 +9461,47 @@
           "coordinates"
         ],
         "title": "MultiPolygon"
+      },
+      "NoticeKind": {
+        "type": "string",
+        "enum": [
+          "carry_over",
+          "autumn_sowing"
+        ],
+        "title": "NoticeKind"
+      },
+      "NoticeOut": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/NoticeKind"
+          },
+          "threshold": {
+            "type": "number",
+            "title": "Threshold"
+          },
+          "citation": {
+            "$ref": "#/components/schemas/CitationOut"
+          },
+          "carried": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carried"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "threshold",
+          "citation",
+          "carried"
+        ],
+        "title": "NoticeOut"
       },
       "NutrientsApplied": {
         "properties": {
@@ -7555,6 +10070,40 @@
         "title": "OperationUpdate",
         "description": "Only the fields sent are changed; send null to clear one."
       },
+      "OrganicStatus": {
+        "type": "string",
+        "enum": [
+          "organic",
+          "in_conversion",
+          "conventional"
+        ],
+        "title": "OrganicStatus",
+        "description": "The organic status of a fertiliser's origin, as stated by the Farm; recorded, not judged."
+      },
+      "OriginAmountOut": {
+        "properties": {
+          "origin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FertiliserOrigin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kg": {
+            "type": "number",
+            "title": "Kg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "origin",
+          "kg"
+        ],
+        "title": "OriginAmountOut"
+      },
       "PasswordResetCompletion": {
         "properties": {
           "token": {
@@ -7759,6 +10308,247 @@
         ],
         "title": "PlotFeature"
       },
+      "PlotFertilisation": {
+        "properties": {
+          "yield_level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/YieldLevel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "yield_level_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yield Level Reason"
+          },
+          "crop_variant": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crop Variant"
+          },
+          "predecessor_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predecessor Class"
+          },
+          "legume_cap_condition": {
+            "type": "boolean",
+            "title": "Legume Cap Condition",
+            "default": false
+          },
+          "cap_kg_n_per_ha": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 500.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap Kg N Per Ha"
+          },
+          "cap_source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap Source"
+          },
+          "fertilisation_note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fertilisation Note"
+          },
+          "starting_carry": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starting Carry"
+          },
+          "cover_crop_credit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoverCropCredit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "PlotFertilisation",
+        "description": "What the fertiliser report needs about a Plot and cannot derive. Only the fields sent are\nchanged; null clears one."
+      },
+      "PlotFertilisationOut": {
+        "properties": {
+          "yield_level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/YieldLevel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "yield_level_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yield Level Reason"
+          },
+          "crop_variant": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crop Variant"
+          },
+          "predecessor_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predecessor Class"
+          },
+          "legume_cap_condition": {
+            "type": "boolean",
+            "title": "Legume Cap Condition",
+            "default": false
+          },
+          "cap_kg_n_per_ha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap Kg N Per Ha"
+          },
+          "cap_source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap Source"
+          },
+          "fertilisation_note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fertilisation Note"
+          },
+          "starting_carry": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starting Carry"
+          },
+          "cover_crop_credit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoverCropCredit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Plot Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plot_id"
+        ],
+        "title": "PlotFertilisationOut"
+      },
       "PlotProperties": {
         "properties": {
           "id": {
@@ -7821,6 +10611,68 @@
           "provenance"
         ],
         "title": "PlotProperties"
+      },
+      "PredecessorClassOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "credit": {
+            "type": "number",
+            "title": "Credit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "credit"
+        ],
+        "title": "PredecessorClassOut"
+      },
+      "PredecessorOut": {
+        "properties": {
+          "plot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Plot Id"
+          },
+          "harvest_year": {
+            "type": "integer",
+            "title": "Harvest Year"
+          },
+          "field_number": {
+            "type": "integer",
+            "title": "Field Number"
+          },
+          "plot_number": {
+            "type": "integer",
+            "title": "Plot Number"
+          },
+          "land_use_name": {
+            "type": "string",
+            "title": "Land Use Name"
+          },
+          "share": {
+            "type": "number",
+            "title": "Share"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plot_id",
+          "harvest_year",
+          "field_number",
+          "plot_number",
+          "land_use_name",
+          "share"
+        ],
+        "title": "PredecessorOut"
       },
       "Priority": {
         "type": "string",
@@ -7896,6 +10748,59 @@
           "name"
         ],
         "title": "RegisterRequest"
+      },
+      "RemovalBasis": {
+        "type": "string",
+        "enum": [
+          "factor",
+          "matrix",
+          "cap",
+          "forage_cap",
+          "oepul16_demand"
+        ],
+        "title": "RemovalBasis"
+      },
+      "RemovalDetailOut": {
+        "properties": {
+          "basis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RemovalBasis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "factor_kg_n_per_t": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Factor Kg N Per T"
+          },
+          "cell": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MatrixCellOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "basis",
+          "factor_kg_n_per_t",
+          "cell"
+        ],
+        "title": "RemovalDetailOut"
       },
       "ReportHeader": {
         "properties": {
@@ -7996,6 +10901,15 @@
         ],
         "title": "RoleChange"
       },
+      "Rule": {
+        "type": "string",
+        "enum": [
+          "yield_bands",
+          "nearest_cell"
+        ],
+        "title": "Rule",
+        "description": "A rule Cropstar applies where the tables leave something open (see the module doc)."
+      },
       "SignInRequest": {
         "properties": {
           "email": {
@@ -8015,6 +10929,39 @@
           "password"
         ],
         "title": "SignInRequest"
+      },
+      "SourceOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "citation": {
+            "type": "string",
+            "title": "Citation"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "retrieved_on": {
+            "type": "string",
+            "title": "Retrieved On"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "citation",
+          "url",
+          "retrieved_on",
+          "note"
+        ],
+        "title": "SourceOut"
       },
       "SowingDetails": {
         "properties": {
@@ -9282,6 +12229,134 @@
         ],
         "title": "WeedControlImplement"
       },
+      "WholeFarmOut": {
+        "properties": {
+          "area_ha": {
+            "type": "number",
+            "title": "Area Ha"
+          },
+          "fertilised_area_ha": {
+            "type": "number",
+            "title": "Fertilised Area Ha"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "animal_n": {
+            "$ref": "#/components/schemas/AmountOut"
+          },
+          "taken_over": {
+            "$ref": "#/components/schemas/AmountOut"
+          },
+          "manure": {
+            "$ref": "#/components/schemas/AmountOut"
+          },
+          "napv_manure": {
+            "$ref": "#/components/schemas/CheckOut"
+          },
+          "organic_manure": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CheckOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "field_applied": {
+            "$ref": "#/components/schemas/AmountOut"
+          },
+          "wrg": {
+            "$ref": "#/components/schemas/CheckOut"
+          },
+          "effective": {
+            "$ref": "#/components/schemas/AmountOut"
+          },
+          "crops": {
+            "items": {
+              "$ref": "#/components/schemas/CropCapOut"
+            },
+            "type": "array",
+            "title": "Crops"
+          },
+          "demand": {
+            "$ref": "#/components/schemas/FarmDemandOut"
+          },
+          "mineral_on_organic": {
+            "items": {
+              "$ref": "#/components/schemas/MineralUseOut"
+            },
+            "type": "array",
+            "title": "Mineral On Organic"
+          },
+          "mineral_citation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CitationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/MissingOut"
+            },
+            "type": "array",
+            "title": "Missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "area_ha",
+          "fertilised_area_ha",
+          "lines",
+          "animal_n",
+          "taken_over",
+          "manure",
+          "napv_manure",
+          "organic_manure",
+          "field_applied",
+          "wrg",
+          "effective",
+          "crops",
+          "demand",
+          "mineral_on_organic",
+          "mineral_citation",
+          "missing"
+        ],
+        "title": "WholeFarmOut",
+        "description": "The whole-farm records of NAPV § 8 Abs. 1, summed from the field balance."
+      },
+      "YieldLevel": {
+        "type": "string",
+        "enum": [
+          "low",
+          "medium",
+          "high1",
+          "high2",
+          "high3"
+        ],
+        "title": "YieldLevel"
+      },
+      "cropstar_api__crop_production_log__Missing": {
+        "type": "string",
+        "enum": [
+          "date",
+          "seed",
+          "rate",
+          "fertiliser",
+          "amount",
+          "yield"
+        ],
+        "title": "Missing"
+      },
       "cropstar_api__eama__ProblemCode": {
         "type": "string",
         "enum": [
@@ -9332,9 +12407,46 @@
           "invalid_row",
           "duplicate_plot",
           "empty",
-          "not_a_crop_log"
+          "not_a_crop_log",
+          "not_a_balance_report",
+          "not_a_whole_farm_report"
         ],
         "title": "ProblemCode"
+      },
+      "cropstar_api__field_balance__Missing": {
+        "type": "string",
+        "enum": [
+          "rules",
+          "land_use",
+          "crop_not_listed",
+          "crop_variant",
+          "crude_protein",
+          "moisture",
+          "yield",
+          "kg_number",
+          "predecessor",
+          "predecessor_land_use",
+          "predecessor_details",
+          "cover_crop",
+          "fertiliser",
+          "amount",
+          "fertiliser_category",
+          "fertiliser_contents",
+          "unit_mismatch",
+          "available_n",
+          "irrigation_unstated",
+          "irrigation",
+          "carry_start",
+          "previous_balance",
+          "oepul16_factor",
+          "fertiliser_origin",
+          "animals_unstated",
+          "organic_unstated",
+          "rotation_unstated",
+          "animal_n"
+        ],
+        "title": "Missing",
+        "description": "What keeps a figure from being assessed."
       },
       "cropstar_api__routes__auth__FarmOut": {
         "properties": {

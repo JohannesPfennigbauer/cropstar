@@ -1,0 +1,13 @@
+# Application loss and annual availability (Faktor der Jahreswirksamkeit) per fertiliser category,
+# NAPV § 1 Abs. 2 Z 14. Annually effective N = total N (after stall and storage losses, i.e. N ab
+# Lager) × (1 − application_loss) × annual_availability. Categories without a row here (other
+# organic fertilisers) have no legal factor; the Farm Input's own available N is used instead.
+category,label,application_loss,annual_availability,valid_from,valid_to,source,ref,note
+cattle_slurry,Rindergülle,0.13,0.70,2023,2027,napv,§ 1 Abs. 2 Z 14,
+pig_slurry,Schweinegülle,0.13,0.80,2023,2027,napv,§ 1 Abs. 2 Z 14,
+poultry_slurry,Hühnergülle,0.13,0.85,2023,2027,napv,§ 1 Abs. 2 Z 14,
+liquid_manure,Jauche,0.13,1.00,2023,2027,napv,§ 1 Abs. 2 Z 14,
+solid_manure,Stallmist,0.09,0.50,2023,2027,napv,§ 1 Abs. 2 Z 14,
+rotted_manure,Rottemist,0.09,0.30,2023,2027,napv,§ 1 Abs. 2 Z 14,Ausbringungsverlust wie Stallmist: § 1 Abs. 2 Z 14 nennt keinen eigenen für Rottemist (Auslegung Cropstar)
+compost,Kompost,0.09,0.10,2023,2027,napv,§ 1 Abs. 2 Z 14,
+mineral,Mineraldünger,0,1.00,2023,2027,napv,§ 1 Abs. 2 Z 14,"100 % jahreswirksam, kein Ausbringungsverlust"

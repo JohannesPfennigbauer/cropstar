@@ -16,6 +16,7 @@ const localePath = useLocalePath()
 const { moment } = useFormat()
 const { summary } = useOperationDetails()
 const { lockOf } = useHarvestYear()
+const { membership } = useAuth()
 
 const { data: tasks, refresh: refreshTasks } = useAsyncData(
   () => `plot-tasks-${props.plot.id}`,
@@ -42,6 +43,28 @@ const { data: earlierLog } = useAsyncData(
 )
 
 const locked = computed(() => lockOf(props.plot.harvest_year) !== null)
+const canEditKg = computed(() => membership.value?.role === 'admin' && !locked.value)
+
+// The Field's cadastral municipality, edited in place; kept here until the Plots reload.
+const kgNumber = ref(props.plot.field.kg_number)
+watch(() => props.plot.field.kg_number, (value) => {
+  kgNumber.value = value
+})
+const kgEditing = ref(false)
+const toast = useToast()
+async function saveKg(value: number | null): Promise<boolean> {
+  const { data, response } = await api.PATCH('/api/farms/{farm_id}/fields/{field_id}', {
+    params: { path: { farm_id: props.farmId, field_id: props.plot.field.id } },
+    body: { kg_number: value }
+  })
+  if (!data) {
+    toast.add({ title: t(response.status === 409 ? 'app.plots.kg.locked' : 'app.inlineEdit.failed'), color: 'error', icon: 'i-lucide-circle-alert' })
+    return false
+  }
+  kgNumber.value = data.kg_number
+  emit('changed')
+  return true
+}
 
 const source = computed(() => t(`app.plots.sourceValue.${props.plot.provenance.source}`, {
   year: props.plot.harvest_year,
@@ -127,6 +150,29 @@ async function changed() {
         class="mt-0.5 size-3.5 shrink-0"
       />
       {{ source }}
+    </p>
+    <p
+      class="flex items-center gap-1.5 text-xs text-muted"
+      data-testid="plot-kg"
+    >
+      <UIcon
+        name="i-lucide-map-pinned"
+        class="size-3.5 shrink-0"
+      />
+      {{ t('app.plots.field', { number: plot.field.number }) }} · {{ t('app.plots.kg.label') }}
+      <AppInlineNumber
+        v-model:editing="kgEditing"
+        :value="kgNumber"
+        :display="kgNumber === null ? t('app.plots.kg.none') : String(kgNumber)"
+        :editable="canEditKg"
+        :label="t('app.plots.kg.label')"
+        :min="1"
+        :max="99999"
+        integer
+        :save="saveKg"
+        :class="{ 'text-warning': kgNumber === null }"
+        data-testid="plot-kg-value"
+      />
     </p>
     <AppCropRotation
       :farm-id="farmId"

@@ -1,0 +1,14 @@
+# Limits of the whole-farm report, kg N per ha agricultural area and year. categories: the
+# fertiliser categories whose N counts (";"-separated); empty limit = a ban without a figure.
+# napv_manure: Wirtschaftsdünger N after stall and storage losses (ab Lager), NAPV § 7 Abs. 1;
+#   Wirtschaftsdünger are animal excrements, also processed (§ 1 Abs. 2 Z 15).
+# organic_manure: manure of animal origin on organic Farms, kept apart from the NAPV figure.
+# wrg / wrg_n_consuming: field-applied N (after application losses) above which applying
+#   needs a water-law permit; the higher figure with green cover or an N-consuming rotation.
+# organic_mineral_n: mineral N fertilisers are not used on organic Farms.
+key,limit_kg_n_per_ha,categories,valid_from,valid_to,source,ref,note
+napv_manure,170,cattle_slurry;pig_slurry;poultry_slurry;liquid_manure;solid_manure;rotted_manure;compost,2023,2027,napv,§ 7 Abs. 1,"Kompost zählt mit, soweit er aus tierischen Ausscheidungen besteht (§ 1 Abs. 2 Z 15; Auslegung Cropstar)"
+organic_manure,170,cattle_slurry;pig_slurry;poultry_slurry;liquid_manure;solid_manure;rotted_manure;compost,2023,2027,eu_organic,Anhang II Teil I Nr. 1.9.4,"Wirtschaftsdünger tierischer Herkunft auf ökologischen und Umstellungseinheiten; Kompost nur aus tierischen Exkrementen. Ob die Berechnung der NAPV-Zahl gleicht, ist nicht geprüft."
+wrg,175,cattle_slurry;pig_slurry;poultry_slurry;liquid_manure;solid_manure;rotted_manure;compost;mineral;other_organic,2023,2027,wrg,§ 32 Abs. 2 lit. f,"ohne Gründeckung. Den Tatbestand bilden Handelsdünger, Klärschlamm, Kompost und andere Abfälle; Wirtschaftsdünger zählt nur in feldfallender Wirkung zur Menge (NAPV § 7 Abs. 4). Dass Cropstar alle Kategorien summiert, ist eine Auslegung Cropstar"
+wrg_n_consuming,210,cattle_slurry;pig_slurry;poultry_slurry;liquid_manure;solid_manure;rotted_manure;compost;mineral;other_organic,2023,2027,wrg,§ 32 Abs. 2 lit. f,"mit Gründeckung oder stickstoffzehrender Fruchtfolge; Kategorien wie bei 175 kg (Auslegung Cropstar)"
+organic_mineral_n,,mineral,2023,2027,eu_organic,Anhang II Teil I Nr. 1.9.8,Mineralische Stickstoffdünger dürfen nicht verwendet werden.

@@ -1,0 +1,31 @@
+# N removal per t harvested product (Entzugsfaktoren). level any = independent of the yield level.
+# yield_over_t_per_ha: the row applies only above this yield (Körnermais hoch 3 über 15 t).
+crop,level,yield_over_t_per_ha,kg_n_per_t,valid_from,valid_to,source,ref
+durum,any,,23,2023,2027,napv,Anlage 3 Abschn. V Tab. 1
+dinkel,any,,24,2023,2027,napv,Anlage 3 Abschn. V Tab. 1
+roggen,any,,16,2023,2027,napv,Anlage 3 Abschn. V Tab. 1
+winterfuttergerste,any,,18,2023,2027,napv,Anlage 3 Abschn. V Tab. 1
+triticale,any,,18,2023,2027,napv,Anlage 3 Abschn. V Tab. 1
+sommerfuttergerste,any,,18,2023,2027,napv,Anlage 3 Abschn. V Tab. 1
+hafer,any,,16,2023,2027,napv,Anlage 3 Abschn. V Tab. 1
+koernermais,low,,13,2023,2027,napv,Anlage 3 Abschn. V Tab. 1
+koernermais,medium,,12.5,2023,2027,napv,Anlage 3 Abschn. V Tab. 1
+koernermais,high1,,12.5,2023,2027,napv,Anlage 3 Abschn. V Tab. 1
+koernermais,high2,,12,2023,2027,napv,Anlage 3 Abschn. V Tab. 1
+koernermais,high3,,11.5,2023,2027,napv,Anlage 3 Abschn. V Tab. 1
+koernermais,high3,15,11,2023,2027,napv,Anlage 3 Abschn. V Tab. 1
+silomais,any,,4,2023,2027,napv,Anlage 3 Abschn. V Tab. 1
+zuckerruebe,any,,1.8,2023,2027,napv,Anlage 3 Abschn. V Tab. 1
+futterruebe,any,,1.4,2023,2027,napv,Anlage 3 Abschn. V Tab. 1
+speisekartoffel,any,,3.5,2023,2027,napv,Anlage 3 Abschn. V Tab. 1
+fruehkartoffel,any,,5,2023,2027,napv,Anlage 3 Abschn. V Tab. 1
+koernerraps,any,,33,2023,2027,napv,Anlage 3 Abschn. V Tab. 1
+sonnenblume,any,,26,2023,2027,napv,Anlage 3 Abschn. V Tab. 1
+koernererbse,any,,32,2023,2027,napv,Anlage 3 Abschn. V Tab. 1
+ackerbohne,any,,42,2023,2027,napv,Anlage 3 Abschn. V Tab. 1
+sojabohne,any,,55,2023,2027,napv,Anlage 3 Abschn. V Tab. 1
+mohn,any,,100,2023,2027,napv,Anlage 3 Abschn. V Tab. 1
+kuemmel,any,,53,2023,2027,napv,Anlage 3 Abschn. V Tab. 1
+ackerfutter_kleebetont,any,,4,2023,2027,napv,Anlage 3 Abschn. V Tab. 1
+ackerfutter_graeserbetont,any,,17,2023,2027,napv,Anlage 3 Abschn. V Tab. 1
+ackerfutter_graeserrein,any,,17,2023,2027,napv,Anlage 3 Abschn. V Tab. 1

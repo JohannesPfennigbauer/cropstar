@@ -30,3 +30,33 @@ test('a fertiliser starts from the catalogue, keeps its source and can be archiv
   await page.getByRole('button', { name: '1 archiviertes anzeigen' }).click()
   await expect(row).toContainText('Archiviert')
 })
+
+test('a manure keeps its origin and organic evidence, and fertilisers without category can be listed', async ({ page }) => {
+  const { email, password } = seedDemoAdmin('e2e-inputs-origin')
+  await signIn(page, email, password)
+  await page.getByRole('link', { name: 'Betrieb', exact: true }).click()
+  await page.getByTestId('open-farm-inputs').click()
+
+  await page.getByTestId('new-input').click()
+  const editor = page.getByRole('dialog', { name: 'Neues Betriebsmittel' })
+  await editor.getByTestId('input-name').fill('Mist vom Nachbarn')
+  await editor.getByTestId('input-origin').click()
+  await page.getByRole('option', { name: 'Übernahme (Vertrag)' }).click()
+  await editor.getByTestId('input-origin-partner').fill('Biohof Berger')
+  await editor.getByTestId('input-origin-contract').fill('Abnahmevertrag 2026')
+  await editor.getByTestId('input-evidence').locator('summary').click()
+  await editor.getByTestId('input-evidence-reference').fill('Bio-Zertifikat AT-BIO-301')
+  await editor.getByTestId('save-input').click()
+
+  const row = page.getByTestId('input-row').filter({ hasText: 'Mist vom Nachbarn' })
+  await expect(row).toContainText('Übernahme (Vertrag) · Biohof Berger · Abnahmevertrag 2026')
+
+  // Without a category the fertiliser report cannot count it; the filter finds it.
+  await page.getByTestId('filter-uncategorised').click()
+  await expect(row).toBeVisible()
+  await expect(page.getByTestId('input-row').filter({ hasNotText: 'Mist vom Nachbarn' })).toHaveCount(0)
+
+  await row.click()
+  const existing = page.getByRole('dialog', { name: 'Mist vom Nachbarn' })
+  await expect(existing.getByTestId('input-evidence-reference')).toHaveValue('Bio-Zertifikat AT-BIO-301')
+})

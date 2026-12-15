@@ -347,6 +347,32 @@ async function deleteFarm() {
       </UCard>
 
       <UCard>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-semibold text-highlighted">
+              {{ t('app.fertiliserReport.cardTitle') }}
+            </h2>
+            <p class="mt-1 text-sm text-muted">
+              {{ t('app.fertiliserReport.cardLead') }}
+            </p>
+          </div>
+          <UButton
+            :to="localePath('/app/fertiliser-report')"
+            color="neutral"
+            variant="outline"
+            icon="i-lucide-sprout"
+            :label="t('app.fertiliserReport.openReport')"
+            data-testid="open-fertiliser-report"
+          />
+        </div>
+      </UCard>
+
+      <AppFarmYearSettings
+        :farm-id="details.id"
+        :can-edit="isAdmin"
+      />
+
+      <UCard>
         <h2 class="text-lg font-semibold text-highlighted">
           {{ t('app.tasks.stages.title') }}
         </h2>

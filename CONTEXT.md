@@ -152,8 +152,9 @@ _Avoid_: Tool, Maschine
 **Farm Input** (de: _Betriebsmittel_):
 A fertiliser, seed or other input a Farm uses, kept per Farm. A fertiliser carries its
 nutrient contents per unit and where those values come from (standard value, lab analysis
-or manufacturer); seed carries the Land Use it is for. Archived instead of deleted once
-Operations refer to it.
+or manufacturer), its origin (own animals, taken over under contract, bought) and organic
+evidence as stated, never judged; seed carries the Land Use it is for. Archived instead of
+deleted once Operations refer to it.
 _Avoid_: Product, Material, Produkt
 
 **Operation Log** (de: _Maßnahmenprotokoll_):
@@ -186,3 +187,35 @@ work on one day (same Land Use, Operation Type, telling detail, Farm Input and a
 line across Plots and Tasks. Computed on request, never stored; final once the Harvest Year is
 locked.
 _Avoid_: Journal (unqualified), Schlagkartei, Operation Log (that is one Plot's)
+
+**Fertilisation Rules** (de: _Düngeregeln_):
+The legal values the fertiliser report applies — caps, yield bands, predecessor credits,
+removal factors, loss and availability factors, area lists — kept as data with the Harvest
+Years they are valid for and their legal source. A changed law is a data change, never a code
+change. Where the law gives no value, the rule is "unknown", never 0.
+
+**Field Balance** (de: _Schlagbilanz_):
+Per Plot of a Harvest Year: cap, predecessor credit, annually effective N applied, removal by
+the harvest and the balance, by NAPV Anlage 3. Every figure carries its inputs and legal
+source, or says what is missing. Computed on request, never stored.
+_Avoid_: N-Saldo (that is one figure of it), Düngebilanz (unqualified)
+
+**Whole-Farm Report** (de: _Gesamtbetriebliche Aufzeichnungen_):
+The farm-level records of NAPV § 8 for a Harvest Year, summed from the Field Balance: area,
+manure N ab Lager by category and origin with the 170 kg checks (NAPV and, kept apart, EU
+organic), field-applied N with the water-law thresholds, annually effective N, caps per crop
+and the farm-wide comparison. Plots not balanced count with their area and what was applied.
+Each check reads met, exceeded by how much, or not assessable and why.
+
+**Farm Year Settings** (de: _Betriebseinstellungen_):
+What decides which fertilisation rules apply to a Farm in one Harvest Year: organic or not,
+ÖPUL measures, livestock, irrigation, the farm seat's KG. A new Harvest Year starts as a copy of
+the latest earlier one; each year is changed on its own.
+
+**Yield Level** (de: _Ertragslage_):
+The yield band a crop falls in (niedrig, mittel, hoch 1–3); it chooses the cap and, for maize,
+the removal factor.
+
+**KG Number** (de: _KG-Nummer_):
+The cadastral municipality (Katastralgemeinde) a Field lies in. It decides the legal areas
+whose rules apply to the Field, e.g. NAPV Anlage 5.

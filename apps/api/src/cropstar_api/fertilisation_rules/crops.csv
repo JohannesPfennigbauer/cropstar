@@ -1,0 +1,42 @@
+# The crops of the NAPV tables (Anlage 3) and how their N removal is found.
+# removal: factor = Abschn. V Tab. 1 (removal_factors.csv); wheat_matrix / malting_barley_matrix =
+#   Abschn. V Tab. 2 by crude protein and moisture; cap = crop not in Abschn. V, so the balance compares
+#   with the cap of the achieved yield level (Abschn. V, second paragraph).
+# main_product: the harvested product whose yield counts (see HarvestedProduct).
+# kind: arable, forage (Ackerfutter, NAPV § 1 Abs. 2 Z 2), fallow, catch_crop.
+crop,label,removal,main_product,kind
+weizen_ge14,Weizen ≥ 14 % RP,wheat_matrix,grain,arable
+weizen_lt14,Weizen < 14 % RP,wheat_matrix,grain,arable
+durum,Durum-Weizen,factor,grain,arable
+roggen,Roggen,factor,grain,arable
+dinkel,Dinkel (mit Spelzen),factor,grain,arable
+winterfuttergerste,Winterfuttergerste,factor,grain,arable
+winterbraugerste,Winterbraugerste,malting_barley_matrix,grain,arable
+triticale,Triticale,factor,grain,arable
+sommerfuttergerste,Sommerfuttergerste,factor,grain,arable
+sommerbraugerste,Sommerbraugerste,malting_barley_matrix,grain,arable
+hafer,Hafer,factor,grain,arable
+koernermais,Körnermais (inkl. CCM),factor,grain,arable
+silomais,Silomais (FM),factor,whole_crop,arable
+zuckerruebe,Zuckerrübe,factor,other,arable
+futterruebe,Futterrübe,factor,other,arable
+speisekartoffel,Speise-/Industriekartoffel,factor,other,arable
+fruehkartoffel,"Früh-, Pflanzkartoffel",factor,other,arable
+koernerhirse,Körnerhirse/-sorghum,cap,grain,arable
+silohirse,Silohirse/-sorghum (FM),cap,whole_crop,arable
+sojabohne,Sojabohne,factor,grain,arable
+koernererbse,Körnererbse,factor,grain,arable
+ackerbohne,Ackerbohne,factor,grain,arable
+linse,Linse,cap,grain,arable
+elefantengras,Elefantengras,cap,whole_crop,arable
+koernerraps,Körnerraps,factor,grain,arable
+sonnenblume,Sonnenblume,factor,grain,arable
+mohn,Mohn,factor,grain,arable
+kuemmel,Kümmel (Erntejahr),factor,grain,arable
+oelkuerbis,Ölkürbis,cap,grain,arable
+zf_mit_leg,Zwischenfrucht(futter)bau mit Leguminosen,cap,forage,catch_crop
+zf_ohne_leg,Zwischenfrucht(futter)bau ohne Leguminosen,cap,forage,catch_crop
+brache,Stilllegungen/Grünbrachen,cap,other,fallow
+ackerfutter_kleebetont,Ackerfutter kleebetont (> 40 Flächen-%),factor,forage,forage
+ackerfutter_graeserbetont,Ackerfutter gräserbetont,factor,forage,forage
+ackerfutter_graeserrein,Ackerfutter Gräserreinbestände,factor,forage,forage

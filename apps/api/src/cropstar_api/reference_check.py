@@ -45,6 +45,8 @@ GEOMETRY_TOLERANCE = 0.2
 
 class Severity(enum.StrEnum):
     OK = "ok"
+    # Differs on purpose: Cropstar follows the law or a decision, and says why.
+    EXPLAINED = "explained"
     # Needs a decision: a deliberate skip, or something to fix.
     CHECK = "check"
     MISMATCH = "mismatch"

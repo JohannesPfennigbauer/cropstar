@@ -91,6 +91,7 @@ def test_incomplete_or_mixed_inputs_are_refused(
         {"p2o5": -1},
         {"analysed_on": None},
         {"catalogue_entry": "no-such-entry"},
+        {"origin": "purchased", "origin_partner": "Nachbar"},
     ],
     ids=[
         "available above total",
@@ -98,12 +99,40 @@ def test_incomplete_or_mixed_inputs_are_refused(
         "negative",
         "lab without date",
         "unknown catalogue entry",
+        "partner without contract",
     ],
 )
 def test_implausible_values_are_refused(farm: Farm, change: dict[str, Any]) -> None:
     response = farm.admin.client.post(url(farm), json=SLURRY | change)
 
     assert response.status_code == 422
+
+
+def test_origin_and_organic_evidence_are_recorded_as_stated(farm: Farm) -> None:
+    evidence = {
+        "origin": "contract",
+        "origin_partner": "Biohof Nachbar",
+        "origin_contract": "Abnahmevertrag 2026/3",
+        "organic_status": "organic",
+        "from_industrial_livestock": False,
+        "annex_ii_entry": "Stallmist",
+        "annex_ii_condition": "Erzeugnis darf nicht aus industrieller Tierhaltung stammen",
+        "evidence_reference": "Bio-Zertifikat AT-BIO-301",
+    }
+    manure = add(farm.admin, farm, SLURRY | evidence)
+
+    assert {k: manure[k] for k in evidence} == evidence
+    assert farm.admin.client.post(url(farm), json=WHEAT | {"origin": "own"}).status_code == 422
+
+
+def test_fertilisers_without_category_can_be_listed(farm: Farm) -> None:
+    add(farm.admin, farm, SLURRY | {"category": "cattle_slurry"})
+    open_one = add(farm.admin, farm, SLURRY | {"name": "Pferdemist"})
+    add(farm.admin, farm, WHEAT)
+
+    listed = farm.admin.client.get(url(farm), params={"uncategorised": True}).json()
+
+    assert [i["id"] for i in listed] == [open_one["id"]]
 
 
 def test_unknown_land_uses_are_refused(farm: Farm) -> None:

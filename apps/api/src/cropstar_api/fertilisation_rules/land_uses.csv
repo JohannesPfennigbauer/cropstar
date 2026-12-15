@@ -1,0 +1,201 @@
+# Which NAPV crop an AMA Land Use is (Zuordnung Cropstar), and which predecessor class it gives the
+# following crop (Anlage 3 Abschn. III Tab. 1). Every arable Land Use (HCAT 3301, 3308) is here.
+# status: crop = balanced as `crop`; variant = the crop depends on a choice (variant column);
+#   not_listed = the NAPV lists no cap for it ("aus der einschlägigen Fachliteratur abzuleiten",
+#   Anlage 3 Abschn. I, note below Tab. 1); a crop given there still brings its removal factor
+#   (Mohn, Kümmel); excluded = not a crop, not balanced.
+# variant: wheat_quality (< or ≥ 14 % crude protein), winter_barley / spring_barley (feed or malting),
+#   forage_type (Ackerfutter kleebetont, gräserbetont or Gräserreinbestand).
+# predecessor: a class of predecessor_credits.csv, or luzerne_futter (by its dry matter yield),
+#   or gruenbrache / futterleguminosen (need legume share and duration, which Cropstar does not record).
+ama_code,ama_name,status,crop,variant,predecessor,valid_from,valid_to,source,ref,note
+105,KÖRNERMAIS,crop,koernermais,,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+106,MAIS CORN-COB-MIX (CCM),crop,koernermais,,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+110,WINTERGERSTE,variant,,winter_barley,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,Winterfutter- oder Winterbraugerste
+111,SOMMERGERSTE,variant,,spring_barley,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,Sommerfutter- oder Sommerbraugerste
+112,WINTERHAFER,crop,hafer,,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+155,SOMMERHAFER,crop,hafer,,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+116,WINTERTRITICALE,crop,triticale,,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+157,SOMMERTRITICALE,crop,triticale,,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+137,SOMMERWEICHWEIZEN,variant,,wheat_quality,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+138,WINTERWEICHWEIZEN,variant,,wheat_quality,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+141,SOMMERROGGEN,crop,roggen,,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+142,WINTERROGGEN,crop,roggen,,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+145,WINTERDINKEL (SPELZ),crop,dinkel,,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+146,SOMMERDINKEL (SPELZ),crop,dinkel,,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+165,WINTERHARTWEIZEN (DURUM),crop,durum,,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+166,SOMMERHARTWEIZEN (DURUM),crop,durum,,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+201,KÖRNERERBSEN,crop,koernererbse,,koernererbse,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+213,WINTERKÖRNERERBSEN,crop,koernererbse,,koernererbse,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+214,SOMMERKÖRNERERBSEN,crop,koernererbse,,koernererbse,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+202,ACKERBOHNEN (PUFFBOHNEN),crop,ackerbohne,,ackerbohne,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+211,WINTERACKERBOHNEN,crop,ackerbohne,,ackerbohne,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+212,SOMMERACKERBOHNEN,crop,ackerbohne,,ackerbohne,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+301,WINTERRAPS,crop,koernerraps,,rapsstroh,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+302,SOMMERRAPS,crop,koernerraps,,rapsstroh,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+307,SONNENBLUMEN,crop,sonnenblume,,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+308,SOJABOHNEN,crop,sojabohne,,sojabohne,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+651,ZUCKERRÜBEN,crop,zuckerruebe,,ruebenblatt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+751,ÖLKÜRBIS,crop,oelkuerbis,,oelkuerbis,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+635,LUZERNE,crop,ackerfutter_kleebetont,,luzerne_futter,2023,2027,napv,Anlage 3 Abschn. VI Tab. 1,Luzerne als kleebetontes Ackerfutter (Auslegung Cropstar)
+679,SONSTIGES FELDFUTTER,variant,,forage_type,futterleguminosen,2023,2027,napv,Anlage 3 Abschn. VI Tab. 1,Kleebetont (> 40 Flächen-% Leguminosen) oder gräserbetont
+771,GRÜNBRACHE,crop,brache,,gruenbrache,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+773,BIENENTRACHTBRACHE,crop,brache,,gruenbrache,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+622,LINSEN,crop,linse,,nicht_angefuehrt,2023,2027,ama_dw,"S. 1, Sommer- und Winterlinsen",
+638,WICKEN - GETREIDE GEMENGE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1",
+627,SOMMERLINSEN,crop,linse,,nicht_angefuehrt,2023,2027,ama_dw,"S. 1, Sommer- und Winterlinsen",
+628,WINTERLINSEN,crop,linse,,nicht_angefuehrt,2023,2027,ama_dw,"S. 1, Sommer- und Winterlinsen",
+686,"ELEFANTENGRAS (CHINASCHILF, MISCANTHUS SINENSIS)",crop,elefantengras,,nicht_angefuehrt,2023,2027,ama_dw,"S. 1, Elefantengras",
+661,SONSTIGE ACKERFLÄCHEN,excluded,,,nicht_angefuehrt,2023,2027,napv,§ 9 Abs. 6,"Keine Kultur, z. B. Mistplatz; nicht bilanziert (Auslegung Cropstar)"
+360,GLÖZ HECKE / UFERGEHÖLZ,excluded,,,nicht_angefuehrt,2023,2027,napv,§ 9 Abs. 6,"Landschaftselement, keine Kultur (Auslegung Cropstar)"
+361,GLÖZ RAIN / BÖSCHUNG / TROCKENSTEINMAUER,excluded,,,nicht_angefuehrt,2023,2027,napv,§ 9 Abs. 6,"Landschaftselement, keine Kultur (Auslegung Cropstar)"
+710,SONSTIGE GRÜNLANDFLÄCHEN,excluded,,,nicht_angefuehrt,2023,2027,napv,§ 9 Abs. 6,"Kein Acker; Rest- und Randflächen wie Hecken und Raine, nicht bilanziert (Auslegung Cropstar)"
+117,SORGHUM,crop,koernerhirse,,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,Körnerhirse/-sorghum (Auslegung Cropstar)
+118,HIRSE,crop,koernerhirse,,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,Körnerhirse/-sorghum (Auslegung Cropstar)
+154,SUDANGRAS,crop,silohirse,,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,Sudangras als Silohirse/-sorghum (Auslegung Cropstar)
+173,SAATMAISVERMEHRUNG,crop,koernermais,,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,Saatmaisvermehrung als Körnermais (Auslegung Cropstar)
+181,SOMMERGERSTE (HERBSTANBAU),variant,,spring_barley,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,Sommergerste im Herbst angebaut: Sommerfutter- oder Sommerbraugerste
+107,ZUCKERMAIS,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Gemüse oder Sonderkultur (Anlage 3 Abschn. II bzw. Fachliteratur), in Cropstar nicht berechnet: Obergrenze mit Quelle eintragen"
+113,WINTERMENGGETREIDE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+114,SOMMERMENGGETREIDE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+120,KANARIENSAAT,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+149,EMMER ODER EINKORN (SOMMERUNG),not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+150,EMMER ODER EINKORN (WINTERUNG),not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+681,GRÜNSCHNITTROGGEN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+125,WINTERGERSTE / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+126,SOMMERGERSTE / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+127,WINTERMENGGETREIDE / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+128,SOMMERMENGGETREIDE / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+130,WINTERTRITICALE / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+131,MAIS CORN-COB-MIX (CCM) / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+132,HIRSE / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+134,ZUCKERMAIS / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+139,SOMMERWEICHWEIZEN / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+140,WINTERWEICHWEIZEN / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+143,SOMMERROGGEN / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+144,WINTERROGGEN / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+148,WINTERDINKEL (SPELZ) / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+151,EMMER ODER EINKORN (SOMMERUNG) / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+152,EMMER ODER EINKORN (WINTERUNG) / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+153,WINTERGERSTE / BUCHWEIZEN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+156,SOMMERHAFER / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+158,SOMMERTRITICALE / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+160,WINTERWEICHWEIZEN / BUCHWEIZEN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+161,SOMMERGERSTE / BUCHWEIZEN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+162,WINTERTRITICALE / FUTTERRÜBE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+167,WINTERHARTWEIZEN (DURUM) / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+168,SOMMERHARTWEIZEN (DURUM) / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+169,WINTERHARTWEIZEN (DURUM) / BUCHWEIZEN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+170,SOMMERHARTWEIZEN (DURUM) / BUCHWEIZEN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+171,WINTERTRITICALE / HIRSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+172,MAIS / KÄFERBOHNEN IN GETRENNTEN REIHEN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+174,WINTERGERSTE/SILOMAIS,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+175,WINTERGERSTE/KÖRNERMAIS,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+176,WINTERGERSTE/KLEEGRAS,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+177,WINTERGERSTE/FUTTERGRÄSER,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+178,WINTERGERSTE/KLEE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+182,SOMMERGERSTE (HERBSTANBAU) / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+183,SOMMERGERSTE (HERBSTANBAU) / BUCHWEIZEN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+185,SOMMERHAFER / KLEEGRAS,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+763,GRÜNSCHNITTROGGEN / SUDANGRAS,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+764,GRÜNSCHNITTROGGEN / MAIS,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+765,GRÜNSCHNITTROGGEN / HIRSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+766,GRÜNSCHNITTROGGEN / SONNENBLUME,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+776,WINTERGERSTE/SOJABOHNEN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+777,GRÜNSCHNITTROGGEN / SENF,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+721,GRÜNLANDBRACHE,crop,brache,,gruenbrache,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+959,20 JÄHRIGE STILLLEGUNG,crop,brache,,gruenbrache,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+109,SILOMAIS,crop,silomais,,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+135,GRÜNMAIS,crop,silomais,,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,Grünmais als Silomais (FM) (Auslegung Cropstar)
+184,KLEEGRAS / SILOMAIS,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+624,SOMMERWICKEN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+625,WINTERWICKEN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+633,KLEE,crop,ackerfutter_kleebetont,,futterleguminosen,2023,2027,napv,Anlage 3 Abschn. VI Tab. 1,Klee und Kleegras als kleebetontes Ackerfutter (Auslegung Cropstar)
+634,KLEEGRAS,crop,ackerfutter_kleebetont,,futterleguminosen,2023,2027,napv,Anlage 3 Abschn. VI Tab. 1,Klee und Kleegras als kleebetontes Ackerfutter (Auslegung Cropstar)
+209,ESPARSETTE,crop,ackerfutter_kleebetont,,futterleguminosen,2023,2027,napv,Anlage 3 Abschn. VI Tab. 1,"Esparsette als „sonstiges Feldfutter“ (§ 1 Abs. 2 Z 2) und kleebetontes Ackerfutter; Esparsette selbst ist dort nicht genannt (Auslegung Cropstar)"
+637,FUTTERGRÄSER,variant,,forage_type,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. VI Tab. 1,"Ackerfutter kleebetont, gräserbetont oder Gräserreinbestand"
+641,ENERGIEGRAS,variant,,forage_type,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. VI Tab. 1,"Ackerfutter kleebetont, gräserbetont oder Gräserreinbestand"
+663,FUTTERGRÄSER / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+664,KLEE / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+665,KLEEGRAS / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+767,ROLLRASEN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+210,PELUSCHKEN,crop,koernererbse,,koernererbse,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,"Peluschken (Futtererbse, Pisum sativum subsp. arvense) als „Erbse“ der Zeile „Soja, Erbse, Bohne“ (Auslegung Cropstar)"
+115,ERBSEN - GETREIDE GEMENGE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+129,ERBSEN - GETREIDE GEMENGE / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+164,ERBSEN - GETREIDE GEMENGE / BUCHWEIZEN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+204,KÖRNERERBSEN / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+205,ACKERBOHNEN (PUFFBOHNEN) / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+206,ACKERBOHNEN - GETREIDE GEMENGE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+208,ACKERBOHNEN / ERBSENGEMENGE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+309,SOJABOHNEN / SOMMERWICKEN IN GETRENNTEN REIHEN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+203,SÜSSLUPINEN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+207,BITTERLUPINEN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+623,KICHERERBSEN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+626,PLATTERBSEN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+509,SOMMERMOHN,not_listed,mohn,,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. V Tab. 1,"Entzug laut Abschn. V (100 kg N/t), Obergrenze nicht in Abschn. I: mit Quelle eintragen"
+510,WINTERMOHN,not_listed,mohn,,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. V Tab. 1,"Entzug laut Abschn. V (100 kg N/t), Obergrenze nicht in Abschn. I: mit Quelle eintragen"
+535,SOMMERKÜMMEL,not_listed,kuemmel,,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. V Tab. 1,"Entzug laut Abschn. V (53 kg N/t im Erntejahr), Obergrenze nicht in Abschn. I: mit Quelle eintragen"
+536,WINTERKÜMMEL,not_listed,kuemmel,,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. V Tab. 1,"Entzug laut Abschn. V (53 kg N/t im Erntejahr), Obergrenze nicht in Abschn. I: mit Quelle eintragen"
+310,ÖLLEIN (NICHT ZUR FASERGEWINNUNG),not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+311,ÖLLEIN (NICHT ZUR FASERGEWINNUNG) / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+303,WINTERRÜBSEN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+304,SOMMERRÜBSEN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+506,SENF,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+537,JOHANNISKRAUT,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+538,HEILPFLANZEN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+539,GEWÜRZPFLANZEN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+657,FLACHS (FASERLEIN) ZUR FASERERZEUGUNG,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+658,HANF,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+680,MARIENDISTELN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+682,PHACELIA,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+689,LEINDOTTER,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+752,"SONSTIGE ÖLFRÜCHTE (SAFLOR, ...)",not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+690,ÖLRETTICH,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+691,RÜBENVERMEHRUNG,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+528,FUTTERKARTOFFELN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Nicht in Anlage 3: Obergrenze aus der Fachliteratur mit Quelle eintragen"
+821,HOPFEN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Dauerkultur, in Cropstar nicht berechnet: Obergrenze mit Quelle eintragen"
+513,FRÜHKARTOFFELN,crop,fruehkartoffel,,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+527,SAATKARTOFFELN,crop,fruehkartoffel,,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,Saatkartoffeln als Pflanzkartoffel
+519,STÄRKEINDUSTRIEKARTOFFELN,crop,speisekartoffel,,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+524,SPEISEKARTOFFELN,crop,speisekartoffel,,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+525,SPEISEINDUSTRIEKARTOFFELN,crop,speisekartoffel,,nicht_angefuehrt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+631,"FUTTERRÜBEN (RUNKELRÜBEN, BURGUND KOHLRÜBEN)",crop,futterruebe,,ruebenblatt,2023,2027,napv,Anlage 3 Abschn. I Tab. 1,
+159,FRÜHKARTOFFELN / MAIS,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+520,FRÜHKARTOFFELN / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+526,SPEISEKARTOFFELN / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+529,FRÜHKARTOFFELN / BUCHWEIZEN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Zwei Kulturen in einem Jahr oder Mischkultur; Anlage 3 nennt dafür keine Obergrenze: Obergrenze mit Quelle eintragen (Auslegung Cropstar)"
+119,BUCHWEIZEN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Gemüse oder Sonderkultur (Anlage 3 Abschn. II bzw. Fachliteratur), in Cropstar nicht berechnet: Obergrenze mit Quelle eintragen"
+179,REIS,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Gemüse oder Sonderkultur (Anlage 3 Abschn. II bzw. Fachliteratur), in Cropstar nicht berechnet: Obergrenze mit Quelle eintragen"
+180,KRESSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Gemüse oder Sonderkultur (Anlage 3 Abschn. II bzw. Fachliteratur), in Cropstar nicht berechnet: Obergrenze mit Quelle eintragen"
+540,GEWÜRZFENCHEL,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Gemüse oder Sonderkultur (Anlage 3 Abschn. II bzw. Fachliteratur), in Cropstar nicht berechnet: Obergrenze mit Quelle eintragen"
+653,FELDGEMÜSE OHNE ERNTE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Gemüse oder Sonderkultur (Anlage 3 Abschn. II bzw. Fachliteratur), in Cropstar nicht berechnet: Obergrenze mit Quelle eintragen"
+654,BLUMEN UND ZIERPFLANZEN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Gemüse oder Sonderkultur (Anlage 3 Abschn. II bzw. Fachliteratur), in Cropstar nicht berechnet: Obergrenze mit Quelle eintragen"
+671,SONSTIGE ACKERKULTUREN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Gemüse oder Sonderkultur (Anlage 3 Abschn. II bzw. Fachliteratur), in Cropstar nicht berechnet: Obergrenze mit Quelle eintragen"
+676,FELDGEMÜSE EINLEGEGURKEN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Gemüse oder Sonderkultur (Anlage 3 Abschn. II bzw. Fachliteratur), in Cropstar nicht berechnet: Obergrenze mit Quelle eintragen"
+694,FELDGEMÜSE MEHRKULTURIG,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Gemüse oder Sonderkultur (Anlage 3 Abschn. II bzw. Fachliteratur), in Cropstar nicht berechnet: Obergrenze mit Quelle eintragen"
+696,FELDGEMÜSE EINKULTURIG,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Gemüse oder Sonderkultur (Anlage 3 Abschn. II bzw. Fachliteratur), in Cropstar nicht berechnet: Obergrenze mit Quelle eintragen"
+697,FELDGEMÜSE VERARBEITUNG EINKULTURIG,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Gemüse oder Sonderkultur (Anlage 3 Abschn. II bzw. Fachliteratur), in Cropstar nicht berechnet: Obergrenze mit Quelle eintragen"
+698,FELDGEMÜSE VERARBEITUNG MEHRKULTURIG,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Gemüse oder Sonderkultur (Anlage 3 Abschn. II bzw. Fachliteratur), in Cropstar nicht berechnet: Obergrenze mit Quelle eintragen"
+699,FELDGEMÜSE FRISCHMARKT UND VERARBEITUNG MEHRKULTURIG,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Gemüse oder Sonderkultur (Anlage 3 Abschn. II bzw. Fachliteratur), in Cropstar nicht berechnet: Obergrenze mit Quelle eintragen"
+755,ERDBEEREN,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Gemüse oder Sonderkultur (Anlage 3 Abschn. II bzw. Fachliteratur), in Cropstar nicht berechnet: Obergrenze mit Quelle eintragen"
+756,ERDBEEREN / FELDGEMÜSE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Gemüse oder Sonderkultur (Anlage 3 Abschn. II bzw. Fachliteratur), in Cropstar nicht berechnet: Obergrenze mit Quelle eintragen"
+758,AMARANTH,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Gemüse oder Sonderkultur (Anlage 3 Abschn. II bzw. Fachliteratur), in Cropstar nicht berechnet: Obergrenze mit Quelle eintragen"
+759,QUINOA,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Gemüse oder Sonderkultur (Anlage 3 Abschn. II bzw. Fachliteratur), in Cropstar nicht berechnet: Obergrenze mit Quelle eintragen"
+768,SPEISEKÜRBIS,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Gemüse oder Sonderkultur (Anlage 3 Abschn. II bzw. Fachliteratur), in Cropstar nicht berechnet: Obergrenze mit Quelle eintragen"
+769,TOPINAMBUR,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Gemüse oder Sonderkultur (Anlage 3 Abschn. II bzw. Fachliteratur), in Cropstar nicht berechnet: Obergrenze mit Quelle eintragen"
+774,DURCHWACHSENE SILPHIE,not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Gemüse oder Sonderkultur (Anlage 3 Abschn. II bzw. Fachliteratur), in Cropstar nicht berechnet: Obergrenze mit Quelle eintragen"
+775,SALBEI (CHIA),not_listed,,,nicht_angefuehrt,2023,2027,napv,"Anlage 3 Abschn. I, Anmerkung zu Tab. 1","Gemüse oder Sonderkultur (Anlage 3 Abschn. II bzw. Fachliteratur), in Cropstar nicht berechnet: Obergrenze mit Quelle eintragen"
+350,LSE FELDGEHÖLZ / BAUM- / GEBÜSCHGRUPPE,excluded,,,nicht_angefuehrt,2023,2027,napv,§ 9 Abs. 6,"Landschaftselement, keine Kultur (Auslegung Cropstar)"
+351,LSE HECKE / UFERGEHÖLZ,excluded,,,nicht_angefuehrt,2023,2027,napv,§ 9 Abs. 6,"Landschaftselement, keine Kultur (Auslegung Cropstar)"
+352,GLÖZ GRABEN / UFERRANDSTREIFEN,excluded,,,nicht_angefuehrt,2023,2027,napv,§ 9 Abs. 6,"Landschaftselement, keine Kultur (Auslegung Cropstar)"
+353,LSE RAIN / BÖSCHUNG / TROCKENSTEINMAUER,excluded,,,nicht_angefuehrt,2023,2027,napv,§ 9 Abs. 6,"Landschaftselement, keine Kultur (Auslegung Cropstar)"
+354,GLÖZ STEINRIEGEL / STEINHAGE,excluded,,,nicht_angefuehrt,2023,2027,napv,§ 9 Abs. 6,"Landschaftselement, keine Kultur (Auslegung Cropstar)"
+355,GLÖZ TEICH / TÜMPEL,excluded,,,nicht_angefuehrt,2023,2027,napv,§ 9 Abs. 6,"Landschaftselement, keine Kultur (Auslegung Cropstar)"
+358,GLÖZ NATURDENKMAL FLÄCHE,excluded,,,nicht_angefuehrt,2023,2027,napv,§ 9 Abs. 6,"Landschaftselement, keine Kultur (Auslegung Cropstar)"
+359,GLÖZ FELDGEHÖLZ / BAUM- / GEBÜSCHGRUPPE,excluded,,,nicht_angefuehrt,2023,2027,napv,§ 9 Abs. 6,"Landschaftselement, keine Kultur (Auslegung Cropstar)"
+362,GLÖZ GRABEN / UFERRANDSTREIFEN,excluded,,,nicht_angefuehrt,2023,2027,napv,§ 9 Abs. 6,"Landschaftselement, keine Kultur (Auslegung Cropstar)"
+363,GLÖZ NATURDENKMAL FLÄCHE,excluded,,,nicht_angefuehrt,2023,2027,napv,§ 9 Abs. 6,"Landschaftselement, keine Kultur (Auslegung Cropstar)"
+364,GLÖZ STEINRIEGEL / STEINHAGE,excluded,,,nicht_angefuehrt,2023,2027,napv,§ 9 Abs. 6,"Landschaftselement, keine Kultur (Auslegung Cropstar)"
+365,GLÖZ TEICH / TÜMPEL,excluded,,,nicht_angefuehrt,2023,2027,napv,§ 9 Abs. 6,"Landschaftselement, keine Kultur (Auslegung Cropstar)"
+366,LSE MEHRNUTZENHECKE,excluded,,,nicht_angefuehrt,2023,2027,napv,§ 9 Abs. 6,"Landschaftselement, keine Kultur (Auslegung Cropstar)"
+367,LSE AGROFORSTSTREIFEN,excluded,,,nicht_angefuehrt,2023,2027,napv,§ 9 Abs. 6,"Landschaftselement, keine Kultur (Auslegung Cropstar)"

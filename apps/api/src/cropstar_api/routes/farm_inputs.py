@@ -22,8 +22,11 @@ from cropstar_api.models import (
     FarmInput,
     FarmInputKind,
     FarmInputUnit,
+    FertiliserCategory,
+    FertiliserOrigin,
     Membership,
     Operation,
+    OrganicStatus,
     Task,
     ValueSource,
 )
@@ -39,6 +42,7 @@ Content = Annotated[Decimal, Field(ge=0, le=1000, max_digits=8, decimal_places=3
 Percent = Annotated[Decimal, Field(ge=0, le=100, max_digits=5, decimal_places=2)]
 
 _FERTILISER_FIELDS = (
+    "category",
     "unit",
     "dry_matter_percent",
     "total_n",
@@ -49,6 +53,14 @@ _FERTILISER_FIELDS = (
     "source_reference",
     "analysed_on",
     "catalogue_entry",
+    "origin",
+    "origin_partner",
+    "origin_contract",
+    "organic_status",
+    "from_industrial_livestock",
+    "annex_ii_entry",
+    "annex_ii_condition",
+    "evidence_reference",
 )
 _NUTRIENTS = ("dry_matter_percent", "total_n", "available_n", "p2o5", "k2o")
 _SEED_FIELDS = ("land_use_code", "variety", "thousand_kernel_weight_g")
@@ -63,6 +75,8 @@ class FarmInputBody(BaseModel):
 
     name: Name
     note: Text | None = None
+    # Decides the legal loss and availability factors in the fertiliser report.
+    category: FertiliserCategory | None = None
     unit: FarmInputUnit | None = None
     dry_matter_percent: Percent | None = None
     total_n: Content | None = None
@@ -76,13 +90,32 @@ class FarmInputBody(BaseModel):
     analysed_on: date | None = None
     # The catalogue entry the values were started from.
     catalogue_entry: str | None = None
+    # Origin (own animals, contract, bought) with partner and contract for manure taken over.
+    origin: FertiliserOrigin | None = None
+    origin_partner: Reference | None = None
+    origin_contract: Reference | None = None
+    # Organic evidence, recorded for an inspection; Cropstar does not judge admissibility.
+    organic_status: OrganicStatus | None = None
+    from_industrial_livestock: bool | None = None
+    # Entry and condition of Reg. (EU) 2021/1165 Annex II the product is used under.
+    annex_ii_entry: Reference | None = None
+    annex_ii_condition: Text | None = None
+    evidence_reference: Reference | None = None
     land_use_code: str | None = None
     variety: Name | None = None
     thousand_kernel_weight_g: (
         Annotated[Decimal, Field(gt=0, le=2000, max_digits=6, decimal_places=2)] | None
     ) = None
 
-    @field_validator("note", "source_reference")
+    @field_validator(
+        "note",
+        "source_reference",
+        "origin_partner",
+        "origin_contract",
+        "annex_ii_entry",
+        "annex_ii_condition",
+        "evidence_reference",
+    )
     @classmethod
     def _blank_is_none(cls, value: str | None) -> str | None:
         return value or None
@@ -101,6 +134,10 @@ class FarmInputBody(BaseModel):
             raise ValueError("unknown catalogue entry")
         if self.land_use_code is not None and self.land_use_code not in land_use_names():
             raise ValueError("unknown Land Use code")
+        if self.origin is not FertiliserOrigin.CONTRACT and (
+            self.origin_partner or self.origin_contract
+        ):
+            raise ValueError("partner and contract belong to manure taken over under contract")
         return self
 
 
@@ -113,6 +150,7 @@ class FarmInputOut(BaseModel):
     kind: FarmInputKind
     name: str
     note: str | None
+    category: FertiliserCategory | None
     unit: FarmInputUnit | None
     dry_matter_percent: float | None
     total_n: float | None
@@ -123,6 +161,14 @@ class FarmInputOut(BaseModel):
     source_reference: str | None
     analysed_on: date | None
     catalogue_entry: str | None
+    origin: FertiliserOrigin | None
+    origin_partner: str | None
+    origin_contract: str | None
+    organic_status: OrganicStatus | None
+    from_industrial_livestock: bool | None
+    annex_ii_entry: str | None
+    annex_ii_condition: str | None
+    evidence_reference: str | None
     land_use_code: str | None
     land_use_name: str | None
     variety: str | None
@@ -137,6 +183,7 @@ class FarmInputOut(BaseModel):
 class CatalogueEntryOut(BaseModel):
     code: str
     name: str
+    category: FertiliserCategory
     unit: FarmInputUnit
     dry_matter_percent: float | None
     total_n: float | None
@@ -163,10 +210,17 @@ def list_farm_inputs(
     archived: Annotated[
         bool | None, Query(description="Only archived (true) or only current (false) inputs")
     ] = None,
+    uncategorised: Annotated[
+        bool, Query(description="Only fertilisers without a category (fertiliser report)")
+    ] = False,
 ) -> list[FarmInputOut]:
     query = select(FarmInput).where(FarmInput.farm_id == membership.farm_id)
     if kind is not None:
         query = query.where(FarmInput.kind == kind)
+    if uncategorised:
+        query = query.where(
+            FarmInput.kind == FarmInputKind.FERTILISER, FarmInput.category.is_(None)
+        )
     if archived is not None:
         query = query.where(
             FarmInput.archived_at.is_not(None) if archived else FarmInput.archived_at.is_(None)
@@ -244,6 +298,7 @@ def list_catalogue(membership: FarmMembership) -> list[CatalogueEntryOut]:
         CatalogueEntryOut(
             code=e.code,
             name=e.name,
+            category=e.category,
             unit=e.unit,
             dry_matter_percent=_float(e.dry_matter_percent),
             total_n=_float(e.total_n),
@@ -339,6 +394,7 @@ def _out(item: FarmInput, in_use: bool) -> FarmInputOut:
         kind=item.kind,
         name=item.name,
         note=item.note,
+        category=item.category,
         unit=item.unit,
         dry_matter_percent=_float(item.dry_matter_percent),
         total_n=_float(item.total_n),
@@ -349,6 +405,14 @@ def _out(item: FarmInput, in_use: bool) -> FarmInputOut:
         source_reference=item.source_reference,
         analysed_on=item.analysed_on,
         catalogue_entry=item.catalogue_entry,
+        origin=item.origin,
+        origin_partner=item.origin_partner,
+        origin_contract=item.origin_contract,
+        organic_status=item.organic_status,
+        from_industrial_livestock=item.from_industrial_livestock,
+        annex_ii_entry=item.annex_ii_entry,
+        annex_ii_condition=item.annex_ii_condition,
+        evidence_reference=item.evidence_reference,
         land_use_code=item.land_use_code,
         land_use_name=item.land_use_name,
         variety=item.variety,

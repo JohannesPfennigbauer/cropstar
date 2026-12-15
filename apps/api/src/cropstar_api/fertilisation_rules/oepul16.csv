@@ -1,0 +1,8 @@
+# ÖPUL 2023 measure 16 "Vorbeugender Grundwasserschutz – Acker": carry-over of the N balance to
+# the following crop, by the application year (= Harvest Year) whose balance is carried.
+# carry_threshold: balances up to this are not carried; carry_cap: at most this is carried
+# (before the farm's factor 0.8 or 0.6), empty = the Sonderrichtlinie sets no maximum;
+# autumn_threshold: above it the next crop or a catch crop has to be sown by 15 November.
+valid_from,valid_to,carry_threshold,carry_cap,autumn_threshold,source,ref,note
+2023,2024,10,,30,srl_oepul_2023,Sonderrichtlinie 2.16 S. 65–66,"Mehr als 10 kg N/ha werden angerechnet, ohne Höchstmenge"
+2025,2027,20,100,30,srl_oepul,Sonderrichtlinie 2.16 (Änderung 1b),

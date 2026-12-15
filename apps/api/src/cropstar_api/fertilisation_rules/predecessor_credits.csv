@@ -1,0 +1,25 @@
+# N supplied by the predecessor or its residues (Stickstoffnachlieferung aus Vorfrucht), kg N/ha.
+class,label,credit_kg_n_per_ha,valid_from,valid_to,source,ref
+ruebenblatt,Rübenblatt,0,2023,2027,napv,Anlage 3 Abschn. III Tab. 1
+rapsstroh,Rapsstroh,0,2023,2027,napv,Anlage 3 Abschn. III Tab. 1
+oelkuerbis,Ölkürbis,10,2023,2027,napv,Anlage 3 Abschn. III Tab. 1
+ackerbohne,Ackerbohne,20,2023,2027,napv,Anlage 3 Abschn. III Tab. 1
+koernererbse,Körnererbse,20,2023,2027,napv,Anlage 3 Abschn. III Tab. 1
+sojabohne,Sojabohne,0,2023,2027,napv,Anlage 3 Abschn. III Tab. 1
+zf_genutzt_leg_ueber_60,Genutzte Zwischenfrucht > 60 % Leguminosenanteil,10,2023,2027,napv,Anlage 3 Abschn. III Tab. 1
+futterleg_einj_10_60,"Futterleguminosen einjährig, Leguminosenanteil 10–60 % (Wechselwiese)",0,2023,2027,napv,Anlage 3 Abschn. III Tab. 1
+futterleg_einj_ueber_60,"Futterleguminosen einjährig, Leguminosenanteil > 60 % (Klee/Kleegras)",20,2023,2027,napv,Anlage 3 Abschn. III Tab. 1
+futterleg_mehrj_10_60,"Futterleguminosen mehrjährig, Leguminosenanteil 10–60 % (Wechselwiese)",30,2023,2027,napv,Anlage 3 Abschn. III Tab. 1
+futterleg_mehrj_ueber_60,"Futterleguminosen mehrjährig, Leguminosenanteil > 60 % (Klee/Kleegras)",40,2023,2027,napv,Anlage 3 Abschn. III Tab. 1
+luzerne_futter_bis_6,"Luzerne zur Futternutzung, < 6 t TM/ha",20,2023,2027,napv,Anlage 3 Abschn. III Tab. 1
+luzerne_futter_ueber_6,"Luzerne zur Futternutzung, > 6 t TM/ha",40,2023,2027,napv,Anlage 3 Abschn. III Tab. 1
+zf_ungenutzt_leg_ueber_60,Ungenutzte Zwischenfrucht > 60 % Leguminosenanteil,20,2023,2027,napv,Anlage 3 Abschn. III Tab. 1
+gruenbrache_einj_unter_10,"Ungenutzte Grünbrache einjährig, Leguminosenanteil < 10 %",0,2023,2027,napv,Anlage 3 Abschn. III Tab. 1
+gruenbrache_einj_10_60,"Ungenutzte Grünbrache einjährig, Leguminosenanteil 10–60 %",20,2023,2027,napv,Anlage 3 Abschn. III Tab. 1
+gruenbrache_einj_ueber_60,"Ungenutzte Grünbrache einjährig, Leguminosenanteil > 60 %",40,2023,2027,napv,Anlage 3 Abschn. III Tab. 1
+gruenbrache_mehrj_unter_10,"Ungenutzte Grünbrache mehrjährig, Leguminosenanteil < 10 %",0,2023,2027,napv,Anlage 3 Abschn. III Tab. 1
+gruenbrache_mehrj_10_60,"Ungenutzte Grünbrache mehrjährig, Leguminosenanteil 10–60 %",30,2023,2027,napv,Anlage 3 Abschn. III Tab. 1
+gruenbrache_mehrj_ueber_60,"Ungenutzte Grünbrache mehrjährig, Leguminosenanteil > 60 %",60,2023,2027,napv,Anlage 3 Abschn. III Tab. 1
+luzerne_gruenbrache_bis_6,"Luzerne als Grünbrache, < 6 t TM/ha",60,2023,2027,napv,Anlage 3 Abschn. III Tab. 1
+luzerne_gruenbrache_ueber_6,"Luzerne als Grünbrache, > 6 t TM/ha",110,2023,2027,napv,Anlage 3 Abschn. III Tab. 1
+nicht_angefuehrt,Vorfrucht nicht in Anlage 3 Abschn. III Tab. 1 angeführt,0,2023,2027,napv,Anlage 3 Abschn. III Tab. 1

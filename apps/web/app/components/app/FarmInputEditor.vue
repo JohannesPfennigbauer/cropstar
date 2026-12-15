@@ -5,6 +5,9 @@ type FarmInput = Schemas['FarmInputOut']
 type Kind = Schemas['FarmInputKind']
 type Unit = Schemas['FarmInputUnit']
 type Source = Schemas['ValueSource']
+type Category = Schemas['FertiliserCategory']
+type Origin = Schemas['FertiliserOrigin']
+type OrganicStatus = Schemas['OrganicStatus']
 
 const props = defineProps<{
   farmId: string
@@ -22,6 +25,9 @@ const toast = useToast()
 const KINDS: Kind[] = ['fertiliser', 'seed', 'other']
 const UNITS: Unit[] = ['t', 'm3', '100kg']
 const SOURCES: Source[] = ['standard_value', 'lab_analysis', 'manufacturer']
+const CATEGORIES: Category[] = ['solid_manure', 'rotted_manure', 'compost', 'cattle_slurry', 'pig_slurry', 'poultry_slurry', 'liquid_manure', 'other_organic', 'mineral']
+const ORIGINS: Origin[] = ['own', 'contract', 'purchased']
+const ORGANIC_STATUSES: OrganicStatus[] = ['organic', 'in_conversion', 'conventional']
 const NUTRIENTS = ['total_n', 'available_n', 'p2o5', 'k2o'] as const
 const NONE = '__none'
 
@@ -29,6 +35,7 @@ interface State {
   kind: Kind
   name: string
   note: string
+  category: Category | typeof NONE
   unit: Unit
   dry_matter_percent: number | null
   total_n: number | null
@@ -39,6 +46,14 @@ interface State {
   source_reference: string
   analysed_on: string
   catalogue_entry: string | null
+  origin: Origin | typeof NONE
+  origin_partner: string
+  origin_contract: string
+  organic_status: OrganicStatus | typeof NONE
+  from_industrial_livestock: 'yes' | 'no' | typeof NONE
+  annex_ii_entry: string
+  annex_ii_condition: string
+  evidence_reference: string
   land_use_code: string | undefined
   variety: string
   thousand_kernel_weight_g: number | null
@@ -50,6 +65,7 @@ function initial(): State {
     kind: i?.kind ?? 'fertiliser',
     name: i?.name ?? '',
     note: i?.note ?? '',
+    category: i?.category ?? NONE,
     unit: i?.unit ?? 'm3',
     dry_matter_percent: i?.dry_matter_percent ?? null,
     total_n: i?.total_n ?? null,
@@ -60,6 +76,14 @@ function initial(): State {
     source_reference: i?.source_reference ?? '',
     analysed_on: i?.analysed_on ?? '',
     catalogue_entry: i?.catalogue_entry ?? null,
+    origin: i?.origin ?? NONE,
+    origin_partner: i?.origin_partner ?? '',
+    origin_contract: i?.origin_contract ?? '',
+    organic_status: i?.organic_status ?? NONE,
+    from_industrial_livestock: i?.from_industrial_livestock === true ? 'yes' : i?.from_industrial_livestock === false ? 'no' : NONE,
+    annex_ii_entry: i?.annex_ii_entry ?? '',
+    annex_ii_condition: i?.annex_ii_condition ?? '',
+    evidence_reference: i?.evidence_reference ?? '',
     land_use_code: i?.land_use_code ?? undefined,
     variety: i?.variety ?? '',
     thousand_kernel_weight_g: i?.thousand_kernel_weight_g ?? null
@@ -95,9 +119,26 @@ const catalogueItems = computed(() => (catalogue.value ?? []).map(e => ({ label:
 const landUseItems = computed(() => (landUses.value ?? []).map(l => ({ label: `${landUseLabel(l.name)} (${l.code})`, value: l.code })))
 const kindItems = computed(() => KINDS.map(kind => ({ label: t(`app.farmInputs.kinds.${kind}`), value: kind })))
 const unitItems = computed(() => UNITS.map(unit => ({ label: t(`app.farmInputs.units.${unit}`), value: unit })))
+const categoryItems = computed(() => [
+  { label: '–', value: NONE },
+  ...CATEGORIES.map(category => ({ label: t(`app.farmInputs.categories.${category}`), value: category }))
+])
 const sourceItems = computed(() => [
   { label: '–', value: NONE },
   ...SOURCES.map(source => ({ label: t(`app.farmInputs.sources.${source}`), value: source }))
+])
+const originItems = computed(() => [
+  { label: '–', value: NONE },
+  ...ORIGINS.map(origin => ({ label: t(`app.farmInputs.origins.${origin}`), value: origin }))
+])
+const organicItems = computed(() => [
+  { label: '–', value: NONE },
+  ...ORGANIC_STATUSES.map(status => ({ label: t(`app.farmInputs.organicStatuses.${status}`), value: status }))
+])
+const yesNoItems = computed(() => [
+  { label: '–', value: NONE },
+  { label: t('app.farmInputs.yes'), value: 'yes' },
+  { label: t('app.farmInputs.no'), value: 'no' }
 ])
 const catalogueEntry = computed(() => (catalogue.value ?? []).find(e => e.code === state.catalogue_entry) ?? null)
 
@@ -107,6 +148,7 @@ function startFromCatalogue(code: string) {
   if (!entry) return
   Object.assign(state, {
     name: state.name || entry.name,
+    category: entry.category,
     unit: entry.unit,
     dry_matter_percent: entry.dry_matter_percent,
     total_n: entry.total_n,
@@ -131,6 +173,7 @@ function body() {
   if (state.kind === 'fertiliser') {
     return {
       ...common,
+      category: state.category === NONE ? null : state.category,
       unit: state.unit,
       dry_matter_percent: numberOrNull(state.dry_matter_percent),
       total_n: numberOrNull(state.total_n),
@@ -140,7 +183,15 @@ function body() {
       value_source: state.value_source === NONE ? null : state.value_source,
       source_reference: state.source_reference.trim() || null,
       analysed_on: state.value_source === 'lab_analysis' ? state.analysed_on || null : null,
-      catalogue_entry: state.catalogue_entry
+      catalogue_entry: state.catalogue_entry,
+      origin: state.origin === NONE ? null : state.origin,
+      origin_partner: state.origin === 'contract' ? state.origin_partner.trim() || null : null,
+      origin_contract: state.origin === 'contract' ? state.origin_contract.trim() || null : null,
+      organic_status: state.organic_status === NONE ? null : state.organic_status,
+      from_industrial_livestock: state.from_industrial_livestock === NONE ? null : state.from_industrial_livestock === 'yes',
+      annex_ii_entry: state.annex_ii_entry.trim() || null,
+      annex_ii_condition: state.annex_ii_condition.trim() || null,
+      evidence_reference: state.evidence_reference.trim() || null
     }
   }
   if (state.kind === 'seed') {
@@ -319,6 +370,18 @@ async function remove() {
               />
             </UFormField>
 
+            <UFormField
+              :label="t('app.farmInputs.fields.category')"
+              :help="t('app.farmInputs.categoryHelp')"
+            >
+              <USelect
+                v-model="state.category"
+                :items="categoryItems"
+                class="w-full sm:w-72"
+                data-testid="input-category"
+              />
+            </UFormField>
+
             <div class="rounded-md border border-default p-3">
               <div class="grid gap-3 sm:grid-cols-3">
                 <UFormField
@@ -411,6 +474,96 @@ async function remove() {
               />
               {{ t('app.farmInputs.copiedFrom', { name: catalogueEntry.name }) }}
             </p>
+
+            <div class="grid gap-3 sm:grid-cols-3">
+              <UFormField
+                :label="t('app.farmInputs.fields.origin')"
+                :help="t('app.farmInputs.originHelp')"
+              >
+                <USelect
+                  v-model="state.origin"
+                  :items="originItems"
+                  class="w-full"
+                  data-testid="input-origin"
+                />
+              </UFormField>
+              <template v-if="state.origin === 'contract'">
+                <UFormField :label="t('app.farmInputs.fields.origin_partner')">
+                  <UInput
+                    v-model="state.origin_partner"
+                    class="w-full"
+                    data-testid="input-origin-partner"
+                  />
+                </UFormField>
+                <UFormField :label="t('app.farmInputs.fields.origin_contract')">
+                  <UInput
+                    v-model="state.origin_contract"
+                    class="w-full"
+                    data-testid="input-origin-contract"
+                  />
+                </UFormField>
+              </template>
+            </div>
+
+            <details
+              class="rounded-md border border-default px-3 py-2"
+              :open="state.organic_status !== NONE || !!state.evidence_reference"
+              data-testid="input-evidence"
+            >
+              <summary class="cursor-pointer text-sm font-medium">
+                {{ t('app.farmInputs.evidenceTitle') }}
+              </summary>
+              <p class="mt-1 text-xs text-muted">
+                {{ t('app.farmInputs.evidenceHelp') }}
+              </p>
+              <div class="mt-2 grid gap-3 sm:grid-cols-2">
+                <UFormField :label="t('app.farmInputs.fields.organic_status')">
+                  <USelect
+                    v-model="state.organic_status"
+                    :items="organicItems"
+                    class="w-full"
+                    data-testid="input-organic-status"
+                  />
+                </UFormField>
+                <UFormField :label="t('app.farmInputs.fields.from_industrial_livestock')">
+                  <USelect
+                    v-model="state.from_industrial_livestock"
+                    :items="yesNoItems"
+                    class="w-full"
+                  />
+                </UFormField>
+                <UFormField
+                  :label="t('app.farmInputs.fields.annex_ii_entry')"
+                  class="sm:col-span-2"
+                >
+                  <UInput
+                    v-model="state.annex_ii_entry"
+                    class="w-full"
+                  />
+                </UFormField>
+                <UFormField
+                  :label="t('app.farmInputs.fields.annex_ii_condition')"
+                  class="sm:col-span-2"
+                >
+                  <UTextarea
+                    v-model="state.annex_ii_condition"
+                    :rows="1"
+                    autoresize
+                    class="w-full"
+                  />
+                </UFormField>
+                <UFormField
+                  :label="t('app.farmInputs.fields.evidence_reference')"
+                  class="sm:col-span-2"
+                >
+                  <UInput
+                    v-model="state.evidence_reference"
+                    class="w-full"
+                    data-testid="input-evidence-reference"
+                  />
+                </UFormField>
+              </div>
+            </details>
           </template>
 
           <div

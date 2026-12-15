@@ -374,6 +374,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/farms/{farm_id}/fields/{field_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Field Details
+         * @description Admins set the Field's cadastral municipality and Ackerzahl; not in a Locked Harvest
+         *     Year.
+         */
+        patch: operations["updateFieldDetails"];
+        trace?: never;
+    };
+    "/api/farms/{farm_id}/plots/{plot_id}/fertilisation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Plot Fertilisation
+         * @description Admins state what the report cannot derive for a Plot; not in a Locked Harvest Year.
+         */
+        patch: operations["updatePlotFertilisation"];
+        trace?: never;
+    };
     "/api/farms/{farm_id}/plots": {
         parameters: {
             query?: never;
@@ -508,6 +549,30 @@ export interface paths {
         post?: never;
         /** Unlock Harvest Year */
         delete: operations["unlockHarvestYear"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/farms/{farm_id}/harvest-years/{year}/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Farm Year Settings
+         * @description The year's settings; the first read of a new year copies the latest earlier year's.
+         */
+        get: operations["getFarmYearSettings"];
+        /**
+         * Update Farm Year Settings
+         * @description Admins state the year's settings; not in a Locked Harvest Year.
+         */
+        put: operations["updateFarmYearSettings"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -967,6 +1032,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/farms/{farm_id}/harvest-years/{year}/fertiliser-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Fertiliser Report
+         * @description The fertiliser report (_Düngebericht_): the field balance of every Plot of the Harvest
+         *     Year by NAPV Anlage 3, every figure with its inputs and legal source, or what is missing.
+         */
+        get: operations["getFertiliserReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -980,7 +1066,17 @@ export interface components {
          * Action
          * @enum {string}
          */
-        Action: "read" | "read_reports" | "read_farm_identity" | "manage_farm" | "manage_members" | "lock_harvest_year" | "upload_areas" | "import_data" | "undo_import" | "manage_farm_inputs" | "create_task" | "edit_task" | "complete_task" | "reopen_task" | "discard_task" | "restore_task" | "delete_task";
+        Action: "read" | "read_reports" | "read_farm_identity" | "manage_farm" | "manage_members" | "lock_harvest_year" | "upload_areas" | "edit_area_details" | "import_data" | "undo_import" | "manage_farm_inputs" | "create_task" | "edit_task" | "complete_task" | "reopen_task" | "discard_task" | "restore_task" | "delete_task";
+        /**
+         * AmountOut
+         * @description kg N on the whole farm; null when it cannot be assessed.
+         */
+        AmountOut: {
+            /** Kg */
+            kg: number | null;
+            /** Missing */
+            missing: components["schemas"]["cropstar_api__field_balance__Missing"][];
+        };
         /** ApiStatus */
         ApiStatus: {
             /**
@@ -993,12 +1089,47 @@ export interface components {
             database: components["schemas"]["DatabaseStatus"];
         };
         /**
+         * AppliedBasis
+         * @enum {string}
+         */
+        AppliedBasis: "legal_factors" | "farm_input";
+        /**
          * AppliedInput
          * @description The Farm Input Planned or Actual Details refer to, and what it applied.
          */
         AppliedInput: {
             farm_input: components["schemas"]["FarmInputRef"];
             nutrients: components["schemas"]["NutrientsApplied"] | null;
+        };
+        /** AppliedPartOut */
+        AppliedPartOut: {
+            /**
+             * Operation Id
+             * Format: uuid
+             */
+            operation_id: string;
+            /**
+             * Task Id
+             * Format: uuid
+             */
+            task_id: string;
+            /** Performed On */
+            performed_on: string | null;
+            farm_input: components["schemas"]["LogFarmInput"] | null;
+            category: components["schemas"]["FertiliserCategory"] | null;
+            /** Amount */
+            amount: number | null;
+            unit: components["schemas"]["FertilisationUnit"] | null;
+            basis: components["schemas"]["AppliedBasis"] | null;
+            /** Total N */
+            total_n: number | null;
+            /** Application Loss */
+            application_loss: number | null;
+            /** Annual Availability */
+            annual_availability: number | null;
+            /** Effective N */
+            effective_n: number | null;
+            citation: components["schemas"]["CitationOut"] | null;
         };
         /** AreaCandidate */
         AreaCandidate: {
@@ -1058,6 +1189,11 @@ export interface components {
          */
         AreaStatus: "new" | "unchanged" | "changed" | "undecided";
         /**
+         * AreaType
+         * @enum {string}
+         */
+        AreaType: "standard" | "anlage5";
+        /**
          * AreaUploadBlocker
          * @enum {string}
          */
@@ -1098,6 +1234,94 @@ export interface components {
             registration_open: boolean;
             /** Password Reset By Email */
             password_reset_by_email: boolean;
+        };
+        /** BalancePlotOut */
+        BalancePlotOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Field Id
+             * Format: uuid
+             */
+            field_id: string;
+            /** Field Number */
+            field_number: number;
+            /** Field Name */
+            field_name: string | null;
+            /** Number */
+            number: number;
+            /** Land Use Code */
+            land_use_code: string;
+            /** Land Use Name */
+            land_use_name: string;
+            land_use_category: components["schemas"]["LandUseCategory"];
+            /** Declared Area Ha */
+            declared_area_ha: number;
+            /** Kg Number */
+            kg_number: number | null;
+            /** Ackerzahl */
+            ackerzahl: number | null;
+        };
+        /** BalanceRowOut */
+        BalanceRowOut: {
+            plot: components["schemas"]["BalancePlotOut"];
+            /** Excluded */
+            excluded: boolean;
+            crop: components["schemas"]["CropOut"] | null;
+            land_use_citation: components["schemas"]["CitationOut"] | null;
+            area_type: components["schemas"]["AreaType"] | null;
+            area_citation: components["schemas"]["CitationOut"] | null;
+            /** Yield T Per Ha */
+            yield_t_per_ha: number | null;
+            /** Moisture Percent */
+            moisture_percent: number | null;
+            /** Crude Protein Percent */
+            crude_protein_percent: number | null;
+            /** Harvests */
+            harvests: components["schemas"]["HarvestOut"][];
+            yield_level: components["schemas"]["YieldLevel"] | null;
+            yield_level_citation: components["schemas"]["CitationOut"] | null;
+            yield_level_basis: components["schemas"]["LevelBasis"] | null;
+            /** Yield Level Unverified */
+            yield_level_unverified: boolean;
+            details: components["schemas"]["PlotFertilisationOut"];
+            /** Variant Options */
+            variant_options: components["schemas"]["CropOut"][];
+            /** Legume Condition Applies */
+            legume_condition_applies: boolean;
+            cap: components["schemas"]["FigureOut"];
+            credit: components["schemas"]["FigureOut"];
+            /** Credit Parts */
+            credit_parts: components["schemas"]["CreditPartOut"][];
+            carry: components["schemas"]["FigureOut"];
+            carry_basis: components["schemas"]["CarryBasis"] | null;
+            /** Carry Parts */
+            carry_parts: components["schemas"]["CarryPartOut"][];
+            /** Carry Factor */
+            carry_factor: number | null;
+            /** Carry Threshold */
+            carry_threshold: number | null;
+            /** Carry Cap */
+            carry_cap: number | null;
+            allowed: components["schemas"]["FigureOut"];
+            applied: components["schemas"]["FigureOut"];
+            /** Applied Parts */
+            applied_parts: components["schemas"]["AppliedPartOut"][];
+            removal: components["schemas"]["FigureOut"];
+            removal_detail: components["schemas"]["RemovalDetailOut"];
+            balance_per_ha: components["schemas"]["FigureOut"];
+            balance_per_plot: components["schemas"]["FigureOut"];
+            /** Exceeded By */
+            exceeded_by: number | null;
+            /** Notices */
+            notices: components["schemas"]["NoticeOut"][];
+            /** Deviations */
+            deviations: components["schemas"]["DeviationOut"][];
+            /** Missing */
+            missing: components["schemas"]["MissingOut"][];
         };
         /** Body_applyAreaUpload */
         Body_applyAreaUpload: {
@@ -1187,12 +1411,26 @@ export interface components {
              */
             crop_assignments?: string | null;
         };
+        /**
+         * CarryBasis
+         * @enum {string}
+         */
+        CarryBasis: "not_participating" | "outside_area" | "previous_not_participating" | "computed" | "starting";
+        /** CarryPartOut */
+        CarryPartOut: {
+            predecessor: components["schemas"]["PredecessorOut"];
+            /** Balance */
+            balance: number | null;
+            /** Carried */
+            carried: number | null;
+        };
         /** CatalogueEntryOut */
         CatalogueEntryOut: {
             /** Code */
             code: string;
             /** Name */
             name: string;
+            category: components["schemas"]["FertiliserCategory"];
             unit: components["schemas"]["FarmInputUnit"];
             /** Dry Matter Percent */
             dry_matter_percent: number | null;
@@ -1207,12 +1445,111 @@ export interface components {
             /** Source */
             source: string;
         };
+        /** CategoryLineOut */
+        CategoryLineOut: {
+            category: components["schemas"]["FertiliserCategory"];
+            /** Manure */
+            manure: boolean;
+            /** By Origin */
+            by_origin: components["schemas"]["OriginAmountOut"][];
+            /** Ab Lager */
+            ab_lager: number;
+            /** Application Loss */
+            application_loss: number | null;
+            /** Field Applied */
+            field_applied: number;
+            /** Annual Availability */
+            annual_availability: number | null;
+            /** Effective */
+            effective: number;
+            citation: components["schemas"]["CitationOut"] | null;
+        };
         /** ChangePasswordRequest */
         ChangePasswordRequest: {
             /** Current Password */
             current_password: string;
             /** New Password */
             new_password: string;
+        };
+        /** CheckOut */
+        CheckOut: {
+            limit: components["schemas"]["Limit"];
+            /** Kg */
+            kg: number | null;
+            /** Per Ha */
+            per_ha: number | null;
+            /** Limit Kg N Per Ha */
+            limit_kg_n_per_ha: number | null;
+            result: components["schemas"]["CheckResult"];
+            /** Exceeded By */
+            exceeded_by: number | null;
+            citation: components["schemas"]["CitationOut"] | null;
+            /** Missing */
+            missing: components["schemas"]["cropstar_api__field_balance__Missing"][];
+        };
+        /**
+         * CheckResult
+         * @enum {string}
+         */
+        CheckResult: "met" | "exceeded" | "not_assessable";
+        /** CitationOut */
+        CitationOut: {
+            /** Source Id */
+            source_id: string;
+            /** Ref */
+            ref: string;
+            /** Note */
+            note: string | null;
+        };
+        /**
+         * CoverCropCredit
+         * @description What a cover crop before the main crop adds (NAPV Anlage 3 Abschn. III Tab. 1).
+         * @enum {string}
+         */
+        CoverCropCredit: "none" | "used_over_60" | "unused_over_60";
+        /**
+         * CreditBasis
+         * @enum {string}
+         */
+        CreditBasis: "table" | "dry_matter" | "same_perennial" | "chosen" | "cover_crop";
+        /** CreditPartOut */
+        CreditPartOut: {
+            predecessor: components["schemas"]["PredecessorOut"] | null;
+            basis: components["schemas"]["CreditBasis"];
+            /** Label */
+            label: string | null;
+            /** Credit */
+            credit: number | null;
+            citation: components["schemas"]["CitationOut"] | null;
+            /** Dry Matter T Per Ha */
+            dry_matter_t_per_ha: number | null;
+        };
+        /**
+         * CropBasis
+         * @enum {string}
+         */
+        CropBasis: "land_use" | "crude_protein" | "chosen" | "entered_cap";
+        /** CropCapOut */
+        CropCapOut: {
+            /** Crop Key */
+            crop_key: string | null;
+            /** Label */
+            label: string;
+            yield_level: components["schemas"]["YieldLevel"] | null;
+            /** Area Ha */
+            area_ha: number;
+            /** Plots */
+            plots: number;
+            /** Cap */
+            cap: number | null;
+            /** Carry */
+            carry: number | null;
+            /** Credit */
+            credit: number | null;
+            /** Allowed Kg */
+            allowed_kg: number | null;
+            /** Missing */
+            missing: components["schemas"]["cropstar_api__field_balance__Missing"][];
         };
         /** CropLogLine */
         CropLogLine: {
@@ -1270,6 +1607,14 @@ export interface components {
             farm_inputs: components["schemas"]["LogInputRef"][];
             /** Operation Types */
             operation_types: string[];
+        };
+        /** CropOut */
+        CropOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            basis: components["schemas"]["CropBasis"] | null;
         };
         /** CurrentFieldCollection */
         CurrentFieldCollection: {
@@ -1385,6 +1730,16 @@ export interface components {
             postgis_version: string | null;
         };
         /**
+         * DeviationKind
+         * @enum {string}
+         */
+        DeviationKind: "oepul16_demand";
+        /** DeviationOut */
+        DeviationOut: {
+            kind: components["schemas"]["DeviationKind"];
+            citation: components["schemas"]["CitationOut"];
+        };
+        /**
          * EarlierOperationLogEntry
          * @description A Done Operation of an earlier Harvest Year on the same ground, with where it comes from.
          */
@@ -1461,6 +1816,24 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** FarmDemandOut */
+        FarmDemandOut: {
+            /** Caps Kg */
+            caps_kg: number | null;
+            /** Carry Kg */
+            carry_kg: number | null;
+            /** Credit Kg */
+            credit_kg: number | null;
+            /** Demand Kg */
+            demand_kg: number | null;
+            /** Effective Kg */
+            effective_kg: number | null;
+            /** Balance Kg */
+            balance_kg: number | null;
+            result: components["schemas"]["CheckResult"];
+            /** Missing */
+            missing: components["schemas"]["cropstar_api__field_balance__Missing"][];
+        };
         /**
          * FarmInputBody
          * @description A Farm Input as entered. Fertilisers carry a unit and contents per unit with their
@@ -1471,6 +1844,7 @@ export interface components {
             name: string;
             /** Note */
             note?: string | null;
+            category?: components["schemas"]["FertiliserCategory"] | null;
             unit?: components["schemas"]["FarmInputUnit"] | null;
             /** Dry Matter Percent */
             dry_matter_percent?: number | string | null;
@@ -1489,6 +1863,20 @@ export interface components {
             analysed_on?: string | null;
             /** Catalogue Entry */
             catalogue_entry?: string | null;
+            origin?: components["schemas"]["FertiliserOrigin"] | null;
+            /** Origin Partner */
+            origin_partner?: string | null;
+            /** Origin Contract */
+            origin_contract?: string | null;
+            organic_status?: components["schemas"]["OrganicStatus"] | null;
+            /** From Industrial Livestock */
+            from_industrial_livestock?: boolean | null;
+            /** Annex Ii Entry */
+            annex_ii_entry?: string | null;
+            /** Annex Ii Condition */
+            annex_ii_condition?: string | null;
+            /** Evidence Reference */
+            evidence_reference?: string | null;
             /** Land Use Code */
             land_use_code?: string | null;
             /** Variety */
@@ -1502,6 +1890,7 @@ export interface components {
             name: string;
             /** Note */
             note?: string | null;
+            category?: components["schemas"]["FertiliserCategory"] | null;
             unit?: components["schemas"]["FarmInputUnit"] | null;
             /** Dry Matter Percent */
             dry_matter_percent?: number | string | null;
@@ -1520,6 +1909,20 @@ export interface components {
             analysed_on?: string | null;
             /** Catalogue Entry */
             catalogue_entry?: string | null;
+            origin?: components["schemas"]["FertiliserOrigin"] | null;
+            /** Origin Partner */
+            origin_partner?: string | null;
+            /** Origin Contract */
+            origin_contract?: string | null;
+            organic_status?: components["schemas"]["OrganicStatus"] | null;
+            /** From Industrial Livestock */
+            from_industrial_livestock?: boolean | null;
+            /** Annex Ii Entry */
+            annex_ii_entry?: string | null;
+            /** Annex Ii Condition */
+            annex_ii_condition?: string | null;
+            /** Evidence Reference */
+            evidence_reference?: string | null;
             /** Land Use Code */
             land_use_code?: string | null;
             /** Variety */
@@ -1545,6 +1948,7 @@ export interface components {
             name: string;
             /** Note */
             note: string | null;
+            category: components["schemas"]["FertiliserCategory"] | null;
             unit: components["schemas"]["FarmInputUnit"] | null;
             /** Dry Matter Percent */
             dry_matter_percent: number | null;
@@ -1563,6 +1967,20 @@ export interface components {
             analysed_on: string | null;
             /** Catalogue Entry */
             catalogue_entry: string | null;
+            origin: components["schemas"]["FertiliserOrigin"] | null;
+            /** Origin Partner */
+            origin_partner: string | null;
+            /** Origin Contract */
+            origin_contract: string | null;
+            organic_status: components["schemas"]["OrganicStatus"] | null;
+            /** From Industrial Livestock */
+            from_industrial_livestock: boolean | null;
+            /** Annex Ii Entry */
+            annex_ii_entry: string | null;
+            /** Annex Ii Condition */
+            annex_ii_condition: string | null;
+            /** Evidence Reference */
+            evidence_reference: string | null;
             /** Land Use Code */
             land_use_code: string | null;
             /** Land Use Name */
@@ -1624,6 +2042,58 @@ export interface components {
             town?: string | null;
         };
         /**
+         * FarmYearSettingsIn
+         * @description The whole of a year's settings; null means "not stated".
+         */
+        FarmYearSettingsIn: {
+            /** Organic */
+            organic?: boolean | null;
+            /**
+             * Oepul Measures
+             * @default []
+             */
+            oepul_measures: string[];
+            /** Oepul16 Factor */
+            oepul16_factor?: number | string | null;
+            /** Keeps Animals */
+            keeps_animals?: boolean | null;
+            /** Irrigates */
+            irrigates?: boolean | null;
+            /** N Consuming Rotation */
+            n_consuming_rotation?: boolean | null;
+            /** Seat Kg Number */
+            seat_kg_number?: number | null;
+        };
+        /** FarmYearSettingsOut */
+        FarmYearSettingsOut: {
+            /** Organic */
+            organic?: boolean | null;
+            /**
+             * Oepul Measures
+             * @default []
+             */
+            oepul_measures: string[];
+            /** Oepul16 Factor */
+            oepul16_factor?: string | null;
+            /** Keeps Animals */
+            keeps_animals?: boolean | null;
+            /** Irrigates */
+            irrigates?: boolean | null;
+            /** N Consuming Rotation */
+            n_consuming_rotation?: boolean | null;
+            /** Seat Kg Number */
+            seat_kg_number?: number | null;
+            /** Harvest Year */
+            harvest_year: number;
+            /** Copied From Year */
+            copied_from_year: number | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
          * FarmdokAssignmentOut
          * @description An Admin's answer to a farmdok term, remembered for later imports.
          */
@@ -1663,6 +2133,35 @@ export interface components {
          * @enum {string}
          */
         FertilisationUnit: "kg_per_ha" | "t_per_ha" | "m3_per_ha" | "l_per_ha";
+        /**
+         * FertiliserCategory
+         * @description What kind of fertiliser it is, as the NAPV distinguishes them for losses and annual
+         *     availability (§ 1 Abs. 2 Z 14).
+         * @enum {string}
+         */
+        FertiliserCategory: "cattle_slurry" | "pig_slurry" | "poultry_slurry" | "liquid_manure" | "solid_manure" | "rotted_manure" | "compost" | "mineral" | "other_organic";
+        /**
+         * FertiliserOrigin
+         * @description Where a fertiliser comes from, as the whole-farm report shows manure (NAPV § 8 Abs. 1
+         *     Z 2): the Farm's own animals, taken over under a contract, or bought.
+         * @enum {string}
+         */
+        FertiliserOrigin: "own" | "contract" | "purchased";
+        /** FertiliserReportOut */
+        FertiliserReportOut: {
+            /** Harvest Year */
+            harvest_year: number;
+            header: components["schemas"]["ReportHeader"];
+            lock: components["schemas"]["LockOut"] | null;
+            settings: components["schemas"]["FarmYearSettingsOut"];
+            /** Predecessor Classes */
+            predecessor_classes: components["schemas"]["PredecessorClassOut"][];
+            /** Rows */
+            rows: components["schemas"]["BalanceRowOut"][];
+            whole_farm: components["schemas"]["WholeFarmOut"];
+            /** Sources */
+            sources: components["schemas"]["SourceOut"][];
+        };
         /** FieldCollection */
         FieldCollection: {
             /**
@@ -1673,6 +2172,17 @@ export interface components {
             type: "FeatureCollection";
             /** Features */
             features: components["schemas"]["FieldFeature"][];
+        };
+        /**
+         * FieldDetails
+         * @description Facts about a Field the reports need beyond what AMA declares. Only the fields sent are
+         *     changed; null clears one.
+         */
+        FieldDetails: {
+            /** Kg Number */
+            kg_number?: number | null;
+            /** Ackerzahl */
+            ackerzahl?: number | null;
         };
         /** FieldFeature */
         FieldFeature: {
@@ -1732,6 +2242,10 @@ export interface components {
             declared_area_ha: number;
             /** Plot Count */
             plot_count: number;
+            /** Kg Number */
+            kg_number: number | null;
+            /** Ackerzahl */
+            ackerzahl: number | null;
             provenance: components["schemas"]["AreaProvenance"];
         };
         /** FieldRef */
@@ -1745,6 +2259,22 @@ export interface components {
             number: number;
             /** Name */
             name: string | null;
+            /** Kg Number */
+            kg_number: number | null;
+            /** Ackerzahl */
+            ackerzahl: number | null;
+        };
+        /**
+         * FigureOut
+         * @description kg N per ha (per Plot for the Plot's balance); null when it cannot be assessed.
+         */
+        FigureOut: {
+            /** Value */
+            value: number | null;
+            citation: components["schemas"]["CitationOut"] | null;
+            rule: components["schemas"]["Rule"] | null;
+            /** Missing */
+            missing: components["schemas"]["cropstar_api__field_balance__Missing"][];
         };
         /**
          * GeometryMatch
@@ -1772,6 +2302,33 @@ export interface components {
             moisture_percent?: number | null;
             /** Crude Protein Percent */
             crude_protein_percent?: number | null;
+        };
+        /**
+         * HarvestOut
+         * @description A harvest counted for the balance, with all its Actual Details so it can be edited.
+         */
+        HarvestOut: {
+            /**
+             * Operation Id
+             * Format: uuid
+             */
+            operation_id: string;
+            /**
+             * Task Id
+             * Format: uuid
+             */
+            task_id: string;
+            /** Performed On */
+            performed_on: string | null;
+            product: components["schemas"]["HarvestedProduct"] | null;
+            /** Note */
+            note: string | null;
+            /** Yield T Per Ha */
+            yield_t_per_ha: number | null;
+            /** Moisture Percent */
+            moisture_percent: number | null;
+            /** Crude Protein Percent */
+            crude_protein_percent: number | null;
         };
         /** HarvestYearOut */
         HarvestYearOut: {
@@ -1934,7 +2491,7 @@ export interface components {
             /** Operation Type */
             operation_type: string;
             /** Missing */
-            missing: components["schemas"]["Missing"][];
+            missing: components["schemas"]["cropstar_api__crop_production_log__Missing"][];
         };
         /** InvalidExport */
         InvalidExport: {
@@ -2045,6 +2602,17 @@ export interface components {
             /** Name */
             name: string;
         };
+        /**
+         * LevelBasis
+         * @enum {string}
+         */
+        LevelBasis: "yield" | "chosen" | "ackerzahl";
+        /**
+         * Limit
+         * @description A limit of the whole-farm report (farm_limits.csv).
+         * @enum {string}
+         */
+        Limit: "napv_manure" | "organic_manure" | "wrg" | "wrg_n_consuming" | "organic_mineral_n";
         /** Liveness */
         Liveness: {
             /**
@@ -2149,6 +2717,13 @@ export interface components {
          * @enum {string}
          */
         LogUnit: "kg_per_ha" | "t_per_ha" | "m3_per_ha" | "l_per_ha" | "seeds_per_m2" | "seeds_per_ha";
+        /** MatrixCellOut */
+        MatrixCellOut: {
+            /** Crude Protein Percent */
+            crude_protein_percent: number;
+            /** Moisture Percent */
+            moisture_percent: number;
+        };
         /** Me */
         Me: {
             user: components["schemas"]["UserOut"];
@@ -2188,11 +2763,49 @@ export interface components {
             farm: components["schemas"]["cropstar_api__routes__auth__FarmOut"];
             role: components["schemas"]["Role"];
         };
-        /**
-         * Missing
-         * @enum {string}
-         */
-        Missing: "date" | "seed" | "rate" | "fertiliser" | "amount" | "yield";
+        /** MineralUseOut */
+        MineralUseOut: {
+            /**
+             * Plot Id
+             * Format: uuid
+             */
+            plot_id: string;
+            /** Field Number */
+            field_number: number;
+            /** Plot Number */
+            plot_number: number;
+            /** Land Use Name */
+            land_use_name: string;
+            /**
+             * Operation Id
+             * Format: uuid
+             */
+            operation_id: string;
+            /**
+             * Task Id
+             * Format: uuid
+             */
+            task_id: string;
+            /** Performed On */
+            performed_on: string | null;
+            farm_input: components["schemas"]["LogFarmInput"] | null;
+            /** Kg */
+            kg: number;
+        };
+        /** MissingOut */
+        MissingOut: {
+            what: components["schemas"]["cropstar_api__field_balance__Missing"];
+            /** Operation Id */
+            operation_id: string | null;
+            /** Task Id */
+            task_id: string | null;
+            /** Farm Input Id */
+            farm_input_id: string | null;
+            /** Farm Input Name */
+            farm_input_name: string | null;
+            /** Plot Id */
+            plot_id: string | null;
+        };
         /**
          * MulchedMaterial
          * @enum {string}
@@ -2221,6 +2834,20 @@ export interface components {
                 number,
                 number
             ][][][];
+        };
+        /**
+         * NoticeKind
+         * @enum {string}
+         */
+        NoticeKind: "carry_over" | "autumn_sowing";
+        /** NoticeOut */
+        NoticeOut: {
+            kind: components["schemas"]["NoticeKind"];
+            /** Threshold */
+            threshold: number;
+            citation: components["schemas"]["CitationOut"];
+            /** Carried */
+            carried: number | null;
         };
         /**
          * NutrientsApplied
@@ -2316,6 +2943,18 @@ export interface components {
             /** Performed On */
             performed_on?: string | null;
         };
+        /**
+         * OrganicStatus
+         * @description The organic status of a fertiliser's origin, as stated by the Farm; recorded, not judged.
+         * @enum {string}
+         */
+        OrganicStatus: "organic" | "in_conversion" | "conventional";
+        /** OriginAmountOut */
+        OriginAmountOut: {
+            origin: components["schemas"]["FertiliserOrigin"] | null;
+            /** Kg */
+            kg: number;
+        };
         /** PasswordResetCompletion */
         PasswordResetCompletion: {
             /** Token */
@@ -2391,6 +3030,63 @@ export interface components {
             geometry: components["schemas"]["MultiPolygon"] | null;
             properties: components["schemas"]["PlotProperties"];
         };
+        /**
+         * PlotFertilisation
+         * @description What the fertiliser report needs about a Plot and cannot derive. Only the fields sent are
+         *     changed; null clears one.
+         */
+        PlotFertilisation: {
+            yield_level?: components["schemas"]["YieldLevel"] | null;
+            /** Yield Level Reason */
+            yield_level_reason?: string | null;
+            /** Crop Variant */
+            crop_variant?: string | null;
+            /** Predecessor Class */
+            predecessor_class?: string | null;
+            /**
+             * Legume Cap Condition
+             * @default false
+             */
+            legume_cap_condition: boolean;
+            /** Cap Kg N Per Ha */
+            cap_kg_n_per_ha?: number | string | null;
+            /** Cap Source */
+            cap_source?: string | null;
+            /** Fertilisation Note */
+            fertilisation_note?: string | null;
+            /** Starting Carry */
+            starting_carry?: number | string | null;
+            cover_crop_credit?: components["schemas"]["CoverCropCredit"] | null;
+        };
+        /** PlotFertilisationOut */
+        PlotFertilisationOut: {
+            yield_level?: components["schemas"]["YieldLevel"] | null;
+            /** Yield Level Reason */
+            yield_level_reason?: string | null;
+            /** Crop Variant */
+            crop_variant?: string | null;
+            /** Predecessor Class */
+            predecessor_class?: string | null;
+            /**
+             * Legume Cap Condition
+             * @default false
+             */
+            legume_cap_condition: boolean;
+            /** Cap Kg N Per Ha */
+            cap_kg_n_per_ha?: string | null;
+            /** Cap Source */
+            cap_source?: string | null;
+            /** Fertilisation Note */
+            fertilisation_note?: string | null;
+            /** Starting Carry */
+            starting_carry?: string | null;
+            cover_crop_credit?: components["schemas"]["CoverCropCredit"] | null;
+            /**
+             * Plot Id
+             * Format: uuid
+             */
+            plot_id: string;
+        };
         /** PlotProperties */
         PlotProperties: {
             /**
@@ -2413,6 +3109,33 @@ export interface components {
             declared_area_ha: number;
             field: components["schemas"]["FieldRef"];
             provenance: components["schemas"]["AreaProvenance"];
+        };
+        /** PredecessorClassOut */
+        PredecessorClassOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Credit */
+            credit: number;
+        };
+        /** PredecessorOut */
+        PredecessorOut: {
+            /**
+             * Plot Id
+             * Format: uuid
+             */
+            plot_id: string;
+            /** Harvest Year */
+            harvest_year: number;
+            /** Field Number */
+            field_number: number;
+            /** Plot Number */
+            plot_number: number;
+            /** Land Use Name */
+            land_use_name: string;
+            /** Share */
+            share: number;
         };
         /**
          * Priority
@@ -2440,6 +3163,18 @@ export interface components {
             /** Invitation Token */
             invitation_token?: string | null;
         };
+        /**
+         * RemovalBasis
+         * @enum {string}
+         */
+        RemovalBasis: "factor" | "matrix" | "cap" | "forage_cap" | "oepul16_demand";
+        /** RemovalDetailOut */
+        RemovalDetailOut: {
+            basis: components["schemas"]["RemovalBasis"] | null;
+            /** Factor Kg N Per T */
+            factor_kg_n_per_t: number | null;
+            cell: components["schemas"]["MatrixCellOut"] | null;
+        };
         /** ReportHeader */
         ReportHeader: {
             /** Farm Name */
@@ -2466,12 +3201,31 @@ export interface components {
         RoleChange: {
             role: components["schemas"]["Role"];
         };
+        /**
+         * Rule
+         * @description A rule Cropstar applies where the tables leave something open (see the module doc).
+         * @enum {string}
+         */
+        Rule: "yield_bands" | "nearest_cell";
         /** SignInRequest */
         SignInRequest: {
             /** Email */
             email: string;
             /** Password */
             password: string;
+        };
+        /** SourceOut */
+        SourceOut: {
+            /** Id */
+            id: string;
+            /** Citation */
+            citation: string;
+            /** Url */
+            url: string;
+            /** Retrieved On */
+            retrieved_on: string;
+            /** Note */
+            note: string;
         };
         /** SowingDetails */
         SowingDetails: {
@@ -2836,6 +3590,44 @@ export interface components {
          */
         WeedControlImplement: "tine_weeder" | "hoe" | "finger_weeder" | "rotary_hoe" | "other";
         /**
+         * WholeFarmOut
+         * @description The whole-farm records of NAPV § 8 Abs. 1, summed from the field balance.
+         */
+        WholeFarmOut: {
+            /** Area Ha */
+            area_ha: number;
+            /** Fertilised Area Ha */
+            fertilised_area_ha: number;
+            /** Lines */
+            lines: components["schemas"]["CategoryLineOut"][];
+            animal_n: components["schemas"]["AmountOut"];
+            taken_over: components["schemas"]["AmountOut"];
+            manure: components["schemas"]["AmountOut"];
+            napv_manure: components["schemas"]["CheckOut"];
+            organic_manure: components["schemas"]["CheckOut"] | null;
+            field_applied: components["schemas"]["AmountOut"];
+            wrg: components["schemas"]["CheckOut"];
+            effective: components["schemas"]["AmountOut"];
+            /** Crops */
+            crops: components["schemas"]["CropCapOut"][];
+            demand: components["schemas"]["FarmDemandOut"];
+            /** Mineral On Organic */
+            mineral_on_organic: components["schemas"]["MineralUseOut"][];
+            mineral_citation: components["schemas"]["CitationOut"] | null;
+            /** Missing */
+            missing: components["schemas"]["MissingOut"][];
+        };
+        /**
+         * YieldLevel
+         * @enum {string}
+         */
+        YieldLevel: "low" | "medium" | "high1" | "high2" | "high3";
+        /**
+         * Missing
+         * @enum {string}
+         */
+        cropstar_api__crop_production_log__Missing: "date" | "seed" | "rate" | "fertiliser" | "amount" | "yield";
+        /**
          * ProblemCode
          * @enum {string}
          */
@@ -2854,7 +3646,13 @@ export interface components {
          * ProblemCode
          * @enum {string}
          */
-        cropstar_api__farmdok__report__ProblemCode: "unreadable_file" | "not_a_field_list" | "missing_column" | "invalid_row" | "duplicate_plot" | "empty" | "not_a_crop_log";
+        cropstar_api__farmdok__report__ProblemCode: "unreadable_file" | "not_a_field_list" | "missing_column" | "invalid_row" | "duplicate_plot" | "empty" | "not_a_crop_log" | "not_a_balance_report" | "not_a_whole_farm_report";
+        /**
+         * Missing
+         * @description What keeps a figure from being assessed.
+         * @enum {string}
+         */
+        cropstar_api__field_balance__Missing: "rules" | "land_use" | "crop_not_listed" | "crop_variant" | "crude_protein" | "moisture" | "yield" | "kg_number" | "predecessor" | "predecessor_land_use" | "predecessor_details" | "cover_crop" | "fertiliser" | "amount" | "fertiliser_category" | "fertiliser_contents" | "unit_mismatch" | "available_n" | "irrigation_unstated" | "irrigation" | "carry_start" | "previous_balance" | "oepul16_factor" | "fertiliser_origin" | "animals_unstated" | "organic_unstated" | "rotation_unstated" | "animal_n";
         /** FarmOut */
         cropstar_api__routes__auth__FarmOut: {
             /**
@@ -3639,6 +4437,78 @@ export interface operations {
             };
         };
     };
+    updateFieldDetails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                field_id: string;
+                farm_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FieldDetails"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldRef"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updatePlotFertilisation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plot_id: string;
+                farm_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlotFertilisation"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlotFertilisationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     listPlots: {
         parameters: {
             query: {
@@ -3888,6 +4758,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HarvestYearOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getFarmYearSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year: number;
+                farm_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FarmYearSettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateFarmYearSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year: number;
+                farm_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FarmYearSettingsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FarmYearSettingsOut"];
                 };
             };
             /** @description Validation Error */
@@ -4354,6 +5292,8 @@ export interface operations {
                 kind?: components["schemas"]["FarmInputKind"] | null;
                 /** @description Only archived (true) or only current (false) inputs */
                 archived?: boolean | null;
+                /** @description Only fertilisers without a category (fertiliser report) */
+                uncategorised?: boolean;
             };
             header?: never;
             path: {
@@ -4893,6 +5833,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CropLogOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getFertiliserReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year: number;
+                farm_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FertiliserReportOut"];
                 };
             };
             /** @description Validation Error */

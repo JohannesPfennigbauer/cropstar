@@ -4,7 +4,8 @@ Plots belong to one Harvest Year, so the same ground is found by geometry. A Plo
 nearest earlier Harvest Year is a Predecessor when the shared area is at least half of the
 smaller of the two: that covers a split (the old Plot is large) as well as a merger (several
 old Plots, each mostly inside the new one). Links are stored with the share of the Plot the
-Predecessor covers, and renewed whenever a Harvest Year's areas change.
+Predecessor covers, and renewed whenever a Harvest Year's areas change. Renewing also proposes
+a Field's KG number and Ackerzahl from the Fields its Plots come from.
 """
 
 import uuid
@@ -61,6 +62,31 @@ def relink(db: Session, farm_id: uuid.UUID, harvest_year: int) -> None:
         params = {"farm_id": farm_id, "harvest_year": year}
         db.execute(_UNLINK, params)
         db.execute(_LINK, params | {"min_shared": MIN_SHARED})
+        for column in ("kg_number", "ackerzahl"):
+            db.execute(text(_PROPOSE.format(column=column)), params)
+
+
+# A Field without KG number or Ackerzahl takes the one all Fields its Plots come from agree on;
+# a merger of Fields with differing values gets none. Locked Harvest Years stay as they are.
+_PROPOSE = """
+    UPDATE fields f SET {column} = earlier.value
+    FROM (
+        SELECT p.field_id, min(g.{column}) AS value
+        FROM plots p
+        JOIN fields here ON here.id = p.field_id
+        JOIN plot_predecessors pp ON pp.plot_id = p.id
+        JOIN plots q ON q.id = pp.predecessor_id
+        JOIN fields g ON g.id = q.field_id
+        WHERE here.farm_id = :farm_id AND here.harvest_year = :harvest_year
+        GROUP BY p.field_id
+        HAVING count(DISTINCT g.{column}) = 1 AND bool_and(g.{column} IS NOT NULL)
+    ) AS earlier
+    WHERE f.id = earlier.field_id AND f.{column} IS NULL
+      AND NOT EXISTS (
+          SELECT 1 FROM harvest_year_locks l
+          WHERE l.farm_id = f.farm_id AND l.harvest_year = f.harvest_year
+      )
+"""
 
 
 # A Plot's Predecessors and theirs, back through all earlier Harvest Years. Mergers make it a

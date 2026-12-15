@@ -18,6 +18,9 @@ useSeoMeta({ title: () => t('app.farmInputs.title') })
 
 const canWrite = computed(() => membership.value?.role === 'admin' || membership.value?.role === 'worker')
 const showArchived = ref(false)
+const route = useRoute()
+// Fertilisers without category cannot be counted in the fertiliser report.
+const onlyUncategorised = ref(route.query.uncategorised === '1')
 
 const { data: inputs, refresh } = await useAsyncData('farm-inputs', async () => {
   if (!farm.value) return []
@@ -27,10 +30,16 @@ const { data: inputs, refresh } = await useAsyncData('farm-inputs', async () => 
 }, { watch: [() => farm.value?.id] })
 
 const archivedCount = computed(() => (inputs.value ?? []).filter(i => i.archived_at).length)
-const byKind = computed(() => KINDS.map(kind => ({
-  kind,
-  items: (inputs.value ?? []).filter(i => i.kind === kind && (showArchived.value || !i.archived_at))
-})))
+const uncategorised = (i: FarmInput) => i.kind === 'fertiliser' && i.category === null && !i.archived_at
+const uncategorisedCount = computed(() => (inputs.value ?? []).filter(uncategorised).length)
+const byKind = computed(() => KINDS
+  .filter(kind => !onlyUncategorised.value || kind === 'fertiliser')
+  .map(kind => ({
+    kind,
+    items: (inputs.value ?? []).filter(i => i.kind === kind
+      && (showArchived.value || !i.archived_at)
+      && (!onlyUncategorised.value || uncategorised(i)))
+  })))
 
 const editing = ref<FarmInput | null>(null)
 const editorOpen = ref(false)
@@ -62,6 +71,12 @@ function source(input: FarmInput): string {
   const kind = t(`app.farmInputs.sources.${input.value_source}`)
   const when = input.analysed_on ? ` ${day(input.analysed_on)}` : ''
   return [`${kind}${when}`, input.source_reference].filter(Boolean).join(' · ')
+}
+
+function originLine(input: FarmInput): string {
+  if (!input.origin) return ''
+  return [t(`app.farmInputs.origins.${input.origin}`), input.origin_partner, input.origin_contract]
+    .filter(Boolean).join(' · ')
 }
 
 function seedLine(input: FarmInput): string {
@@ -101,6 +116,17 @@ function seedLine(input: FarmInput): string {
       <p class="mt-1 text-sm text-muted">
         {{ t('app.farmInputs.lead') }}
       </p>
+      <UButton
+        v-if="uncategorisedCount || onlyUncategorised"
+        class="mt-2"
+        size="sm"
+        :color="onlyUncategorised ? 'primary' : 'warning'"
+        :variant="onlyUncategorised ? 'solid' : 'subtle'"
+        icon="i-lucide-filter"
+        :label="onlyUncategorised ? t('app.farmInputs.showAll') : t('app.farmInputs.onlyUncategorised', { n: uncategorisedCount })"
+        data-testid="filter-uncategorised"
+        @click="onlyUncategorised = !onlyUncategorised"
+      />
     </div>
 
     <section
@@ -149,6 +175,16 @@ function seedLine(input: FarmInput): string {
                 class="size-3.5 shrink-0"
               />
               {{ source(input) }}
+            </span>
+            <span
+              v-if="input.kind === 'fertiliser' && originLine(input)"
+              class="flex items-center gap-1 text-xs text-muted"
+            >
+              <UIcon
+                name="i-lucide-truck"
+                class="size-3.5 shrink-0"
+              />
+              {{ originLine(input) }}
             </span>
             <span
               v-if="input.kind === 'seed'"

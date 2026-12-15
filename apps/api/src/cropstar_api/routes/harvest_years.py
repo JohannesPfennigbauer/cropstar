@@ -1,16 +1,19 @@
-"""Harvest Years of a Farm and their locks."""
+"""Harvest Years of a Farm, their locks and their Farm Year Settings."""
 
 from datetime import UTC, datetime
-from typing import Annotated
+from decimal import Decimal
+from typing import Annotated, Self
 
 from fastapi import APIRouter, HTTPException, Path, status
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
+from pydantic import Field as PydanticField
 from sqlalchemy import select
 from sqlalchemy.orm import Session as DbSession
 
 from cropstar_api.db import Db
+from cropstar_api.farm_year_settings import OEPUL16_FACTORS, OEPUL_MEASURES, settings_for
 from cropstar_api.farms import FarmMembership
-from cropstar_api.models import Field, HarvestYearLock, Membership
+from cropstar_api.models import FarmYearSettings, Field, HarvestYearLock, Membership
 from cropstar_api.policy import Action, Actor, decide
 from cropstar_api.routes.farms import PersonOut
 
@@ -100,4 +103,82 @@ def lock_out(lock: HarvestYearLock | None) -> LockOut | None:
     return LockOut(
         locked_by=PersonOut(id=by.id, name=by.name) if by else None,
         locked_at=lock.locked_at,
+    )
+
+
+# ── Farm Year Settings ──────────────────────────────────────────────────────
+
+
+class FarmYearSettingsIn(BaseModel):
+    """The whole of a year's settings; null means "not stated"."""
+
+    organic: bool | None = None
+    # ÖPUL 2023 measure numbers, e.g. "1B", "6", "16".
+    oepul_measures: list[str] = []
+    # ÖPUL 16 carry-over share: 0.8 in the dry areas, 0.6 elsewhere (SRL 2.16).
+    oepul16_factor: Decimal | None = None
+    keeps_animals: bool | None = None
+    irrigates: bool | None = None
+    n_consuming_rotation: bool | None = None
+    # Katastralgemeinde of the farm seat.
+    seat_kg_number: int | None = PydanticField(default=None, ge=1, le=99999)
+
+    @model_validator(mode="after")
+    def _known(self) -> Self:
+        unknown = set(self.oepul_measures) - set(OEPUL_MEASURES)
+        if unknown:
+            raise ValueError(f"unknown ÖPUL measures: {sorted(unknown)}")
+        if self.oepul16_factor is not None:
+            if "16" not in self.oepul_measures:
+                raise ValueError("the ÖPUL 16 factor needs measure 16")
+            if self.oepul16_factor not in OEPUL16_FACTORS:
+                raise ValueError("the ÖPUL 16 factor is 0.8 or 0.6")
+        return self
+
+
+class FarmYearSettingsOut(FarmYearSettingsIn):
+    harvest_year: int
+    # The year these settings started as a copy of.
+    copied_from_year: int | None
+    updated_at: datetime
+
+
+@router.get("/harvest-years/{year}/settings", operation_id="getFarmYearSettings")
+def read_farm_year_settings(year: Year, membership: FarmMembership, db: Db) -> FarmYearSettingsOut:
+    """The year's settings; the first read of a new year copies the latest earlier year's."""
+    require_year(db, membership, year)
+    return settings_out(settings_for(db, membership.farm_id, year))
+
+
+@router.put("/harvest-years/{year}/settings", operation_id="updateFarmYearSettings")
+def update_farm_year_settings(
+    year: Year, body: FarmYearSettingsIn, membership: FarmMembership, db: Db
+) -> FarmYearSettingsOut:
+    """Admins state the year's settings; not in a Locked Harvest Year."""
+    decision = decide(Actor(membership.user_id, membership.role), Action.MANAGE_FARM)
+    if not decision:
+        assert decision.denial is not None
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail=decision.denial.value)
+    require_year(db, membership, year)
+    if db.get(HarvestYearLock, (membership.farm_id, year)) is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="harvest_year_locked")
+    settings = settings_for(db, membership.farm_id, year)
+    for name, value in body.model_dump().items():
+        setattr(settings, name, value)
+    settings.updated_at = datetime.now(UTC)
+    return settings_out(settings)
+
+
+def settings_out(settings: FarmYearSettings) -> FarmYearSettingsOut:
+    return FarmYearSettingsOut(
+        harvest_year=settings.harvest_year,
+        organic=settings.organic,
+        oepul_measures=sorted(settings.oepul_measures, key=OEPUL_MEASURES.index),
+        oepul16_factor=settings.oepul16_factor,
+        keeps_animals=settings.keeps_animals,
+        irrigates=settings.irrigates,
+        n_consuming_rotation=settings.n_consuming_rotation,
+        seat_kg_number=settings.seat_kg_number,
+        copied_from_year=settings.copied_from_year,
+        updated_at=settings.updated_at,
     )

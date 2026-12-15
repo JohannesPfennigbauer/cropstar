@@ -16,6 +16,8 @@ class ProblemCode(enum.StrEnum):
     DUPLICATE_PLOT = "duplicate_plot"
     EMPTY = "empty"
     NOT_A_CROP_LOG = "not_a_crop_log"
+    NOT_A_BALANCE_REPORT = "not_a_balance_report"
+    NOT_A_WHOLE_FARM_REPORT = "not_a_whole_farm_report"
 
 
 @dataclass(frozen=True)

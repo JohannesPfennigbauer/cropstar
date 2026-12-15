@@ -4,6 +4,8 @@ Talks to the instance over its HTTP API as a member of the Farm, so the same com
 a local rehearsal and production. The reports are read locally and never sent anywhere.
 For every Harvest Year with a farmdok crop production log it checks the import and compares
 the log Cropstar produces with farmdok's; as an Admin, with the import's remembered answers.
+For every Harvest Year with farmdok's field balance or whole-farm report it compares
+Cropstar's fertiliser report with them.
 """
 
 import getpass
@@ -13,14 +15,17 @@ import re
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Iterable
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from cropstar_api.eama import AreaDeclaration, EamaExportError, ProblemCode, read_export
+from cropstar_api.farmdok.balance_report import BalanceReport, read_balance_report
 from cropstar_api.farmdok.crop_log import CropLog, read_crop_log
 from cropstar_api.farmdok.field_list import FieldList, read_field_list
 from cropstar_api.farmdok.report import FarmdokError
+from cropstar_api.farmdok.whole_farm_report import WholeFarmReport, read_whole_farm_report
+from cropstar_api.fertiliser_reference_check import check_field_balance, check_whole_farm
 from cropstar_api.reference_check import (
     Assignments,
     Finding,
@@ -34,7 +39,19 @@ from cropstar_api.reference_check import (
 
 _SHAPEFILE_PARTS = {".shp", ".shx", ".dbf", ".prj", ".cpg", ".zip"}
 _YEAR_IN_NAME = re.compile(r"MFA(\d{4})")
-_MARKS = {Severity.OK: "✓", Severity.CHECK: "?", Severity.MISMATCH: "✗"}
+_MARKS = {Severity.OK: "✓", Severity.EXPLAINED: "≈", Severity.CHECK: "?", Severity.MISMATCH: "✗"}
+
+
+@dataclass
+class References:
+    """The reports found in the reference folder, and notes on files that were skipped."""
+
+    declarations: list[AreaDeclaration] = field(default_factory=list)
+    field_lists: list[FieldList] = field(default_factory=list)
+    logs: list[CropLog] = field(default_factory=list)
+    balances: list[BalanceReport] = field(default_factory=list)
+    whole_farms: list[WholeFarmReport] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
 
 
 class Instance:
@@ -71,54 +88,60 @@ class Instance:
         return urllib.request.urlopen(request, timeout=30)
 
 
-def read_reports(
-    directory: Path,
-) -> tuple[list[AreaDeclaration], list[FieldList], list[CropLog], list[str]]:
-    """Every eAMA export, field list and crop log at the top level of `directory`."""
+def read_reports(directory: Path) -> References:
+    """Every eAMA export and farmdok report at the top level of `directory`."""
     files = sorted(p for p in directory.iterdir() if p.is_file())
-    notes: list[str] = []
+    found = References()
     exports: dict[str, list[Path]] = {}
     for path in files:
         if path.suffix.lower() in _SHAPEFILE_PARTS:
             year = _YEAR_IN_NAME.search(path.name)
             exports.setdefault(year.group(1) if year else "", []).append(path)
-    declarations = []
     for group in exports.values():
         try:
-            declarations.append(read_export((p.name, p.read_bytes()) for p in group))
+            found.declarations.append(read_export((p.name, p.read_bytes()) for p in group))
         except EamaExportError as error:
             codes = {p.code for p in error.problems}
             if codes != {ProblemCode.NO_FILES}:
-                notes.append(f"eAMA-Export nicht lesbar ({', '.join(sorted(codes))})")
-    field_lists, logs = [], []
+                found.notes.append(f"eAMA-Export nicht lesbar ({', '.join(sorted(codes))})")
     for path in files:
-        if path.suffix.lower() != ".xls":
-            continue
-        content = path.read_bytes()
-        try:
-            field_lists.append(read_field_list(content))
-            continue
-        except FarmdokError:
-            pass
-        try:
-            logs.append(read_crop_log(content))
-        except FarmdokError:
-            notes.append(
-                f"{path.name}: weder Feldstücksliste noch Pflanzenbaujournal, übersprungen"
-            )
-    return declarations, field_lists, logs, notes
+        suffix = path.suffix.lower()
+        if suffix == ".xls":
+            _read_xls(path, found)
+        elif suffix == ".pdf":
+            try:
+                found.whole_farms.append(read_whole_farm_report(path.read_bytes()))
+            except FarmdokError:
+                found.notes.append(
+                    f"{path.name}: keine farmdok-Gesamtbetriebliche Düngerplanung, übersprungen"
+                )
+    return found
 
 
-def verify(
-    instance: Instance,
-    farm_id: str,
-    declarations: Iterable[AreaDeclaration],
-    field_lists: Iterable[FieldList],
-    logs: Iterable[CropLog],
-) -> list[Finding]:
-    by_eama = {d.harvest_year: d for d in declarations}
-    by_list = {f.harvest_year: f for f in field_lists}
-    by_log = {log.harvest_year: log for log in logs}
+def _read_xls(path: Path, found: References) -> None:
+    content = path.read_bytes()
+    readers = (
+        (read_field_list, found.field_lists),
+        (read_crop_log, found.logs),
+        (read_balance_report, found.balances),
+    )
+    for read, into in readers:
+        try:
+            into.append(read(content))  # type: ignore[arg-type]
+            return
+        except FarmdokError:
+            continue
+    found.notes.append(
+        f"{path.name}: weder Feldstücksliste, Pflanzenbaujournal noch Schlagbilanz, übersprungen"
+    )
+
+
+def verify(instance: Instance, farm_id: str, references: References) -> list[Finding]:
+    by_eama = {d.harvest_year: d for d in references.declarations}
+    by_list = {f.harvest_year: f for f in references.field_lists}
+    by_log = {log.harvest_year: log for log in references.logs}
+    by_balance = {b.harvest_year: b for b in references.balances}
+    by_whole_farm = {w.harvest_year: w for w in references.whole_farms}
     findings: list[Finding] = []
     assignments = Assignments({}, {}, {})
     if by_log:
@@ -168,12 +191,36 @@ def verify(
                 )
             else:
                 findings += check_crop_production_log(by_log[year], journal, assignments)
+    for year in sorted({*by_balance, *by_whole_farm}):
+        findings += _check_fertiliser_report(
+            instance, farm_id, year, by_balance.get(year), by_whole_farm.get(year)
+        )
     return sorted(findings, key=lambda f: f.harvest_year)
 
 
+def _check_fertiliser_report(
+    instance: Instance,
+    farm_id: str,
+    year: int,
+    balance: BalanceReport | None,
+    whole_farm: WholeFarmReport | None,
+) -> list[Finding]:
+    try:
+        report = instance.get(f"/api/farms/{farm_id}/harvest-years/{year}/fertiliser-report")
+    except urllib.error.HTTPError as error:
+        message = f"Cropstar-Düngebericht nicht abrufbar (HTTP {error.code})"
+        return [Finding(year, Severity.MISMATCH, message)]
+    findings = []
+    if balance is not None:
+        findings += check_field_balance(balance, report)
+    if whole_farm is not None:
+        findings += check_whole_farm(whole_farm, report)
+    return findings
+
+
 def run(base_url: str, email: str, farm: str, directory: Path) -> int:
-    declarations, field_lists, logs, notes = read_reports(directory)
-    for note in notes:
+    references = read_reports(directory)
+    for note in references.notes:
         print(f"! {note}")
     password = os.environ.get("CROPSTAR_PASSWORD") or getpass.getpass(f"Passwort für {email}: ")
     instance = Instance(base_url)
@@ -184,7 +231,7 @@ def run(base_url: str, email: str, farm: str, directory: Path) -> int:
         names = ", ".join(m["farm"]["name"] for m in memberships)
         print(f"Betrieb „{farm}“ nicht eindeutig gefunden. Deine Betriebe: {names}")
         return 2
-    findings = verify(instance, chosen[0]["id"], declarations, field_lists, logs)
+    findings = verify(instance, chosen[0]["id"], references)
     year = None
     for finding in findings:
         if finding.harvest_year != year:
@@ -193,7 +240,7 @@ def run(base_url: str, email: str, farm: str, directory: Path) -> int:
         print(f"  {_MARKS[finding.severity]} {finding.message}")
     counts = {s: sum(f.severity is s for f in findings) for s in Severity}
     print(
-        f"\n{counts[Severity.OK]} passt, {counts[Severity.CHECK]} zu prüfen, "
-        f"{counts[Severity.MISMATCH]} weicht ab"
+        f"\n{counts[Severity.OK]} passt, {counts[Severity.EXPLAINED]} erklärt, "
+        f"{counts[Severity.CHECK]} zu prüfen, {counts[Severity.MISMATCH]} weicht ab"
     )
     return 1 if counts[Severity.MISMATCH] else 0
