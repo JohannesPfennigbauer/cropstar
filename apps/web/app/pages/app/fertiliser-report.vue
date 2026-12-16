@@ -325,7 +325,7 @@ function carryApplies(row: BalanceRow): boolean {
 }
 
 const notices = computed(() => rows.value.flatMap(row => row.notices.map(notice => ({ row, notice }))))
-// One footnote per deviation, naming the Plots it concerns.
+// One note per assumption, naming the Plots it concerns.
 const deviations = computed(() => {
   const found = new Map<string, { deviation: Schemas['DeviationOut'], rows: BalanceRow[] }>()
   for (const row of rows.value) {
@@ -1152,40 +1152,29 @@ function print() {
         </p>
 
         <section
-          v-if="notices.length"
+          v-if="notices.length || deviations.length"
           class="mt-6 text-sm"
           data-testid="fertiliser-report-notices"
         >
           <h3 class="font-semibold text-highlighted">
             {{ t('app.fertiliserReport.noticesTitle') }}
           </h3>
-          <ul class="mt-1 space-y-0.5">
+          <ul class="mt-1 space-y-1">
+            <li
+              v-for="({ deviation, rows: concerned }, index) in deviations"
+              :key="`assumption-${index}`"
+              data-testid="fertiliser-report-assumption"
+            >
+              <span class="font-medium tabular-nums">{{ plotNumbers(concerned.map(row => row.plot)) }}</span>:
+              {{ t(`app.fertiliserReport.assumptions.${deviation.kind}`) }}
+              <span class="text-xs text-muted">({{ citationText(deviation.citation, report.sources) }})</span>
+            </li>
             <li
               v-for="({ row, notice }, index) in notices"
-              :key="index"
+              :key="`notice-${index}`"
             >
               <span class="tabular-nums">{{ plotNumbers([row.plot]) }}</span>
               {{ landUseLabel(row.plot.land_use_name) }}: {{ noticeText(notice) }}
-            </li>
-          </ul>
-        </section>
-        <section
-          v-if="deviations.length"
-          class="mt-6 text-sm"
-          data-testid="fertiliser-report-deviations"
-        >
-          <h3 class="font-semibold text-highlighted">
-            {{ t('app.fertiliserReport.deviationsTitle') }}
-          </h3>
-          <ul class="mt-1 space-y-0.5">
-            <li
-              v-for="({ deviation, rows: concerned }, index) in deviations"
-              :key="index"
-              data-testid="fertiliser-report-deviation"
-            >
-              <span class="font-medium tabular-nums">{{ plotNumbers(concerned.map(row => row.plot)) }}</span>:
-              {{ t(`app.fertiliserReport.deviations.${deviation.kind}`) }}
-              <span class="text-xs text-muted">({{ citationText(deviation.citation, report.sources) }})</span>
             </li>
           </ul>
         </section>

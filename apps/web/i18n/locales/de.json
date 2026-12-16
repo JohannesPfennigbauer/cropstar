@@ -1413,10 +1413,6 @@
         "carry_over": "Saldo über {threshold} kg N/ha: {carried} kg N/ha werden der Folgekultur angerechnet (ÖPUL 16).",
         "autumn_sowing": "Saldo über {threshold} kg N/ha: Nach der Sonderrichtlinie ist bis 15. November eine Folgekultur oder Zwischenfrucht anzubauen (ÖPUL 16)."
       },
-      "deviationsTitle": "Bewusste Abweichungen",
-      "deviations": {
-        "oepul16_demand": "Bilanziert mit dem N-Bedarf der Kultur statt Ertrag × Entzugsfaktor, wie es ÖPUL 16 für Körnerleguminosen und Ackerfutter vorsieht. farmdok rechnet bei Soja immer mit 55 kg N/t."
-      },
       "variantMissingForage": "Ackerfutter kleebetont, gräserbetont oder Gräserreinbestand wählen",
       "variantMissingWheat": "Weizenqualität wählen (unter / ab 14 % RP)",
       "coverCrop": {
@@ -1482,7 +1478,10 @@
         "printOpen": "Erntejahr {year} ist nicht gesperrt: Dieser Ausdruck kann sich noch ändern.",
         "printLocked": "Erntejahr {year} ist gesperrt."
       },
-      "wholeFarmMissing": "Gesamtbetrieb"
+      "wholeFarmMissing": "Gesamtbetrieb",
+      "assumptions": {
+        "oepul16_demand": "Annahme: Unter ÖPUL 16 werden Körnerleguminosen und Ackerfutter mit dem N-Bedarf der Kultur (ihrer Obergrenze) bilanziert, nicht mit Ertrag × Entzugsfaktor. Das folgt dem AMA-Informationsblatt zur Maßnahme, das rechtlich nicht verbindlich ist."
+      }
     },
     "inlineEdit": {
       "edit": "{what} bearbeiten",

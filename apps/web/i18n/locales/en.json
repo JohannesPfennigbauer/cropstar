@@ -1413,10 +1413,6 @@
         "carry_over": "Balance above {threshold} kg N/ha: {carried} kg N/ha count for the next crop (ÖPUL 16).",
         "autumn_sowing": "Balance above {threshold} kg N/ha: under the special guideline, a next crop or catch crop is to be sown by 15 November (ÖPUL 16)."
       },
-      "deviationsTitle": "Deliberate deviations",
-      "deviations": {
-        "oepul16_demand": "Balanced with the crop's N demand instead of yield × removal factor, as ÖPUL 16 provides for grain legumes and forage. farmdok always uses 55 kg N/t for soy."
-      },
       "variantMissingForage": "Choose clover-rich, grass-rich or pure grass forage",
       "variantMissingWheat": "Choose the wheat quality (below / from 14 % CP)",
       "coverCrop": {
@@ -1482,7 +1478,10 @@
         "printOpen": "Harvest year {year} is not locked: this printout may still change.",
         "printLocked": "Harvest year {year} is locked."
       },
-      "wholeFarmMissing": "Whole farm"
+      "wholeFarmMissing": "Whole farm",
+      "assumptions": {
+        "oepul16_demand": "Assumption: under ÖPUL 16, grain legumes and forage are balanced with the crop's N demand (its cap), not with yield × removal factor. This follows AMA's information sheet on the measure, which is not legally binding."
+      }
     },
     "inlineEdit": {
       "edit": "Edit {what}",
