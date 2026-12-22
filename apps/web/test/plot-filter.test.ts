@@ -17,6 +17,13 @@ const plots = [
 ]
 
 describe('plot filter', () => {
+  it('counts a Plot not planned yet as active', () => {
+    const unplanned = { ...plot('NOCH NICHT GEPLANT', 'other'), land_use_code: 'unplanned' }
+
+    expect(matchesFilter(unplanned, { group: 'active', crops: [] })).toBe(true)
+    expect(groupPills([unplanned])[0]).toEqual({ group: 'active', count: 1 })
+  })
+
   it('counts active Plots without fallow and landscape elements, then each category, fallow and other last', () => {
     expect(groupPills(plots)).toEqual([
       { group: 'active', count: 6 },

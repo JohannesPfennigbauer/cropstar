@@ -254,4 +254,4 @@ def test_starting_from_the_catalogue_copies_its_values(farm: Farm) -> None:
 def test_land_uses_are_offered_for_seed(farm: Farm) -> None:
     land_uses = farm.worker.client.get(f"/api/farms/{farm.id}/land-uses").json()
 
-    assert {"code": "138", "name": "WINTERWEICHWEIZEN"} in land_uses
+    assert {"code": "138", "name": "WINTERWEICHWEIZEN", "category": "cereals"} in land_uses

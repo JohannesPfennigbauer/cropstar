@@ -11,8 +11,22 @@ const props = defineProps<{
 
 const emit = defineEmits<{ close: [] }>()
 
-const search = ref(props.pick.search)
+const search = ref('')
 const panel = ref<HTMLElement | null>(null)
+
+// Keys typed before the search field had the focus are entered into it as input: text set
+// from outside leaves no entry highlighted, so Enter would miss.
+async function enter(text: string) {
+  await nextTick()
+  const input = panel.value?.querySelector('input')
+  if (!input) return
+  input.value = text
+  input.dispatchEvent(new Event('input'))
+}
+watch(() => props.pick.search, enter)
+onMounted(() => {
+  if (props.pick.search) enter(props.pick.search)
+})
 
 // Below the cell, or above it when there is no room.
 const style = computed(() => {
@@ -33,12 +47,17 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerDown,
 
 <template>
   <Teleport to="body">
+    <!-- The grid listens on the whole document; what is typed or pasted here is not for it. -->
     <div
       ref="panel"
       class="fixed z-50 w-80 overflow-hidden rounded-lg border border-default bg-default shadow-lg"
       :style="style"
       data-testid="grid-picker"
-      @keydown.esc.stop="emit('close')"
+      @keydown.stop
+      @keydown.esc="emit('close')"
+      @copy.stop
+      @cut.stop
+      @paste.stop
     >
       <UCommandPalette
         v-model:search-term="search"

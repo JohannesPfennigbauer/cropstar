@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from cropstar_api import farm_input_catalogue
 from cropstar_api.db import Db
 from cropstar_api.farms import FarmMembership
-from cropstar_api.land_use import land_use_names
+from cropstar_api.land_use import LandUseCategory, land_use_category, land_use_names
 from cropstar_api.models import (
     FarmInput,
     FarmInputKind,
@@ -197,6 +197,7 @@ class CatalogueEntryOut(BaseModel):
 class LandUseOut(BaseModel):
     code: str
     name: str
+    category: LandUseCategory
 
 
 # ── Routes ──────────────────────────────────────────────────────────────────
@@ -313,8 +314,11 @@ def list_catalogue(membership: FarmMembership) -> list[CatalogueEntryOut]:
 
 @router.get("/land-uses", operation_id="listLandUses")
 def list_land_uses(membership: FarmMembership) -> list[LandUseOut]:
-    """AMA Land Use codes and names, for choosing what seed is for."""
-    return [LandUseOut(code=code, name=name) for code, name in land_use_names().items()]
+    """AMA Land Use codes, names and categories, for choosing crops and seed."""
+    return [
+        LandUseOut(code=code, name=name, category=land_use_category(code))
+        for code, name in land_use_names().items()
+    ]
 
 
 # ── Helpers ─────────────────────────────────────────────────────────────────

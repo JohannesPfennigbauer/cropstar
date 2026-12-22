@@ -338,6 +338,8 @@ class Plot(Base):
     # The legume share and use of a cover crop before the main crop: "none" (up to 60 %
     # legumes), "used_over_60" or "unused_over_60" (NAPV Anlage 3 Abschn. III).
     cover_crop_credit: Mapped[str | None] = mapped_column(String(20))
+    # For the Planned Balance while no harvest is recorded.
+    expected_yield_t_per_ha: Mapped[Decimal | None] = mapped_column(Numeric(6, 2))
     # The Standard Rotation the Plot follows; without one, the Farm's default applies.
     standard_rotation_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("standard_rotations.id", ondelete="SET NULL")

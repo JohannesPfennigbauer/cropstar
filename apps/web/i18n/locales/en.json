@@ -1247,7 +1247,8 @@
         "input": "Open farm input",
         "task": "Open operation",
         "cell": "Fill in in the table",
-        "settings": "Open farm settings"
+        "settings": "Open farm settings",
+        "planning": "Complete in Planning"
       },
       "missing": {
         "rules": "Cropstar has no fertilisation rules for this Harvest Year yet",
@@ -1547,7 +1548,6 @@
     },
     "planning": {
       "title": "Planning",
-      "lead": "The Plots of the Harvest Year as a table: rotation and varieties for the next years, the Operations of the season and the fertilisation with its effect on the balance.",
       "desktopOnly": "Planning is made for the computer. Open it on a larger screen.",
       "noFarm": "Choose a farm first.",
       "noYear": "No Harvest Year with Plots yet. Upload the eAMA export under Farm.",
@@ -1650,9 +1650,72 @@
         "unknown": "One cell not recognised and skipped. | {count} cells not recognised and skipped.",
         "hint": "“+” or a double click plans an Operation. Copy, paste and drag carry it to other Plots; equal Operations form one Task.",
         "confirm": "Take the suggestion",
-        "suggestionsLead": "One suggestion open. | {count} suggestions open.",
         "fromHistory": "Suggestion: as {crop} {year}, plot {plot}",
         "fromBaseSequence": "Suggestion: base sequence for {crop}"
+      },
+      "fertilisation": {
+        "application": "Application {n}",
+        "columns": {
+          "yield": "Yield t/ha",
+          "applied": "N",
+          "appliedPlanned": "N + plan",
+          "balance": "Balance",
+          "balancePlanned": "Balance + plan",
+          "difference": "Δ",
+          "details": "Details"
+        },
+        "groups": {
+          "n": "Field balance, kg N/ha",
+          "details": "Plot"
+        },
+        "hint": "“+” plans an application. “N” and “Balance” count what was recorded, “+ plan” the open applications too. Italics are assumed; hover for the derivation.",
+        "recordedYield": "Recorded harvest",
+        "expectedYield": "Expected yield t/ha",
+        "noYield": "No yield known: none entered and no earlier harvests.",
+        "yieldPlot": "Expected yield {y} t/ha (entered)",
+        "yieldAverage": "Assumed: {y} t/ha, farm average {from}–{to} ({count} Plots)",
+        "yieldMedium": "Assumed: {y} t/ha, middle of yield level “medium” ({low}–{high} t, NAPV Annex 3 Sect. I)",
+        "qualityAverage": "Moisture {moisture} %, crude protein {protein} % from your earlier harvests",
+        "qualityStandard": "Assumed: {moisture} % moisture, {protein} % crude protein (standard values)",
+        "part": "{name}: {n} kg N effective",
+        "allowed": "Allowed {n} kg N/ha",
+        "sum": "Previous crop {credit} + carry-over {carry} + applied {applied} − removal {removal} = {balance} kg N/ha",
+        "differenceTip": "Balance with the plan minus balance",
+        "missingCount": "{count} missing",
+        "detailsTitle": "Plot {plot} · {crop}"
+      },
+      "suggestions": {
+        "open": "1 suggestion | {count} suggestions",
+        "selected": "Selected",
+        "all": "All"
+      },
+      "help": {
+        "label": "Help",
+        "keys": "The table works like a spreadsheet: select ranges, Ctrl+C and Ctrl+V, drag the corner, Delete clears, Ctrl+Z undoes."
+      },
+      "lockedShort": "{year} locked",
+      "charts": {
+        "area": "Area per crop {year}",
+        "weeks": "Area worked per week",
+        "third": {
+          "years": "Crops over the years",
+          "types": "Operations by type",
+          "balance": "N balance per crop, kg/ha"
+        },
+        "empty": {
+          "area": "No Plots.",
+          "weeks": "No Operations with a week yet.",
+          "years": "Nothing planned yet.",
+          "types": "No Operations yet.",
+          "balance": "No balance assessable: details are missing."
+        },
+        "fromPlots": "Plots {plots}",
+        "unplanned": "Not planned yet",
+        "operations": "One Operation | {count} Operations",
+        "recorded": "Recorded",
+        "planned": "With plan",
+        "notAssessed": "Not assessable: {plots}",
+        "balanceSource": "Area-weighted, by NAPV; the table shows the assumptions."
       }
     },
     "rotations": {

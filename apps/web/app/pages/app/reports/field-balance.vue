@@ -4,11 +4,10 @@ import { plotNumbers } from '~/utils/crop-log'
 import { citationText, fixAction, GROUPS, groupOf, incompleteRows, kgN, shownColumns, uniqueMissing } from '~/utils/fertiliser-report'
 import type { BalanceRow, Column, EditableColumn, GroupKey, MissingItem } from '~/utils/fertiliser-report'
 import type { PlotFilter, PlotGroup } from '~/utils/plot-filter'
-import { parseDecimal } from '~/utils/inline-edit'
 
 definePageMeta({ layout: 'app', wide: true })
 
-const { t, te, locale } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 const localePath = useLocalePath()
 const router = useRouter()
@@ -198,9 +197,7 @@ function canEditDetails() {
   return isAdmin.value && !locked.value
 }
 
-/** Opens or closes one cell's editor; opening a detail form starts from what is stated. */
 function setCell(row: BalanceRow, column: EditableColumn, open: boolean) {
-  if (open && DETAIL_CELLS.includes(column)) startDraft(row)
   editingCell.value = open ? `${row.plot.id}:${column}` : null
 }
 
@@ -208,105 +205,12 @@ function cellIsOpen(row: BalanceRow, column: EditableColumn): boolean {
   return editingCell.value === `${row.plot.id}:${column}`
 }
 
-const AUTO = '__auto'
-const draft = reactive({
-  variant: AUTO,
-  level: AUTO,
-  reason: '',
-  legume: false,
-  cap: '',
-  source: '',
-  predecessor: AUTO,
-  note: '',
-  carry: '',
-  coverCrop: AUTO
-})
-
-function startDraft(row: BalanceRow) {
-  const d = row.details
-  Object.assign(draft, {
-    variant: d.crop_variant ?? AUTO,
-    level: d.yield_level ?? AUTO,
-    reason: d.yield_level_reason ?? '',
-    legume: d.legume_cap_condition,
-    cap: d.cap_kg_n_per_ha === null || d.cap_kg_n_per_ha === undefined ? '' : String(d.cap_kg_n_per_ha).replace('.', ','),
-    source: d.cap_source ?? '',
-    predecessor: d.predecessor_class ?? AUTO,
-    note: d.fertilisation_note ?? '',
-    carry: d.starting_carry === null || d.starting_carry === undefined ? '' : String(d.starting_carry).replace('.', ','),
-    coverCrop: d.cover_crop_credit ?? AUTO
-  })
-}
-
-type DetailsBody = Schemas['PlotFertilisation']
-
-/** Only the fields sent change; the generated type marks defaulted fields as required. */
-async function saveDetails(row: BalanceRow, body: Partial<DetailsBody>): Promise<boolean> {
-  if (!farm.value) return false
-  const { data, error } = await api.PATCH('/api/farms/{farm_id}/plots/{plot_id}/fertilisation', {
-    params: { path: { farm_id: farm.value.id, plot_id: row.plot.id } },
-    body: body as DetailsBody
-  })
-  if (!data) {
-    const code = (error as { detail?: unknown } | undefined)?.detail
-    const key = typeof code === 'string' ? `app.fertiliserReport.detailErrors.${code}` : ''
-    toast.add({ title: key && te(key) ? t(key) : t('app.inlineEdit.failed'), color: 'error', icon: 'i-lucide-circle-alert' })
-    return false
-  }
-  await refresh()
-  return true
-}
-
-function saveVariant(row: BalanceRow) {
-  return saveDetails(row, { crop_variant: draft.variant === AUTO ? null : draft.variant })
-}
-
-function saveLevel(row: BalanceRow) {
-  const chosen = draft.level === AUTO ? null : draft.level as Schemas['YieldLevel']
-  return saveDetails(row, { yield_level: chosen, yield_level_reason: chosen ? draft.reason : null })
-}
-
-function saveCap(row: BalanceRow) {
-  if (row.legume_condition_applies) return saveDetails(row, { legume_cap_condition: draft.legume })
-  const cap = parseDecimal(draft.cap)
-  if (cap !== null && Number.isNaN(cap)) {
-    toast.add({ title: t('app.fertiliserReport.detailErrors.invalid_number'), color: 'error', icon: 'i-lucide-circle-alert' })
-    return Promise.resolve(false)
-  }
-  return saveDetails(row, { cap_kg_n_per_ha: cap, cap_source: cap === null ? null : draft.source })
-}
-
-function savePredecessor(row: BalanceRow) {
-  return saveDetails(row, {
-    predecessor_class: draft.predecessor === AUTO ? null : draft.predecessor,
-    cover_crop_credit: draft.coverCrop === AUTO ? null : draft.coverCrop as Schemas['CoverCropCredit']
-  })
-}
-
-const coverCropItems = computed(() => [
-  { label: t('app.fertiliserReport.coverCrop.unstated'), value: AUTO },
-  ...(['none', 'used_over_60', 'unused_over_60'] as const).map(value => ({ label: t(`app.fertiliserReport.coverCrop.${value}`), value }))
-])
-
 /** What the crop column asks for while the NAPV crop is open: wheat quality or barley use. */
 function variantPrompt(row: BalanceRow): string {
   const keys = row.variant_options.map(option => option.key)
   if (keys.some(key => key.startsWith('weizen'))) return t('app.fertiliserReport.variantMissingWheat')
   if (keys.some(key => key.startsWith('ackerfutter'))) return t('app.fertiliserReport.variantMissingForage')
   return t('app.fertiliserReport.variantMissing')
-}
-
-function saveCarry(row: BalanceRow) {
-  const value = parseDecimal(draft.carry)
-  if (value !== null && Number.isNaN(value)) {
-    toast.add({ title: t('app.fertiliserReport.detailErrors.invalid_number'), color: 'error', icon: 'i-lucide-circle-alert' })
-    return Promise.resolve(false)
-  }
-  return saveDetails(row, { starting_carry: value })
-}
-
-function clearCarry(row: BalanceRow) {
-  return saveDetails(row, { starting_carry: null })
 }
 
 // Where ÖPUL 16 does not apply, the carry-over is not a figure but a fact.
@@ -336,10 +240,6 @@ function noticeText(notice: Schemas['NoticeOut']): string {
   })
 }
 
-function saveNote(row: BalanceRow) {
-  return saveDetails(row, { fertilisation_note: draft.note })
-}
-
 async function saveAckerzahl(row: BalanceRow, value: number | null): Promise<boolean> {
   if (!farm.value) return false
   const { data } = await api.PATCH('/api/farms/{farm_id}/fields/{field_id}', {
@@ -354,25 +254,9 @@ async function saveAckerzahl(row: BalanceRow, value: number | null): Promise<boo
   return true
 }
 
-const levelItems = computed(() => [
-  { label: t('app.fertiliserReport.levelFromYield'), value: AUTO },
-  ...(['low', 'medium', 'high1', 'high2', 'high3'] as const).map(level => ({ label: t(`app.fertiliserReport.levels.${level}`), value: level }))
-])
-const predecessorItems = computed(() => [
-  { label: t('app.fertiliserReport.creditFromPredecessors'), value: AUTO },
-  ...(report.value?.predecessor_classes ?? []).map(c => ({ label: `${c.label} · ${decimal(c.credit)} kg N/ha`, value: c.key }))
-])
-function variantItems(row: BalanceRow) {
-  return [
-    { label: t('app.fertiliserReport.variantAuto'), value: AUTO },
-    ...row.variant_options.map(option => ({ label: option.label, value: option.key }))
-  ]
-}
-
 async function openCell(row: BalanceRow, column: EditableColumn) {
   const group = groupOf(column)
   if (group && !openGroups.value[group.key]) toggleGroup(group.key)
-  if (DETAIL_CELLS.includes(column)) startDraft(row)
   editingCell.value = `${row.plot.id}:${column}`
   await nextTick()
   document.querySelector(`[data-row="${row.plot.id}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
@@ -384,6 +268,9 @@ async function fix(row: BalanceRow | null, item: MissingItem) {
   if (action.kind === 'settings') return navigateTo(localePath('/app/farm'))
   if (action.kind === 'cell') {
     if (!row) return
+    if (DETAIL_CELLS.includes(action.column)) {
+      return navigateTo(localePath({ path: '/app/planning', query: { mode: 'fertilisation', plot: row.plot.id } }))
+    }
     if (!HARVEST_CELLS.includes(action.column) || onlyHarvest(row)) return openCell(row, action.column)
     if (item.task_id) return openTask(item.task_id)
     return recordHarvest(row)
@@ -413,7 +300,7 @@ function canFix(item: MissingItem): boolean {
 
 function fixLabel(item: MissingItem): string {
   const action = fixAction(item)
-  if (action?.kind === 'cell') return t('app.fertiliserReport.fix.cell')
+  if (action?.kind === 'cell') return t(`app.fertiliserReport.fix.${DETAIL_CELLS.includes(action.column) ? 'planning' : 'cell'}`)
   if (action?.kind === 'settings') return t('app.fertiliserReport.fix.settings')
   return t(`app.fertiliserReport.fix.${action?.kind ?? 'task'}`)
 }
@@ -621,35 +508,13 @@ function figure(row: BalanceRow, column: Column) {
                   <td class="py-1.5 pr-3 whitespace-nowrap">
                     <div class="flex items-center gap-1">
                       <span class="tabular-nums">{{ plotNumbers([row.plot]) }}</span>
-                      <span
-                        v-if="canEditDetails() || row.details.fertilisation_note"
-                        class="print:hidden"
+                      <UIcon
+                        v-if="row.details.fertilisation_note"
+                        name="i-lucide-sticky-note"
+                        class="size-3.5 text-primary print:hidden"
+                        :title="row.details.fertilisation_note"
                         data-testid="cell-note"
-                      >
-                        <AppDetailPopover
-                          :editable="canEditDetails()"
-                          :label="t('app.fertiliserReport.note')"
-                          :save="() => saveNote(row)"
-                          @update:open="(open: boolean) => open && startDraft(row)"
-                        >
-                          <UIcon
-                            :name="row.details.fertilisation_note ? 'i-lucide-sticky-note' : 'i-lucide-message-square-plus'"
-                            class="size-3.5"
-                            :class="row.details.fertilisation_note ? 'text-primary' : 'text-dimmed'"
-                            :title="row.details.fertilisation_note ?? t('app.fertiliserReport.note')"
-                          />
-                          <template #form>
-                            <UTextarea
-                              v-model="draft.note"
-                              :rows="3"
-                              autoresize
-                              class="w-full"
-                              :placeholder="t('app.fertiliserReport.notePlaceholder')"
-                              data-testid="detail-note"
-                            />
-                          </template>
-                        </AppDetailPopover>
-                      </span>
+                      />
                     </div>
                     <span
                       v-if="row.plot.field_name"
@@ -665,25 +530,9 @@ function figure(row: BalanceRow, column: Column) {
                       class="text-xs"
                       data-testid="cell-variant"
                     >
-                      <AppDetailPopover
-                        :open="cellIsOpen(row, 'variant')"
-                        :editable="canEditDetails()"
-                        :label="t('app.fertiliserReport.variant')"
-                        :save="() => saveVariant(row)"
-                        @update:open="(open: boolean) => setCell(row, 'variant', open)"
-                      >
-                        <span :class="row.crop ? 'text-muted' : 'text-warning'">
-                          {{ row.crop ? row.crop.label : variantPrompt(row) }}
-                        </span>
-                        <template #form>
-                          <USelect
-                            v-model="draft.variant"
-                            :items="variantItems(row)"
-                            class="w-full"
-                            data-testid="detail-variant"
-                          />
-                        </template>
-                      </AppDetailPopover>
+                      <span :class="row.crop ? 'text-muted' : 'text-warning'">
+                        {{ row.crop ? row.crop.label : variantPrompt(row) }}
+                      </span>
                     </div>
                     <span
                       v-else-if="row.crop && row.crop.label.toLowerCase() !== row.plot.land_use_name.toLowerCase()"
@@ -804,53 +653,26 @@ function figure(row: BalanceRow, column: Column) {
                       class="py-1 pr-3 text-right whitespace-nowrap"
                       data-testid="cell-level"
                     >
-                      <AppDetailPopover
-                        :open="cellIsOpen(row, 'level')"
-                        :editable="canEditDetails() && row.crop !== null"
-                        :label="t('app.fertiliserReport.columns.level')"
-                        :save="() => saveLevel(row)"
-                        @update:open="(open: boolean) => setCell(row, 'level', open)"
-                      >
-                        {{ row.yield_level ? t(`app.fertiliserReport.levels.${row.yield_level}`) : '–' }}
-                        <UIcon
-                          v-if="row.yield_level_basis === 'chosen'"
-                          name="i-lucide-hand"
-                          class="size-3 text-primary"
-                          :title="t('app.fertiliserReport.levelChosen', { reason: row.details.yield_level_reason ?? '' })"
-                        />
-                        <UIcon
-                          v-else-if="row.yield_level_basis === 'ackerzahl'"
-                          name="i-lucide-mountain"
-                          class="size-3 text-muted"
-                          :title="t('app.fertiliserReport.levelAckerzahl')"
-                        />
-                        <UIcon
-                          v-if="row.yield_level_unverified"
-                          name="i-lucide-triangle-alert"
-                          class="size-3 text-warning"
-                          :title="t('app.fertiliserReport.levelUnverified')"
-                          data-testid="level-unverified"
-                        />
-                        <template #form>
-                          <USelect
-                            v-model="draft.level"
-                            :items="levelItems"
-                            class="w-full"
-                            data-testid="detail-level"
-                          />
-                          <UFormField
-                            v-if="draft.level !== AUTO"
-                            :label="t('app.fertiliserReport.levelReason')"
-                            :help="t('app.fertiliserReport.levelReasonHelp')"
-                          >
-                            <UInput
-                              v-model="draft.reason"
-                              class="w-full"
-                              data-testid="detail-level-reason"
-                            />
-                          </UFormField>
-                        </template>
-                      </AppDetailPopover>
+                      {{ row.yield_level ? t(`app.fertiliserReport.levels.${row.yield_level}`) : '–' }}
+                      <UIcon
+                        v-if="row.yield_level_basis === 'chosen'"
+                        name="i-lucide-hand"
+                        class="size-3 text-primary"
+                        :title="t('app.fertiliserReport.levelChosen', { reason: row.details.yield_level_reason ?? '' })"
+                      />
+                      <UIcon
+                        v-else-if="row.yield_level_basis === 'ackerzahl'"
+                        name="i-lucide-mountain"
+                        class="size-3 text-muted"
+                        :title="t('app.fertiliserReport.levelAckerzahl')"
+                      />
+                      <UIcon
+                        v-if="row.yield_level_unverified"
+                        name="i-lucide-triangle-alert"
+                        class="size-3 text-warning"
+                        :title="t('app.fertiliserReport.levelUnverified')"
+                        data-testid="level-unverified"
+                      />
                     </td>
                     <td
                       v-else-if="column === 'cap' && (row.legume_condition_applies || row.crop?.basis === 'entered_cap' || row.cap.missing.includes('crop_not_listed'))"
@@ -858,47 +680,7 @@ function figure(row: BalanceRow, column: Column) {
                       class="py-1 pr-3 text-right whitespace-nowrap tabular-nums"
                       data-testid="cell-cap"
                     >
-                      <AppDetailPopover
-                        :open="cellIsOpen(row, 'cap')"
-                        :editable="canEditDetails()"
-                        :label="t('app.fertiliserReport.columns.cap')"
-                        :save="() => saveCap(row)"
-                        @update:open="(open: boolean) => setCell(row, 'cap', open)"
-                      >
-                        <AppFigureCell :figure="row.cap" />
-                        <template #form>
-                          <template v-if="row.legume_condition_applies">
-                            <UCheckbox
-                              v-model="draft.legume"
-                              :label="t('app.fertiliserReport.legumeCondition')"
-                              data-testid="detail-legume"
-                            />
-                            <p class="text-xs text-muted">
-                              {{ t('app.fertiliserReport.legumeConditionHelp') }}
-                            </p>
-                          </template>
-                          <template v-else>
-                            <UFormField :label="t('app.fertiliserReport.enteredCap')">
-                              <UInput
-                                v-model="draft.cap"
-                                inputmode="decimal"
-                                class="w-28"
-                                data-testid="detail-cap"
-                              />
-                            </UFormField>
-                            <UFormField
-                              :label="t('app.fertiliserReport.enteredCapSource')"
-                              :help="t('app.fertiliserReport.enteredCapHelp')"
-                            >
-                              <UInput
-                                v-model="draft.source"
-                                class="w-full"
-                                data-testid="detail-cap-source"
-                              />
-                            </UFormField>
-                          </template>
-                        </template>
-                      </AppDetailPopover>
+                      <AppFigureCell :figure="row.cap" />
                     </td>
                     <td
                       v-else-if="column === 'credit' && !row.excluded"
@@ -906,44 +688,13 @@ function figure(row: BalanceRow, column: Column) {
                       class="py-1 pr-3 text-right whitespace-nowrap tabular-nums"
                       data-testid="cell-credit"
                     >
-                      <AppDetailPopover
-                        :open="cellIsOpen(row, 'credit')"
-                        :editable="canEditDetails()"
-                        :label="t('app.fertiliserReport.columns.credit')"
-                        :save="() => savePredecessor(row)"
-                        @update:open="(open: boolean) => setCell(row, 'credit', open)"
-                      >
-                        <AppFigureCell :figure="row.credit" />
-                        <UIcon
-                          v-if="row.details.predecessor_class"
-                          name="i-lucide-hand"
-                          class="size-3 text-primary"
-                          :title="t('app.fertiliserReport.creditChosen')"
-                        />
-                        <template #form>
-                          <USelectMenu
-                            v-model="draft.predecessor"
-                            :items="predecessorItems"
-                            value-key="value"
-                            class="w-full"
-                            data-testid="detail-predecessor"
-                          />
-                          <p class="text-xs text-muted">
-                            {{ t('app.fertiliserReport.creditHelp') }}
-                          </p>
-                          <UFormField
-                            :label="t('app.fertiliserReport.coverCrop.label')"
-                            :help="t('app.fertiliserReport.coverCrop.help')"
-                          >
-                            <USelect
-                              v-model="draft.coverCrop"
-                              :items="coverCropItems"
-                              class="w-full"
-                              data-testid="detail-cover-crop"
-                            />
-                          </UFormField>
-                        </template>
-                      </AppDetailPopover>
+                      <AppFigureCell :figure="row.credit" />
+                      <UIcon
+                        v-if="row.details.predecessor_class"
+                        name="i-lucide-hand"
+                        class="size-3 text-primary"
+                        :title="t('app.fertiliserReport.creditChosen')"
+                      />
                     </td>
                     <td
                       v-else-if="column === 'carry' && !row.excluded"
@@ -951,43 +702,21 @@ function figure(row: BalanceRow, column: Column) {
                       class="py-1 pr-3 text-right whitespace-nowrap tabular-nums"
                       data-testid="cell-carry"
                     >
-                      <AppDetailPopover
-                        :open="cellIsOpen(row, 'carry')"
-                        :editable="canEditDetails() && row.carry_basis !== 'not_participating'"
-                        :label="t('app.fertiliserReport.columns.carry')"
-                        :save="() => saveCarry(row)"
-                        :clear="row.details.starting_carry !== null && row.details.starting_carry !== undefined ? () => clearCarry(row) : undefined"
-                        @update:open="(open: boolean) => setCell(row, 'carry', open)"
-                      >
-                        <AppFigureCell
-                          v-if="carryApplies(row)"
-                          :figure="row.carry"
-                        />
-                        <span
-                          v-else
-                          class="text-dimmed"
-                          :title="t(`app.fertiliserReport.carryBasis.${row.carry_basis}`)"
-                        >–</span>
-                        <UIcon
-                          v-if="row.carry_basis === 'starting'"
-                          name="i-lucide-hand"
-                          class="size-3 text-primary"
-                          :title="t('app.fertiliserReport.carryBasis.starting')"
-                        />
-                        <template #form>
-                          <UFormField
-                            :label="t('app.fertiliserReport.startingCarry')"
-                            :help="t('app.fertiliserReport.startingCarryHelp')"
-                          >
-                            <UInput
-                              v-model="draft.carry"
-                              inputmode="decimal"
-                              class="w-28"
-                              data-testid="detail-carry"
-                            />
-                          </UFormField>
-                        </template>
-                      </AppDetailPopover>
+                      <AppFigureCell
+                        v-if="carryApplies(row)"
+                        :figure="row.carry"
+                      />
+                      <span
+                        v-else
+                        class="text-dimmed"
+                        :title="t(`app.fertiliserReport.carryBasis.${row.carry_basis}`)"
+                      >–</span>
+                      <UIcon
+                        v-if="row.carry_basis === 'starting'"
+                        name="i-lucide-hand"
+                        class="size-3 text-primary"
+                        :title="t('app.fertiliserReport.carryBasis.starting')"
+                      />
                     </td>
                     <td
                       v-else-if="isFigure(column)"

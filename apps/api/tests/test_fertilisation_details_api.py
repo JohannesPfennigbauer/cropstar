@@ -110,6 +110,7 @@ def test_plot_details_are_checked_against_the_law_and_the_land_use(
         "fertilisation_note": None,
         "starting_carry": None,
         "cover_crop_credit": None,
+        "expected_yield_t_per_ha": None,
     }
 
 

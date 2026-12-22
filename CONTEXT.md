@@ -196,7 +196,9 @@ _Avoid_: Fruchtfolgeplan (the rotation is what results on the ground), Recommend
 
 **Planned Balance** (de: _Saldo inkl. Plan_):
 The Field Balance as it would read if a Plot's Open fertilisation Operations were done as
-planned, shown beside the balance of what was recorded. Never part of a report.
+planned, shown beside the balance of what was recorded. Where no harvest is recorded yet, both
+assume the same one (the Plot's expected yield, else the Farm's average, else yield level
+"mittel"), so they differ only by the planned applications. Never part of a report.
 
 **Standard Rotation** (de: _Standardfruchtfolge_):
 A named, repeating sequence of Land Uses a Farm intends to follow, e.g. Kleegras – Kleegras –

@@ -5,7 +5,7 @@ import { baseColumns, PLANNING_MODES, planningRows } from '~/utils/planning'
 import PlotCell from '~/components/app/planning/PlotCell.vue'
 import CropCell from '~/components/app/planning/CropCell.vue'
 
-definePageMeta({ layout: 'app', wide: true })
+definePageMeta({ layout: 'app', wide: true, dense: true })
 
 const { t } = useI18n()
 const route = useRoute()
@@ -30,18 +30,25 @@ const mode = computed<PlanningMode>({
   get: () => PLANNING_MODES.find(m => m === route.query.mode) ?? 'rotation',
   set: value => router.replace({ query: { ...route.query, mode: value } })
 })
+const allPlots = computed(() => plots.value ?? [])
+
+// Without a choice, the active Plots are shown; `group=all` is every Plot.
 const filter = computed<PlotFilter>({
-  get: () => {
-    const group = typeof route.query.group === 'string' ? route.query.group as PlotGroup : null
+  get: (): PlotFilter => {
     const crops = ([] as unknown[]).concat(route.query.crop ?? []).filter((c): c is string => typeof c === 'string')
-    return { group, crops }
+    if (typeof route.query.group === 'string') {
+      return { group: route.query.group === 'all' ? null : route.query.group as PlotGroup, crops }
+    }
+    // A link to a Plot or a crop must show it, also when it is fallow.
+    const wanted = route.query.plot || crops.length
+    const active = allPlots.value.some(plot => matchesFilter(plot, { group: 'active', crops: [] }))
+    return { group: wanted || !active ? null : 'active' as PlotGroup, crops }
   },
   set: ({ group, crops }) => {
-    router.replace({ query: { ...route.query, group: group ?? undefined, crop: crops.length ? crops : undefined } })
+    router.replace({ query: { ...route.query, group: group ?? 'all', crop: crops.length ? crops : undefined } })
   }
 })
 
-const allPlots = computed(() => plots.value ?? [])
 const rows = computed(() => planningRows(allPlots.value.filter(plot => matchesFilter(plot, filter.value))))
 
 const columns = computed(() => baseColumns(
@@ -60,7 +67,6 @@ async function onNextYear(created: number) {
   await loadHarvestYears()
   year.value = created
 }
-const readonly = computed(() => membership.value?.role === 'advisor' || locked.value)
 
 const modeItems = computed(() => PLANNING_MODES.map(value => ({
   label: t(`app.planning.modes.${value}.label`),
@@ -80,32 +86,10 @@ const modeItems = computed(() => PLANNING_MODES.map(value => ({
       data-testid="planning-desktop-only"
     />
 
-    <div class="hidden space-y-4 md:block">
-      <div class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 class="text-3xl font-semibold text-highlighted">
-            {{ t('app.planning.title') }}
-          </h1>
-          <p class="mt-1 max-w-3xl text-sm text-muted">
-            {{ t('app.planning.lead') }}
-          </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <AppPlanningNextYearButton
-            v-if="canStartNextYear && farm && year !== null"
-            :farm-id="farm.id"
-            :year="year"
-            @created="onNextYear"
-          />
-          <UTabs
-            v-model="mode"
-            :items="modeItems"
-            :content="false"
-            size="sm"
-            data-testid="planning-modes"
-          />
-        </div>
-      </div>
+    <div class="hidden md:block">
+      <h1 class="sr-only">
+        {{ t('app.planning.title') }}
+      </h1>
 
       <UAlert
         v-if="!farm"
@@ -123,27 +107,50 @@ const modeItems = computed(() => PLANNING_MODES.map(value => ({
       />
 
       <template v-else-if="plots">
-        <AppPlotFilterPills
-          v-if="allPlots.length"
-          v-model="filter"
-          :plots="allPlots"
+        <!-- The mode fills the charts and the actions, as it loads their figures. -->
+        <div
+          id="planning-charts"
+          class="grid min-h-40 grid-cols-3 gap-6"
+          data-testid="planning-charts"
         />
-
-        <UAlert
-          v-if="locked"
-          color="neutral"
-          variant="subtle"
-          icon="i-lucide-lock"
-          :description="t('app.planning.locked', { year })"
-          data-testid="planning-locked"
-        />
-
-        <p
-          class="text-sm text-muted"
-          data-testid="planning-mode-lead"
-        >
-          {{ t(`app.planning.modes.${mode}.lead`) }}
-        </p>
+        <hr class="my-2 border-default/60">
+        <div class="mb-1.5 flex items-start gap-4">
+          <div class="w-[70%] min-w-0">
+            <AppPlotFilterPills
+              v-if="allPlots.length"
+              v-model="filter"
+              :plots="allPlots"
+            />
+          </div>
+          <div class="flex w-[30%] flex-wrap items-center justify-end gap-1.5">
+            <UBadge
+              v-if="locked"
+              color="neutral"
+              variant="subtle"
+              icon="i-lucide-lock"
+              :label="t('app.planning.lockedShort', { year })"
+              :title="t('app.planning.locked', { year })"
+              data-testid="planning-locked"
+            />
+            <UTabs
+              v-model="mode"
+              :items="modeItems"
+              :content="false"
+              size="xs"
+              data-testid="planning-modes"
+            />
+            <AppPlanningNextYearButton
+              v-if="canStartNextYear && farm && year !== null"
+              :farm-id="farm.id"
+              :year="year"
+              @created="onNextYear"
+            />
+            <div
+              id="planning-actions"
+              class="contents"
+            />
+          </div>
+        </div>
 
         <ClientOnly>
           <AppPlanningRotationMode
@@ -160,12 +167,13 @@ const modeItems = computed(() => PLANNING_MODES.map(value => ({
             :rows="rows"
             :base-columns="columns"
           />
-          <AppPlanningGrid
+          <AppPlanningFertilisationMode
             v-else
-            class="h-[calc(100vh-20rem)] min-h-96"
+            :farm-id="farm.id"
+            :year="year"
             :rows="rows"
-            :columns="columns"
-            :readonly="readonly"
+            :base-columns="columns"
+            :open-plot="typeof route.query.plot === 'string' ? route.query.plot : undefined"
           />
           <template #fallback>
             <div class="h-96 animate-pulse rounded-lg bg-elevated" />

@@ -878,7 +878,7 @@ export interface paths {
         };
         /**
          * List Land Uses
-         * @description AMA Land Use codes and names, for choosing what seed is for.
+         * @description AMA Land Use codes, names and categories, for choosing crops and seed.
          */
         get: operations["listLandUses"];
         put?: never;
@@ -1131,6 +1131,26 @@ export interface paths {
          *     Done Operations stay as they are. Admins and Workers; not in a Locked Harvest Year.
          */
         post: operations["applyOperationEdits"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/farms/{farm_id}/harvest-years/{year}/planning/fertilisation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Fertilisation Plan
+         * @description The Planned Balance beside the recorded one. Reports never use it.
+         */
+        get: operations["getFertilisationPlan"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1429,12 +1449,37 @@ export interface components {
             /** Removed Count */
             removed_count: number;
         };
+        /**
+         * AssumptionOut
+         * @description The harvest assumed for a Plot without a recorded one.
+         */
+        AssumptionOut: {
+            /** Yield T Per Ha */
+            yield_t_per_ha: number | null;
+            yield_basis: components["schemas"]["YieldBasis"] | null;
+            /** Moisture Percent */
+            moisture_percent: number;
+            /** Crude Protein Percent */
+            crude_protein_percent: number;
+            quality_basis: components["schemas"]["QualityBasis"];
+            average: components["schemas"]["AverageOut"] | null;
+            medium_band: components["schemas"]["BandOut"] | null;
+        };
         /** AuthConfig */
         AuthConfig: {
             /** Registration Open */
             registration_open: boolean;
             /** Password Reset By Email */
             password_reset_by_email: boolean;
+        };
+        /** AverageOut */
+        AverageOut: {
+            /** First Year */
+            first_year: number;
+            /** Last Year */
+            last_year: number;
+            /** Plots */
+            plots: number;
         };
         /** BalancePlotOut */
         BalancePlotOut: {
@@ -1523,6 +1568,13 @@ export interface components {
             deviations: components["schemas"]["DeviationOut"][];
             /** Missing */
             missing: components["schemas"]["MissingOut"][];
+        };
+        /** BandOut */
+        BandOut: {
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
         };
         /** BaseSequenceOrigin */
         BaseSequenceOrigin: {
@@ -2444,6 +2496,34 @@ export interface components {
             amount?: number | null;
             unit?: components["schemas"]["FertilisationUnit"] | null;
         };
+        /** FertilisationPlanOut */
+        FertilisationPlanOut: {
+            /** Harvest Year */
+            harvest_year: number;
+            /** Locked */
+            locked: boolean;
+            /** Can Edit */
+            can_edit: boolean;
+            /** Can Edit Details */
+            can_edit_details: boolean;
+            /** Rows */
+            rows: components["schemas"]["FertilisationRowOut"][];
+            /** Predecessor Classes */
+            predecessor_classes: components["schemas"]["PredecessorClassOut"][];
+            /** Sources */
+            sources: components["schemas"]["SourceOut"][];
+        };
+        /** FertilisationRowOut */
+        FertilisationRowOut: {
+            /**
+             * Plot Id
+             * Format: uuid
+             */
+            plot_id: string;
+            recorded: components["schemas"]["BalanceRowOut"];
+            planned: components["schemas"]["BalanceRowOut"];
+            assumption: components["schemas"]["AssumptionOut"] | null;
+        };
         /**
          * FertilisationUnit
          * @enum {string}
@@ -2977,6 +3057,7 @@ export interface components {
             code: string;
             /** Name */
             name: string;
+            category: components["schemas"]["LandUseCategory"];
         };
         /**
          * LevelBasis
@@ -3626,6 +3707,8 @@ export interface components {
             /** Starting Carry */
             starting_carry?: number | string | null;
             cover_crop_credit?: components["schemas"]["CoverCropCredit"] | null;
+            /** Expected Yield T Per Ha */
+            expected_yield_t_per_ha?: number | string | null;
         };
         /** PlotFertilisationOut */
         PlotFertilisationOut: {
@@ -3650,6 +3733,8 @@ export interface components {
             /** Starting Carry */
             starting_carry?: string | null;
             cover_crop_credit?: components["schemas"]["CoverCropCredit"] | null;
+            /** Expected Yield T Per Ha */
+            expected_yield_t_per_ha?: string | null;
             /**
              * Plot Id
              * Format: uuid
@@ -3716,6 +3801,11 @@ export interface components {
          * @enum {string}
          */
         Problem: "unknown_activity" | "unknown_product" | "unit_mismatch" | "unknown_field" | "unknown_crop" | "no_matching_plot";
+        /**
+         * QualityBasis
+         * @enum {string}
+         */
+        QualityBasis: "farm_average" | "standard";
         /**
          * ReferenceOut
          * @description What the reference data says; a value without source is absent.
@@ -4479,6 +4569,11 @@ export interface components {
             text_en: string;
             source: components["schemas"]["NoteSource"];
         };
+        /**
+         * YieldBasis
+         * @enum {string}
+         */
+        YieldBasis: "plot" | "farm_average" | "medium_level";
         /**
          * YieldLevel
          * @enum {string}
@@ -6895,6 +6990,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OperationPlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getFertilisationPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year: number;
+                farm_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FertilisationPlanOut"];
                 };
             };
             /** @description Validation Error */

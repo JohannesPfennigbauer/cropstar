@@ -3088,7 +3088,7 @@
           "farm inputs"
         ],
         "summary": "List Land Uses",
-        "description": "AMA Land Use codes and names, for choosing what seed is for.",
+        "description": "AMA Land Use codes, names and categories, for choosing crops and seed.",
         "operationId": "listLandUses",
         "parameters": [
           {
@@ -3818,6 +3818,61 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OperationPlanOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/farms/{farm_id}/harvest-years/{year}/planning/fertilisation": {
+      "get": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Read Fertilisation Plan",
+        "description": "The Planned Balance beside the recorded one. Reports never use it.",
+        "operationId": "getFertilisationPlan",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2200,
+              "minimum": 1990,
+              "title": "Year"
+            }
+          },
+          {
+            "name": "farm_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Farm Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FertilisationPlanOut"
                 }
               }
             }
@@ -4776,6 +4831,74 @@
         ],
         "title": "AreaUploadResult"
       },
+      "AssumptionOut": {
+        "properties": {
+          "yield_t_per_ha": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yield T Per Ha"
+          },
+          "yield_basis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/YieldBasis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "moisture_percent": {
+            "type": "number",
+            "title": "Moisture Percent"
+          },
+          "crude_protein_percent": {
+            "type": "number",
+            "title": "Crude Protein Percent"
+          },
+          "quality_basis": {
+            "$ref": "#/components/schemas/QualityBasis"
+          },
+          "average": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AverageOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "medium_band": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BandOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "yield_t_per_ha",
+          "yield_basis",
+          "moisture_percent",
+          "crude_protein_percent",
+          "quality_basis",
+          "average",
+          "medium_band"
+        ],
+        "title": "AssumptionOut",
+        "description": "The harvest assumed for a Plot without a recorded one."
+      },
       "AuthConfig": {
         "properties": {
           "registration_open": {
@@ -4793,6 +4916,29 @@
           "password_reset_by_email"
         ],
         "title": "AuthConfig"
+      },
+      "AverageOut": {
+        "properties": {
+          "first_year": {
+            "type": "integer",
+            "title": "First Year"
+          },
+          "last_year": {
+            "type": "integer",
+            "title": "Last Year"
+          },
+          "plots": {
+            "type": "integer",
+            "title": "Plots"
+          }
+        },
+        "type": "object",
+        "required": [
+          "first_year",
+          "last_year",
+          "plots"
+        ],
+        "title": "AverageOut"
       },
       "BalancePlotOut": {
         "properties": {
@@ -5181,6 +5327,24 @@
           "missing"
         ],
         "title": "BalanceRowOut"
+      },
+      "BandOut": {
+        "properties": {
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          }
+        },
+        "type": "object",
+        "required": [
+          "low",
+          "high"
+        ],
+        "title": "BandOut"
       },
       "BaseSequenceOrigin": {
         "properties": {
@@ -8635,6 +8799,91 @@
         "type": "object",
         "title": "FertilisationDetails"
       },
+      "FertilisationPlanOut": {
+        "properties": {
+          "harvest_year": {
+            "type": "integer",
+            "title": "Harvest Year"
+          },
+          "locked": {
+            "type": "boolean",
+            "title": "Locked"
+          },
+          "can_edit": {
+            "type": "boolean",
+            "title": "Can Edit"
+          },
+          "can_edit_details": {
+            "type": "boolean",
+            "title": "Can Edit Details"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/FertilisationRowOut"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "predecessor_classes": {
+            "items": {
+              "$ref": "#/components/schemas/PredecessorClassOut"
+            },
+            "type": "array",
+            "title": "Predecessor Classes"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceOut"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "harvest_year",
+          "locked",
+          "can_edit",
+          "can_edit_details",
+          "rows",
+          "predecessor_classes",
+          "sources"
+        ],
+        "title": "FertilisationPlanOut"
+      },
+      "FertilisationRowOut": {
+        "properties": {
+          "plot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Plot Id"
+          },
+          "recorded": {
+            "$ref": "#/components/schemas/BalanceRowOut"
+          },
+          "planned": {
+            "$ref": "#/components/schemas/BalanceRowOut"
+          },
+          "assumption": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssumptionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "plot_id",
+          "recorded",
+          "planned",
+          "assumption"
+        ],
+        "title": "FertilisationRowOut"
+      },
       "FertilisationUnit": {
         "type": "string",
         "enum": [
@@ -10082,12 +10331,16 @@
           "name": {
             "type": "string",
             "title": "Name"
+          },
+          "category": {
+            "$ref": "#/components/schemas/LandUseCategory"
           }
         },
         "type": "object",
         "required": [
           "code",
-          "name"
+          "name",
+          "category"
         ],
         "title": "LandUseOut"
       },
@@ -12395,6 +12648,22 @@
                 "type": "null"
               }
             ]
+          },
+          "expected_yield_t_per_ha": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 500.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Yield T Per Ha"
           }
         },
         "type": "object",
@@ -12507,6 +12776,17 @@
                 "type": "null"
               }
             ]
+          },
+          "expected_yield_t_per_ha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Yield T Per Ha"
           },
           "plot_id": {
             "type": "string",
@@ -12666,6 +12946,14 @@
           "no_matching_plot"
         ],
         "title": "Problem"
+      },
+      "QualityBasis": {
+        "type": "string",
+        "enum": [
+          "farm_average",
+          "standard"
+        ],
+        "title": "QualityBasis"
       },
       "ReferenceOut": {
         "properties": {
@@ -15093,6 +15381,15 @@
           "source"
         ],
         "title": "YearRotationNote"
+      },
+      "YieldBasis": {
+        "type": "string",
+        "enum": [
+          "plot",
+          "farm_average",
+          "medium_level"
+        ],
+        "title": "YieldBasis"
       },
       "YieldLevel": {
         "type": "string",

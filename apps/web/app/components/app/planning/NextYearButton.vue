@@ -39,11 +39,13 @@ async function create() {
     :title="t('app.planning.nextYear.title', { year: next })"
   >
     <UButton
-      size="sm"
+      size="xs"
       color="neutral"
       variant="outline"
       icon="i-lucide-calendar-plus"
-      :label="t('app.planning.nextYear.button', { year: next })"
+      :label="String(next)"
+      :title="t('app.planning.nextYear.button', { year: next })"
+      :aria-label="t('app.planning.nextYear.button', { year: next })"
       data-testid="create-next-year"
     />
     <template #body>

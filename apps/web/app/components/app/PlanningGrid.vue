@@ -14,7 +14,7 @@ const props = withDefaults(defineProps<{
   groups?: GridGroup[]
   rowHeight?: number
   readonly?: boolean
-}>(), { groups: () => [], rowHeight: 40, readonly: false })
+}>(), { groups: () => [], rowHeight: 30, readonly: false })
 
 const emit = defineEmits<{
   change: [changes: GridChange[]]
@@ -125,28 +125,48 @@ function rowIdOf(model: Record<string, unknown> | undefined): string | null {
   return (model?.[ROW] as Row | undefined)?.id ?? null
 }
 
-let typed: { key: string, at: number } | null = null
+// The keys typed in quick succession, which may open a picker.
+let typed: { keys: string, at: number } | null = null
+// A picker that has not taken the focus yet; keys typed until then are its search.
+let opening: GridPick | null = null
 
 // Columns with a picker never open the text editor; the page shows its own instead.
 function onBeforeEditStart(event: RevoGridCustomEvent<BeforeSaveDataDetails>) {
   const column = props.columns.find(c => c.key === String(event.detail.prop))
   if (!column?.picker) return
   event.preventDefault()
+  if (opening) return
   tip.value = null
   const { model, rowIndex, colIndex, colType } = event.detail
   const rowId = rowIdOf(model as Record<string, unknown>)
   const cell = gridRef.value?.$el.querySelector(`revogr-data[col-type="${colType}"] .rgCell[data-rgrow="${rowIndex}"][data-rgcol="${colIndex}"]`)
   if (!rowId || !cell) return
   const { left, top, bottom, width } = cell.getBoundingClientRect()
-  // The grid does not pass on the key that opened the editor; the last one typed is it.
-  const search = typed && Date.now() - typed.at < 200 ? typed.key : ''
+  // The grid does not pass on the keys that opened the editor, which may take it a moment.
+  const search = typed && Date.now() - typed.at < 300 ? typed.keys : ''
   typed = null
-  emit('pick', { rowId, column: column.key, rect: { left, top, bottom, width }, search })
+  opening = reactive({ rowId, column: column.key, rect: { left, top, bottom, width }, search })
+  emit('pick', opening)
 }
 
 function onKeydown(event: KeyboardEvent) {
-  if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) typed = { key: event.key, at: Date.now() }
+  if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return
+  if (opening) {
+    opening.search += event.key
+    event.preventDefault()
+    event.stopPropagation()
+    return
+  }
+  const now = Date.now()
+  typed = { keys: typed && now - typed.at < 300 ? typed.keys + event.key : event.key, at: now }
 }
+
+// Once something else has the focus, typing belongs to it again.
+function onFocusIn(event: FocusEvent) {
+  if (!(event.target as HTMLElement).closest('.planning-grid')) opening = null
+}
+onMounted(() => document.addEventListener('focusin', onFocusIn))
+onBeforeUnmount(() => document.removeEventListener('focusin', onFocusIn))
 
 // Undo and redo are the page's: it knows what the edits meant. They work from anywhere on the
 // page, e.g. right after a toolbar button, but not while typing in a field.
@@ -292,15 +312,17 @@ function onBeforeRangeEdit(event: RevoGridCustomEvent<BeforeRangeSaveDataDetails
 </template>
 
 <style scoped>
+/* One screen high below the sticky top bar, so scrolled down it fills the window. */
 .planning-grid {
-  height: 100%;
-  min-height: 12rem;
+  height: calc(100vh - 4.5rem);
+  min-height: 24rem;
 }
 
 .planning-grid :deep(revo-grid) {
   height: 100%;
   font-family: inherit;
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
+  --revo-grid-header-height: 28px;
   --revo-grid-primary: var(--ui-primary);
   --revo-grid-primary-transparent: color-mix(in oklab, var(--ui-primary) 80%, transparent);
   --revo-grid-selection-border: var(--ui-primary);
@@ -317,6 +339,25 @@ function onBeforeRangeEdit(event: RevoGridCustomEvent<BeforeRangeSaveDataDetails
 
 .planning-grid :deep(.rgHeaderCell) {
   font-weight: 500;
+  font-size: 0.6875rem;
+}
+
+/* Dense like a spreadsheet: little room around, second lines small. */
+.planning-grid :deep(.rgCell),
+.planning-grid :deep(.rgHeaderCell) {
+  padding-inline: 0.375rem;
+}
+
+.planning-grid :deep(.text-xs) {
+  font-size: 0.6875rem;
+  line-height: 0.8125rem;
+}
+
+/* The library wraps each custom cell in an inline span, whose line boxes would lie over the
+   cell's own content and swallow clicks and hovers. */
+.planning-grid :deep(.rgCell > span) {
+  display: block;
+  height: 100%;
 }
 
 /* Typing keeps the page's warm background, only a little lighter. */

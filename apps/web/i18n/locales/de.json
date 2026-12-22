@@ -1247,7 +1247,8 @@
         "input": "Betriebsmittel öffnen",
         "task": "Maßnahme öffnen",
         "cell": "In der Tabelle ergänzen",
-        "settings": "Betriebseinstellungen öffnen"
+        "settings": "Betriebseinstellungen öffnen",
+        "planning": "In der Planung ergänzen"
       },
       "missing": {
         "rules": "Für dieses Erntejahr sind in Cropstar noch keine Düngeregeln hinterlegt",
@@ -1547,7 +1548,6 @@
     },
     "planning": {
       "title": "Planung",
-      "lead": "Die Schläge des Erntejahres als Tabelle: Fruchtfolge und Sorten für die nächsten Jahre, die Maßnahmen der Saison und die Düngung mit ihrer Wirkung auf die Bilanz.",
       "desktopOnly": "Die Planung ist für den Computer gemacht. Öffne sie auf einem größeren Bildschirm.",
       "noFarm": "Wähle zuerst einen Betrieb.",
       "noYear": "Noch kein Erntejahr mit Schlägen. Lade unter Betrieb den eAMA-Export hoch.",
@@ -1650,9 +1650,72 @@
         "unknown": "Eine Zelle nicht erkannt und ausgelassen. | {count} Zellen nicht erkannt und ausgelassen.",
         "hint": "„+“ oder Doppelklick plant eine Maßnahme. Kopieren, Einfügen und Ziehen übertragen sie auf andere Schläge; gleiche Maßnahmen bilden eine Aufgabe.",
         "confirm": "Vorschlag übernehmen",
-        "suggestionsLead": "Ein Vorschlag offen. | {count} Vorschläge offen.",
         "fromHistory": "Vorschlag: wie {crop} {year}, Schlag {plot}",
         "fromBaseSequence": "Vorschlag: Grundfolge {crop}"
+      },
+      "fertilisation": {
+        "application": "Gabe {n}",
+        "columns": {
+          "yield": "Ertrag t/ha",
+          "applied": "N",
+          "appliedPlanned": "N + Plan",
+          "balance": "Saldo",
+          "balancePlanned": "Saldo + Plan",
+          "difference": "Δ",
+          "details": "Angaben"
+        },
+        "groups": {
+          "n": "Schlagbilanz, kg N/ha",
+          "details": "Schlag"
+        },
+        "hint": "„+“ plant eine Gabe. „N“ und „Saldo“ zählen Erfasstes, „+ Plan“ zusätzlich die offenen Gaben. Kursiv ist angenommen; Herleitung beim Darüberfahren.",
+        "recordedYield": "Erfasste Ernte",
+        "expectedYield": "Erwarteter Ertrag t/ha",
+        "noYield": "Kein Ertrag bekannt: weder eingetragen noch aus früheren Ernten.",
+        "yieldPlot": "Erwarteter Ertrag {y} t/ha (eingetragen)",
+        "yieldAverage": "Annahme: {y} t/ha, Betriebsdurchschnitt {from}–{to} ({count} Schläge)",
+        "yieldMedium": "Annahme: {y} t/ha, Mitte der Ertragslage „mittel“ ({low}–{high} t, NAPV Anlage 3 Abschn. I)",
+        "qualityAverage": "Feuchte {moisture} %, RP {protein} % aus deinen früheren Ernten",
+        "qualityStandard": "Annahme: {moisture} % Feuchte, {protein} % RP (Standardwerte)",
+        "part": "{name}: {n} kg N wirksam",
+        "allowed": "Zulässig {n} kg N/ha",
+        "sum": "Vorfrucht {credit} + Übertrag {carry} + Zufuhr {applied} − Entzug {removal} = {balance} kg N/ha",
+        "differenceTip": "Saldo mit Plan minus Saldo",
+        "missingCount": "{count} fehlt",
+        "detailsTitle": "Schlag {plot} · {crop}"
+      },
+      "suggestions": {
+        "open": "1 Vorschlag | {count} Vorschläge",
+        "selected": "Markierte",
+        "all": "Alle"
+      },
+      "help": {
+        "label": "Hilfe",
+        "keys": "Tabelle wie in Excel: Bereiche markieren, Strg+C und Strg+V, am Eck ziehen, Entf leert, Strg+Z macht rückgängig."
+      },
+      "lockedShort": "{year} gesperrt",
+      "charts": {
+        "area": "Fläche je Kultur {year}",
+        "weeks": "Bearbeitete Fläche je Woche",
+        "third": {
+          "years": "Kulturen über die Jahre",
+          "types": "Maßnahmen je Art",
+          "balance": "N-Saldo je Kultur, kg/ha"
+        },
+        "empty": {
+          "area": "Keine Schläge.",
+          "weeks": "Noch keine Maßnahmen mit Kalenderwoche.",
+          "years": "Noch nichts geplant.",
+          "types": "Noch keine Maßnahmen.",
+          "balance": "Kein Saldo beurteilbar: Angaben fehlen."
+        },
+        "fromPlots": "Schläge {plots}",
+        "unplanned": "Noch nicht geplant",
+        "operations": "Eine Maßnahme | {count} Maßnahmen",
+        "recorded": "Erfasst",
+        "planned": "Mit Plan",
+        "notAssessed": "Nicht beurteilbar: {plots}",
+        "balanceSource": "Flächengewichtet, nach NAPV; Annahmen stehen in der Tabelle."
       }
     },
     "rotations": {

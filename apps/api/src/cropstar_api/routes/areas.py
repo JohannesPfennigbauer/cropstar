@@ -197,6 +197,10 @@ class PlotFertilisation(BaseModel):
     )
     # The legume share and use of a cover crop before the main crop.
     cover_crop_credit: CoverCropCredit | None = None
+    # For the Planned Balance while no harvest is recorded.
+    expected_yield_t_per_ha: Decimal | None = PydanticField(
+        default=None, ge=0, le=500, max_digits=5, decimal_places=2
+    )
 
 
 class PlotFertilisationOut(PlotFertilisation):
@@ -248,6 +252,7 @@ def plot_fertilisation_out(plot: Plot) -> PlotFertilisationOut:
         cover_crop_credit=CoverCropCredit(plot.cover_crop_credit)
         if plot.cover_crop_credit
         else None,
+        expected_yield_t_per_ha=plot.expected_yield_t_per_ha,
     )
 
 

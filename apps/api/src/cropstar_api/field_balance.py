@@ -273,6 +273,8 @@ class PlotIn:
     note: str | None = None
     starting_carry: Decimal | None = None
     cover_crop_credit: CoverCropCredit | None = None
+    # Not used by the balance itself; the Planning page assumes it before the harvest.
+    expected_yield: Decimal | None = None
 
 
 @dataclass(frozen=True)

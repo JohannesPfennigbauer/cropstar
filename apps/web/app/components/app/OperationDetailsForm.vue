@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { DetailField, OperationDetails } from '~/utils/operation-details'
-import { DETAIL_FIELDS, unitsFor } from '~/utils/operation-details'
+import { DETAIL_FIELDS, defaultUnitFor, unitsFor } from '~/utils/operation-details'
 
 /** The structured form for one Operation's Planned or Actual Details. */
 const details = defineModel<OperationDetails>({ required: true })
@@ -67,9 +67,10 @@ function setInput(value: string) {
   const next: Record<string, unknown> = { ...details.value, farm_input_id: id }
   if (details.value.type === 'fertilisation') {
     // The model updates only after the parent re-renders, so look the input up directly.
-    const fitting = unitsFor((farmInputs.value ?? []).find(i => i.id === id)?.unit)
+    const inputUnit = (farmInputs.value ?? []).find(i => i.id === id)?.unit
+    const fitting = unitsFor(inputUnit)
     const unit = next.unit
-    if (fitting && (typeof unit !== 'string' || !fitting.includes(unit))) next.unit = fitting[0]
+    if (fitting && (typeof unit !== 'string' || !fitting.includes(unit))) next.unit = defaultUnitFor(inputUnit)
   }
   details.value = next as OperationDetails
 }

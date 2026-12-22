@@ -101,6 +101,12 @@ const UNITS_FOR_CONTENTS: Record<string, readonly string[]> = {
   'm3': ['m3_per_ha', 'l_per_ha']
 }
 
+/** The unit to start with: the one the input's contents are per, e.g. t/ha for manure per t. */
+export function defaultUnitFor(inputUnit: string | null | undefined): string | undefined {
+  const fitting = unitsFor(inputUnit)
+  return fitting?.find(unit => unit === `${inputUnit}_per_ha`) ?? fitting?.[0]
+}
+
 /** The fertilisation units that fit an input whose contents are per `inputUnit`. */
 export function unitsFor(inputUnit: string | null | undefined): readonly string[] | null {
   return inputUnit ? UNITS_FOR_CONTENTS[inputUnit] ?? null : null

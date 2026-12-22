@@ -1,5 +1,6 @@
 import type { LandUseCategory } from './land-use'
 import { LAND_USE_CATEGORIES } from './land-use'
+import { UNPLANNED_CODE } from './planning'
 
 /** "active" is everything farmed: all categories except fallow and landscape elements/other. */
 export type PlotGroup = 'active' | LandUseCategory
@@ -10,7 +11,7 @@ export interface PlotFilter {
   crops: string[]
 }
 
-interface FilterablePlot { land_use_name: string, land_use_category: LandUseCategory }
+interface FilterablePlot { land_use_name: string, land_use_category: LandUseCategory, land_use_code?: string }
 
 const INACTIVE: LandUseCategory[] = ['fallow', 'other']
 
@@ -20,8 +21,13 @@ export function inGroup(category: LandUseCategory, group: PlotGroup | null): boo
   return category === group
 }
 
+/** A Plot not planned yet is ground to farm, so it counts as active. */
+function plotInGroup(plot: FilterablePlot, group: PlotGroup | null): boolean {
+  return inGroup(plot.land_use_category, group) || (group === 'active' && plot.land_use_code === UNPLANNED_CODE)
+}
+
 export function matchesFilter(plot: FilterablePlot, filter: PlotFilter): boolean {
-  return inGroup(plot.land_use_category, filter.group)
+  return plotInGroup(plot, filter.group)
     && (filter.crops.length === 0 || filter.crops.includes(plot.land_use_name))
 }
 
@@ -29,7 +35,7 @@ const inactiveLast = (category: LandUseCategory) => (INACTIVE.includes(category)
 
 /** First row: "active" (if any Plot is active), then every category present, in legend order; fallow and other last. */
 export function groupPills(plots: FilterablePlot[]): { group: PlotGroup, count: number }[] {
-  const count = (group: PlotGroup) => plots.filter(p => inGroup(p.land_use_category, group)).length
+  const count = (group: PlotGroup) => plots.filter(p => plotInGroup(p, group)).length
   const pills: { group: PlotGroup, count: number }[] = []
   const active = count('active')
   if (active) pills.push({ group: 'active', count: active })
@@ -44,7 +50,7 @@ export function groupPills(plots: FilterablePlot[]): { group: PlotGroup, count: 
 export function cropPills(plots: FilterablePlot[], group: PlotGroup | null): { name: string, category: LandUseCategory, count: number }[] {
   const byName = new Map<string, { name: string, category: LandUseCategory, count: number }>()
   for (const plot of plots) {
-    if (!inGroup(plot.land_use_category, group)) continue
+    if (!plotInGroup(plot, group)) continue
     const entry = byName.get(plot.land_use_name) ?? { name: plot.land_use_name, category: plot.land_use_category, count: 0 }
     entry.count++
     byName.set(plot.land_use_name, entry)

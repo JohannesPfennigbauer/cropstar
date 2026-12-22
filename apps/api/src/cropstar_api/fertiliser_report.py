@@ -9,6 +9,7 @@ count; Done Operations of a partly done Task do.
 import uuid
 from collections import defaultdict
 from collections.abc import Iterable
+from datetime import date
 from decimal import Decimal
 
 from sqlalchemy import select
@@ -16,7 +17,7 @@ from sqlalchemy.orm import Session
 
 from cropstar_api import field_balance
 from cropstar_api.farm_year_settings import settings_as_of, settings_for
-from cropstar_api.fertilisation_rules import YieldLevel, rules_for
+from cropstar_api.fertilisation_rules import RuleSet, YieldLevel, rules_for
 from cropstar_api.field_balance import (
     CoverCropCredit,
     Fertilisation,
@@ -49,32 +50,35 @@ _TYPES = ("fertilisation", "harvest", "sowing")
 
 
 def balance(db: Session, farm_id: uuid.UUID, harvest_year: int) -> FieldBalance:
-    """The field balance of a Harvest Year, after those of every earlier year with Fields, so
-    that each gets the ÖPUL 16 carry-over of the year before. Earlier years read their
-    settings without creating any; the asked year's are created as a copy if missing."""
+    """The field balance of a Harvest Year from what was recorded."""
+    rules, settings, previous = year_inputs(db, farm_id, harvest_year)
+    return field_balance.build(rules, load_plots(db, farm_id, harvest_year), settings, previous)
+
+
+def year_inputs(
+    db: Session, farm_id: uuid.UUID, harvest_year: int
+) -> tuple[RuleSet, field_balance.Settings, PreviousYear | None]:
+    """What a Harvest Year's balance builds on: its rules and settings, and the balances of every
+    earlier year with Fields for the ÖPUL 16 carry-over. Earlier years read their settings
+    without creating any; the asked year's are created as a copy if missing."""
     years = sorted(
         db.scalars(
             select(Field.harvest_year)
-            .where(Field.farm_id == farm_id, Field.harvest_year <= harvest_year)
+            .where(Field.farm_id == farm_id, Field.harvest_year < harvest_year)
             .distinct()
         )
     )
     previous: PreviousYear | None = None
-    result = FieldBalance(harvest_year, ())
     for year in years:
-        stored = (
-            settings_for(db, farm_id, year)
-            if year == harvest_year
-            else settings_as_of(db, farm_id, year)
-        )
-        settings = balance_settings(stored)
+        settings = balance_settings(settings_as_of(db, farm_id, year))
         rules = rules_for(year)
         result = field_balance.build(rules, load_plots(db, farm_id, year), settings, previous)
-        # A gap of a whole year leaves nothing to carry over from.
         previous = PreviousYear(rules, settings, {row.plot.id: row for row in result.rows})
-        if year + 1 not in years:
+        # A gap of a whole year leaves nothing to carry over from.
+        if year + 1 not in years and year + 1 != harvest_year:
             previous = None
-    return result
+    settings = balance_settings(settings_for(db, farm_id, harvest_year))
+    return rules_for(harvest_year), settings, previous
 
 
 def balance_settings(stored: FarmYearSettings | None) -> field_balance.Settings:
@@ -98,7 +102,16 @@ def load_plots(db: Session, farm_id: uuid.UUID, harvest_year: int) -> list[PlotI
     earlier_ids = {pid for found in links.values() for pid, _ in found}
     earlier = _earlier_plots(db, earlier_ids)
     operations = _done_operations(db, farm_id, [*plot_ids, *earlier_ids])
-    inputs = _fertilisers(db, farm_id, operations)
+    inputs = fertilisers(
+        db,
+        farm_id,
+        [
+            details
+            for done in operations.values()
+            for _, _, details in done
+            if isinstance(details, FertilisationDetails)
+        ],
+    )
 
     def harvests(plot_id: uuid.UUID) -> tuple[Harvest, ...]:
         return tuple(
@@ -134,14 +147,7 @@ def load_plots(db: Session, farm_id: uuid.UUID, harvest_year: int) -> list[PlotI
             ),
             harvests=harvests(plot.id),
             fertilisations=tuple(
-                Fertilisation(
-                    operation_id=op.id,
-                    task_id=task.id,
-                    performed_on=op.performed_on,
-                    fertiliser=inputs.get(details.farm_input_id) if details.farm_input_id else None,
-                    amount=_decimal(details.amount),
-                    unit=details.unit,
-                )
+                fertilisation(op, task, details, inputs, op.performed_on)
                 for op, task, details in operations[plot.id]
                 if isinstance(details, FertilisationDetails)
             ),
@@ -158,6 +164,7 @@ def load_plots(db: Session, farm_id: uuid.UUID, harvest_year: int) -> list[PlotI
             cover_crop_credit=CoverCropCredit(plot.cover_crop_credit)
             if plot.cover_crop_credit
             else None,
+            expected_yield=plot.expected_yield_t_per_ha,
             cover_crops=tuple(
                 op.id
                 for op, _, details in operations[plot.id]
@@ -219,15 +226,42 @@ def _done_operations(
     return found
 
 
-def _fertilisers(
-    db: Session, farm_id: uuid.UUID, operations: dict[uuid.UUID, list[_Done]]
-) -> dict[uuid.UUID, Fertiliser]:
-    ids = {
-        details.farm_input_id
-        for done in operations.values()
-        for _, _, details in done
-        if isinstance(details, FertilisationDetails) and details.farm_input_id
+def fertilisation(
+    operation: Operation,
+    task: Task,
+    details: FertilisationDetails,
+    inputs: dict[uuid.UUID, Fertiliser],
+    day: date | None,
+) -> Fertilisation:
+    return Fertilisation(
+        operation_id=operation.id,
+        task_id=task.id,
+        performed_on=day,
+        fertiliser=inputs.get(details.farm_input_id) if details.farm_input_id else None,
+        amount=_decimal(details.amount),
+        unit=details.unit,
+    )
+
+
+def recorded_harvests(
+    db: Session, farm_id: uuid.UUID, plot_ids: list[uuid.UUID]
+) -> dict[uuid.UUID, tuple[Harvest, ...]]:
+    """Done harvests of the Plots, without straw, which is a by-product."""
+    return {
+        plot_id: tuple(
+            _harvest(op, task, details)
+            for op, task, details in done
+            if isinstance(details, HarvestDetails) and details.product != "straw"
+        )
+        for plot_id, done in _done_operations(db, farm_id, plot_ids).items()
     }
+
+
+def fertilisers(
+    db: Session, farm_id: uuid.UUID, details: list[FertilisationDetails]
+) -> dict[uuid.UUID, Fertiliser]:
+    """The Farm's fertilisers these details use, as the balance takes them."""
+    ids = {d.farm_input_id for d in details if d.farm_input_id}
     if not ids:
         return {}
     query = select(FarmInput).where(FarmInput.farm_id == farm_id, FarmInput.id.in_(ids))

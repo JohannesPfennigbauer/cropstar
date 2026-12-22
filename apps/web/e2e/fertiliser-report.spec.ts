@@ -76,27 +76,44 @@ test('farm settings and plot details are stated in place and change the balance'
   await page.getByTestId('open-fieldBalance').click()
   await expect(page.getByTestId('fertiliser-report-settings')).toContainText('keine Beregnung')
 
-  // Feed or malting barley is chosen in the crop column.
-  const barley = page.getByTestId('balance-row').filter({ hasText: 'Sommergerste' })
-  await barley.getByTestId('cell-variant').getByTestId('detail-trigger').click()
-  await page.getByTestId('detail-variant').click()
+  // Plot details are stated in the Planning page, beside the balance they change.
+  await page.getByRole('link', { name: 'Planung', exact: true }).click()
+  await page.getByRole('tab', { name: 'Düngung' }).click()
+  const form = page.getByTestId('plot-details-form')
+  async function openDetails(crop: string) {
+    await page.getByTestId('plot-crop-pill').filter({ hasText: crop }).click()
+    await expect(page.getByTestId('balance-details')).toHaveCount(1)
+    await page.getByTestId('balance-details').click()
+    await expect(form).toBeVisible()
+  }
+  async function saveDetails(crop: string) {
+    await form.getByTestId('detail-save').click()
+    await expect(form).toBeHidden()
+    await page.getByTestId('plot-crop-pill').filter({ hasText: crop }).click()
+  }
+
+  // Feed or malting barley.
+  await openDetails('Sommergerste')
+  await form.getByTestId('detail-variant').click()
   await page.getByRole('option', { name: 'Sommerbraugerste' }).click()
-  await page.getByTestId('detail-save').click()
-  await expect(barley.getByTestId('cell-variant')).toContainText('Sommerbraugerste')
+  await saveDetails('Sommergerste')
 
-  // A predecessor credit Cropstar cannot derive is chosen from the NAPV table.
-  const rye = page.getByTestId('balance-row').filter({ hasText: 'Winterroggen' })
-  await rye.getByTestId('cell-credit').getByTestId('detail-trigger').click()
-  await page.getByTestId('detail-predecessor').click()
+  // A predecessor credit Cropstar cannot derive is chosen from the NAPV table, and ÖPUL 16
+  // needs a starting value where there is no year before.
+  await openDetails('Winterroggen')
+  // Filled first: a closing menu takes the focus back a moment later.
+  await form.getByTestId('detail-carry').fill('0')
+  await form.getByTestId('detail-predecessor').click()
   await page.getByRole('option', { name: /Ungenutzte Grünbrache mehrjährig, Leguminosenanteil 10–60 %/ }).click()
-  await page.getByTestId('detail-save').click()
-  await expect(rye.getByTestId('cell-credit')).toContainText('30,0')
+  await saveDetails('Winterroggen')
 
-  // ÖPUL 16 needs the carry-over of the year before; without one, a starting value is entered.
-  await expect(rye.getByTestId('cell-carry').getByTestId('not-assessable')).toBeVisible()
-  await rye.getByTestId('cell-carry').getByTestId('detail-trigger').click()
-  await page.getByTestId('detail-carry').fill('0')
-  await page.getByTestId('detail-save').click()
+  // The report shows what was stated.
+  await page.getByRole('link', { name: 'Betrieb', exact: true }).click()
+  await page.getByTestId('open-fieldBalance').click()
+  const barley = page.getByTestId('balance-row').filter({ hasText: 'Sommergerste' })
+  await expect(barley.getByTestId('cell-variant')).toContainText('Sommerbraugerste')
+  const rye = page.getByTestId('balance-row').filter({ hasText: 'Winterroggen' })
+  await expect(rye.getByTestId('cell-credit')).toContainText('30,0')
   await expect(rye.getByTestId('cell-carry')).toContainText('0,0')
 })
 

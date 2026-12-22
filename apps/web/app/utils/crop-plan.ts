@@ -6,7 +6,7 @@ export interface PlanCell {
   seedId: string | null
 }
 
-export interface LandUseOption { code: string, name: string }
+export interface LandUseOption { code: string, name: string, category?: import('./land-use').LandUseCategory }
 export interface SeedOption { id: string, name: string, variety: string | null, land_use_code: string | null }
 
 /** What a seed is called in a cell: its variety, else its name. */

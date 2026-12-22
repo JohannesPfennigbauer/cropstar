@@ -259,6 +259,21 @@ class RuleSet:
                 return Value(level, self._citation(bands[0]), Rule.YIELD_BANDS)
         return Value(levels[-1], self._citation(bands[0]), Rule.YIELD_BANDS)
 
+    def medium_band(self, crop: Crop) -> Value[tuple[Decimal, Decimal]] | Unknown:
+        """The yields the level "mittel" spans, t/ha."""
+        bands = {
+            YieldLevel(r["level"]): r
+            for r in self._rows("yield_bands.csv")
+            if r["crop"] == crop.key
+        }
+        if YieldLevel.LOW not in bands or YieldLevel.MEDIUM not in bands:
+            return self._gap("yield_bands.csv")
+        low, high = bands[YieldLevel.LOW], bands[YieldLevel.MEDIUM]
+        return Value(
+            (Decimal(low["upper_t_per_ha"]), Decimal(high["upper_t_per_ha"])),
+            self._citation(high),
+        )
+
     def cap(
         self,
         crop: Crop,

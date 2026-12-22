@@ -600,7 +600,7 @@ def read_fertiliser_report(year: Year, membership: FarmMembership, db: Db) -> Fe
             PredecessorClassOut(key=key, label=label, credit=float(credit))
             for key, label, credit in rules.predecessor_classes()
         ],
-        rows=[_balance_row(row, names, rules) for row in balance.rows],
+        rows=[balance_row(row, names, rules) for row in balance.rows],
         whole_farm=_whole_farm(
             whole_farm.build(
                 rules,
@@ -613,13 +613,15 @@ def read_fertiliser_report(year: Year, membership: FarmMembership, db: Db) -> Fe
             ),
             names,
         ),
-        sources=[
-            SourceOut(
-                id=s.id, citation=s.citation, url=s.url, retrieved_on=s.retrieved_on, note=s.note
-            )
-            for s in _sources(rules, balance.rows)
-        ],
+        sources=balance_sources(rules, balance.rows),
     )
+
+
+def balance_sources(rules: RuleSet, rows: tuple[field_balance.Row, ...]) -> list[SourceOut]:
+    return [
+        SourceOut(id=s.id, citation=s.citation, url=s.url, retrieved_on=s.retrieved_on, note=s.note)
+        for s in _sources(rules, rows)
+    ]
 
 
 def _kg(value: Decimal | None) -> float | None:
@@ -672,7 +674,7 @@ def _variants(rules: RuleSet, land_use_code: str) -> tuple[str, ...]:
     return ()
 
 
-def _balance_row(
+def balance_row(
     row: field_balance.Row, names: dict[uuid.UUID, str], rules: RuleSet
 ) -> BalanceRowOut:
     plot = row.plot
@@ -730,6 +732,7 @@ def _balance_row(
             fertilisation_note=plot.note,
             starting_carry=plot.starting_carry,
             cover_crop_credit=plot.cover_crop_credit,
+            expected_yield_t_per_ha=plot.expected_yield,
         ),
         variant_options=[
             CropOut(key=key, label=rules.crop(key).label, basis=None)

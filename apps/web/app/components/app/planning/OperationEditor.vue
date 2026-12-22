@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ChoiceField, OperationDetails, OperationTypeCode } from '~/utils/operation-details'
-import { DETAIL_FIELDS, detailsProblem, TELLING_DETAIL } from '~/utils/operation-details'
+import { DETAIL_FIELDS, defaultUnitFor, detailsProblem, TELLING_DETAIL, unitsFor } from '~/utils/operation-details'
 import { isoWeekYear, likelyWeekYear, mondayOfWeek } from '~/utils/operations-plan'
 import type { OperationState } from '~/utils/operations-plan'
 import { isoWeek } from '~/utils/dates'
@@ -14,6 +14,8 @@ const props = defineProps<{
   /** The weeks of the Operations before and after it in the row. */
   neighbours?: { previous?: string | null, next?: string | null }
   existing?: boolean
+  /** The type is given, e.g. a new application in the fertilisation mode. */
+  fixedType?: boolean
 }>()
 
 const emit = defineEmits<{ save: [plan: Plan], remove: [] }>()
@@ -67,10 +69,34 @@ const tellingValue = computed({
   set: (value: string) => {
     const next = { ...details.value, [telling.value!.key]: value === NONE ? undefined : value } as Record<string, unknown>
     if (telling.value!.key === 'farm_input_id' && type.value === 'fertilisation') {
-      const unit = unitsFor((farmInputs.value ?? []).find(i => i.id === value)?.unit)
-      if (unit && !unit.includes(String(next.unit))) next.unit = next.amount === undefined ? undefined : unit[0]
+      const inputUnit = (farmInputs.value ?? []).find(i => i.id === value)?.unit
+      const fitting = unitsFor(inputUnit)
+      if (fitting && !fitting.includes(String(next.unit))) next.unit = next.amount === undefined ? undefined : defaultUnitFor(inputUnit)
     }
     details.value = next as OperationDetails
+  }
+})
+
+const values = computed(() => details.value as Record<string, unknown>)
+const chosenInput = computed(() => (farmInputs.value ?? []).find(i => i.id === values.value.farm_input_id) ?? null)
+const unitItems = computed(() => {
+  const fitting = unitsFor(chosenInput.value?.unit)
+  return ['kg_per_ha', 't_per_ha', 'm3_per_ha', 'l_per_ha']
+    .filter(o => !fitting || fitting.includes(o))
+    .map(o => ({ label: t(`app.details.values.fertilisationUnit.${o}`), value: o }))
+})
+const defaultUnit = computed(() => defaultUnitFor(chosenInput.value?.unit) ?? 'kg_per_ha')
+const amount = computed({
+  get: () => typeof values.value.amount === 'number' ? values.value.amount : '',
+  set: (raw: string | number) => {
+    const parsed = raw === '' ? undefined : Number(String(raw).replace(',', '.'))
+    details.value = { ...details.value, amount: parsed, unit: parsed === undefined ? undefined : values.value.unit ?? defaultUnit.value } as OperationDetails
+  }
+})
+const unit = computed({
+  get: () => String(values.value.unit ?? defaultUnit.value),
+  set: (value: string) => {
+    details.value = { ...details.value, unit: value } as OperationDetails
   }
 })
 
@@ -91,7 +117,10 @@ function save() {
     data-testid="operation-editor"
     @submit.prevent="save"
   >
-    <div class="flex flex-wrap gap-1">
+    <div
+      v-if="!fixedType"
+      class="flex flex-wrap gap-1"
+    >
       <UButton
         v-for="value in TYPES"
         :key="value"
@@ -136,6 +165,7 @@ function save() {
       <UFormField
         v-if="telling && !all"
         :label="telling.kind === 'input' ? t(`app.details.fields.input.${telling.inputKind}`) : t(`app.details.fields.${telling.key}`)"
+        :help="telling.kind === 'input' && tellingItems.length === 1 ? t('app.details.noInputs') : undefined"
         size="sm"
         class="min-w-0 flex-1"
       >
@@ -147,6 +177,40 @@ function save() {
         />
       </UFormField>
     </div>
+    <!-- The amount is what an application is mostly about. -->
+    <div
+      v-if="type === 'fertilisation' && !all"
+      class="flex items-end gap-2"
+    >
+      <UFormField
+        :label="t('app.details.fields.amount')"
+        size="sm"
+        class="w-28"
+      >
+        <UInput
+          v-model="amount"
+          type="number"
+          inputmode="decimal"
+          min="0"
+          step="0.1"
+          data-testid="operation-amount"
+        />
+      </UFormField>
+      <USelect
+        v-model="unit"
+        :items="unitItems"
+        size="sm"
+        class="w-28"
+        :aria-label="t('app.details.fields.unit')"
+        data-testid="operation-unit"
+      />
+    </div>
+    <p
+      v-if="problem && !all"
+      class="text-xs text-error"
+    >
+      {{ t(`app.details.errors.${problem}`) }}
+    </p>
     <p
       v-if="invalidWeek"
       class="text-xs text-error"

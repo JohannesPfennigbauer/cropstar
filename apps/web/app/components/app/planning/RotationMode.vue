@@ -7,6 +7,9 @@ import { batchOf, EditHistory } from '~/utils/planning-edits'
 import type { Batch } from '~/utils/planning-edits'
 import type { GridChange, GridColumn, GridGroup, GridPick } from '~/utils/planning-grid'
 import type { PlanningRow } from '~/utils/planning'
+import { chartPlots } from '~/utils/planning'
+import { areaByCrop, areaByYear, hectaresByWeek } from '~/utils/planning-charts'
+import { shownWeek } from '~/utils/operations-plan'
 import CropPlanCell from '~/components/app/planning/CropPlanCell.vue'
 import RotationCell from '~/components/app/planning/RotationCell.vue'
 
@@ -42,6 +45,15 @@ const { data: plan, refresh } = await useAsyncData(
 const { data: landUseList } = await useAsyncData(
   () => `planning-land-uses-${props.farmId}`,
   async () => (await api.GET('/api/farms/{farm_id}/land-uses', { params: { path: { farm_id: props.farmId } } })).data ?? []
+)
+
+// Only for the week chart.
+const { data: operationPlan } = await useAsyncData(
+  () => `planning-rotation-operations-${props.farmId}-${props.year}`,
+  async () => (await api.GET('/api/farms/{farm_id}/harvest-years/{year}/planning/operations', {
+    params: { path: { farm_id: props.farmId, year: props.year } }
+  })).data ?? null,
+  { watch: [() => props.year] }
 )
 
 const landUses = computed<LandUseOption[]>(() => landUseList.value ?? [])
@@ -151,7 +163,7 @@ const columns = computed<GridColumn<Row>[]>(() => [
   ...(plan.value?.years ?? []).map(year => ({
     key: columnKey(year),
     title: String(year),
-    width: 190,
+    width: 160,
     group: 'plan',
     picker: true,
     cell: CropPlanCell,
@@ -354,6 +366,21 @@ function rotationGroups(plotId: string): CommandPaletteGroup[] {
   }]
 }
 
+// ── Charts ────────────────────────────────────────────────────────────────
+
+const plots = computed(() => chartPlots(props.rows))
+const worked = computed(() => (operationPlan.value?.operations ?? [])
+  .map(o => ({ plot_id: o.plot_id, operation_type: o.operation_type, week: shownWeek(o) })))
+const planYears = computed(() => [props.year, ...plan.value?.years ?? []])
+const cropsOverYears = computed(() => areaByYear(plots.value, planYears.value, (plotId, year) => {
+  if (year === props.year) {
+    const plot = plots.value.find(p => p.id === plotId)
+    return plot ? { crop: plot.crop, category: plot.category } : null
+  }
+  const entry = (plan.value?.entries ?? []).find(e => e.plot_id === plotId && e.harvest_year === year)
+  return entry ? { crop: entry.land_use_name, category: landUseByCode.value.get(entry.land_use_code)?.category ?? 'other' } : null
+}))
+
 const pickerGroups = computed(() => {
   const pick = picking.value
   if (!pick) return []
@@ -362,47 +389,47 @@ const pickerGroups = computed(() => {
 </script>
 
 <template>
-  <div class="space-y-3">
-    <div
-      v-if="!viewOnly && openSuggestions.length"
-      class="flex flex-wrap items-center gap-2 text-sm"
-      data-testid="crop-plan-suggestions"
+  <div>
+    <Teleport
+      defer
+      to="#planning-charts"
     >
-      <span class="text-muted">{{ t('app.planning.rotation.suggestionsLead', { count: openSuggestions.length }, openSuggestions.length) }}</span>
-      <UButton
-        size="xs"
-        color="neutral"
-        variant="outline"
-        icon="i-lucide-check"
-        :label="t('app.planning.rotation.confirmSelected')"
-        data-testid="confirm-selected"
-        @click="confirmSelected"
+      <AppPlanningCharts
+        :year="year"
+        :area="areaByCrop(plots)"
+        :weeks="hectaresByWeek(worked, plots)"
+        :third="{ kind: 'years', years: planYears, ...cropsOverYears }"
       />
-      <UButton
-        size="xs"
-        color="neutral"
-        variant="outline"
-        icon="i-lucide-check-check"
-        :label="t('app.planning.rotation.confirmAll')"
-        data-testid="confirm-all"
-        @click="confirm(openSuggestions)"
-      />
-    </div>
-    <p
-      v-if="!rotations.length && !viewOnly"
-      class="text-sm text-muted"
-      data-testid="no-rotations"
+    </Teleport>
+    <Teleport
+      defer
+      to="#planning-actions"
     >
-      {{ t('app.planning.rotation.noRotations') }}
-      <ULink
-        :to="localePath('/app/farm')"
-        class="underline decoration-dotted hover:text-primary"
-      >{{ t('app.planning.rotation.toRotations') }}</ULink>
-    </p>
+      <AppPlanningSuggestionBar
+        v-if="!viewOnly && openSuggestions.length"
+        testid="crop-plan-suggestions"
+        :count="openSuggestions.length"
+        @selected="confirmSelected"
+        @all="confirm(openSuggestions)"
+      />
+      <AppPlanningHelpButton>
+        <p>{{ t('app.planning.modes.rotation.lead') }}</p>
+        <p
+          v-if="!rotations.length && !viewOnly"
+          data-testid="no-rotations"
+        >
+          {{ t('app.planning.rotation.noRotations') }}
+          <ULink
+            :to="localePath('/app/farm')"
+            class="underline decoration-dotted hover:text-primary"
+          >{{ t('app.planning.rotation.toRotations') }}</ULink>
+        </p>
+      </AppPlanningHelpButton>
+    </Teleport>
     <AppPlanningGrid
       ref="grid"
       v-model:folded="folded"
-      class="h-[calc(100vh-22rem)] min-h-96"
+      :row-height="34"
       :rows="rows"
       :columns="columns"
       :groups="groups"

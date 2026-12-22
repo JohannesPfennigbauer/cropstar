@@ -1,5 +1,13 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 import { seedDemoAdmin, signIn } from './support'
+
+/** The Planning page with every Plot, not only the active ones it starts with. */
+async function openPlanning(page: Page) {
+  await page.getByRole('link', { name: 'Planung', exact: true }).click()
+  // The dashboard has the same pills and stays up while this page loads.
+  await expect(page.getByTestId('planning-charts')).toBeVisible()
+  await page.getByTestId('plot-group-pill').filter({ hasText: 'Aktive' }).click()
+}
 
 test('the menu offers Übersicht, Aufgaben, Planung and Betrieb, and every report opens as a print preview from the Farm', async ({ page }) => {
   const { email, password } = seedDemoAdmin('e2e-reports')
@@ -31,6 +39,10 @@ test('planning shows the Plots with the base columns, keeps mode and filter in t
   await expect(grid.getByRole('columnheader', { name: 'FS.Schlag' })).toBeVisible()
   await expect(grid.getByRole('columnheader', { name: 'Kultur' })).toBeVisible()
   await expect(grid.getByRole('gridcell', { name: 'Winterroggen' })).toBeVisible()
+  // Fallow ground is left out until asked for.
+  await expect(page.getByTestId('plot-group-pill').filter({ hasText: 'Aktive' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(grid.getByRole('gridcell', { name: 'Grünbrache' })).toHaveCount(0)
+  for (const chart of ['area', 'weeks', 'third']) await expect(page.getByTestId(`chart-${chart}`)).toBeVisible()
 
   await page.getByTestId('plot-crop-pill').filter({ hasText: 'Winterroggen' }).click()
   await page.getByRole('tab', { name: 'Maßnahmen' }).click()
@@ -50,7 +62,7 @@ test('planning shows the Plots with the base columns, keeps mode and filter in t
 test('the crop plan is picked in a cell, pasted over several Plots, undone and kept', async ({ page }) => {
   const { email, password } = seedDemoAdmin('e2e-crop-plan')
   await signIn(page, email, password)
-  await page.getByRole('link', { name: 'Planung', exact: true }).click()
+  await openPlanning(page)
 
   const cell = (row: number, column: number) =>
     page.locator(`revogr-data[col-type=rgCol] .rgCell[data-rgrow="${row}"][data-rgcol="${column}"]`)
@@ -61,7 +73,7 @@ test('the crop plan is picked in a cell, pasted over several Plots, undone and k
   await cell(0, 1).click()
   await page.keyboard.type('winterdinkel')
   const picker = page.getByTestId('grid-picker')
-  await expect(picker).toBeVisible()
+  await expect(page.getByPlaceholder('Kultur suchen …')).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(picker).toBeHidden()
   await expect(cell(0, 1)).toHaveText('Winterdinkel (spelz)')
@@ -98,7 +110,7 @@ test('a standard rotation suggests the next years, which are taken with one clic
   await expect(rotations.getByTestId('standard-rotation')).toContainText('Winterroggen → Sommergerste → Sonnenblumen')
   await expect(rotations.getByTestId('rotation-default')).toBeVisible()
 
-  await page.getByRole('link', { name: 'Planung', exact: true }).click()
+  await openPlanning(page)
   const cell = (row: number, column: number) =>
     page.locator(`revogr-data[col-type=rgCol] .rgCell[data-rgrow="${row}"][data-rgcol="${column}"]`)
   // Plot 1.1 grows winter rye: the rotation continues with spring barley, sunflowers, rye.
@@ -107,6 +119,14 @@ test('a standard rotation suggests the next years, which are taken with one clic
   await expect(cell(0, 2).getByTestId('crop-plan-suggestion')).toHaveText('Sonnenblumen')
   await cell(0, 1).getByTestId('crop-plan-suggestion').hover()
   await expect(page.getByTestId('planning-grid-tip')).toContainText('Standardfruchtfolge „Hauptfolge“')
+
+  // The selected cells alone, then all of them.
+  await cell(0, 1).click()
+  await page.getByTestId('confirm-selected').click()
+  await expect(cell(0, 1).getByTestId('crop-plan-suggestion')).toHaveCount(0)
+  await expect(cell(0, 2).getByTestId('crop-plan-suggestion')).toHaveText('Sonnenblumen')
+  await page.keyboard.press('Control+z')
+  await expect(cell(0, 1).getByTestId('crop-plan-suggestion')).toHaveText('Sommergerste')
 
   await page.getByTestId('confirm-all').click()
   await expect(page.getByTestId('crop-plan-suggestions')).toBeHidden()
@@ -134,7 +154,7 @@ test('a crop planned back within its rotation break carries a neutral note with 
   })
   expect(status).toBe(201)
 
-  await page.getByRole('link', { name: 'Planung', exact: true }).click()
+  await openPlanning(page)
   const cell = (row: number, column: number) =>
     page.locator(`revogr-data[col-type=rgCol] .rgCell[data-rgrow="${row}"][data-rgcol="${column}"]`)
   await expect(cell(2, 2).getByTestId('crop-plan-suggestion')).toHaveText('Sonnenblumen')
@@ -150,12 +170,13 @@ test('a crop planned back within its rotation break carries a neutral note with 
 test('the next Harvest Year starts from the crop plan, with unplanned Plots standing out', async ({ page }) => {
   const { email, password } = seedDemoAdmin('e2e-next-year')
   await signIn(page, email, password)
-  await page.getByRole('link', { name: 'Planung', exact: true }).click()
+  await openPlanning(page)
 
   const cell = (row: number, column: number) =>
     page.locator(`revogr-data[col-type=rgCol] .rgCell[data-rgrow="${row}"][data-rgcol="${column}"]`)
   await cell(0, 1).click()
   await page.keyboard.type('sommerhafer')
+  await expect(page.getByPlaceholder('Kultur suchen …')).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(cell(0, 1)).toHaveText('Sommerhafer')
 
@@ -215,7 +236,7 @@ test('a rotation is built year by year from crop cards, and own crop values show
 test('an operation planned once and pasted onto other Plots is one Task, and a tick records it', async ({ page }) => {
   const { email, password } = seedDemoAdmin('e2e-operations')
   await signIn(page, email, password)
-  await page.getByRole('link', { name: 'Planung', exact: true }).click()
+  await openPlanning(page)
   await page.getByRole('tab', { name: 'Maßnahmen' }).click()
 
   const rowCells = (row: number) => page.locator(`revogr-data[col-type=rgCol] .rgCell[data-rgrow="${row}"]`)
@@ -251,7 +272,11 @@ test('an operation planned once and pasted onto other Plots is one Task, and a t
   await page.getByTestId('tick-confirm').click()
   await expect(rowCells(0).getByRole('button', { name: 'Doch nicht erledigt' })).toBeVisible()
 
-  // One Suggestion taken with its tick, then all the others.
+  // The selected Suggestion with the button above, one with its tick, then all the others.
+  const tillage = cell(0, 0).getByTestId('operation-suggestion')
+  await tillage.click({ position: { x: 40, y: 10 } })
+  await page.getByTestId('confirm-selected').click()
+  await expect(cell(0, 0).getByTestId('operation-cell')).toContainText('Bodenbearbeitung')
   const sowing = cell(0, 1).getByRole('button', { name: 'Vorschlag übernehmen' })
   await sowing.click()
   await expect(cell(0, 1).getByTestId('operation-cell')).toContainText('Aussaat')
@@ -263,4 +288,37 @@ test('an operation planned once and pasted onto other Plots is one Task, and a t
   await page.getByRole('link', { name: 'Aufgaben', exact: true }).click()
   const card = page.getByText('Mechanische Beikrautregulierung · Striegel')
   await expect(card).toHaveCount(1)
+})
+
+test('a planned application shows in the Planned Balance until it is ticked', async ({ page }) => {
+  const { email, password } = seedDemoAdmin('e2e-fertilisation')
+  await signIn(page, email, password)
+  const me = await (await page.request.get('/api/me')).json()
+  const created = await page.request.post(`/api/farms/${me.memberships[0].farm.id}/farm-inputs`, {
+    data: { kind: 'fertiliser', name: 'Rindermist', category: 'solid_manure', unit: 't', total_n: 5, value_source: 'standard_value', source_reference: 'RSD' }
+  })
+  expect(created.status()).toBe(201)
+
+  await page.getByRole('link', { name: 'Planung', exact: true }).click()
+  await page.getByRole('tab', { name: 'Düngung' }).click()
+  await page.getByTestId('plot-crop-pill').filter({ hasText: 'Winterroggen' }).click()
+  const cell = (column: number) => page.locator(`revogr-data[col-type=rgCol] .rgCell[data-rgrow="0"][data-rgcol="${column}"]`)
+  const figure = (key: string) => page.getByTestId(`balance-${key}`)
+
+  await cell(0).getByRole('button', { name: 'Maßnahme hinzufügen' }).click()
+  const editor = page.getByTestId('operation-editor')
+  await editor.getByTestId('operation-week').fill('14')
+  await editor.getByTestId('operation-detail').click()
+  await page.getByRole('option', { name: 'Rindermist' }).click()
+  await editor.getByTestId('operation-amount').fill('10')
+  await editor.getByTestId('operation-save').click()
+  await expect(cell(0).getByTestId('operation-cell')).toContainText('Rindermist')
+
+  // Only the plan counts it until it is done.
+  await expect(figure('applied')).toHaveText('0,0')
+  await expect(figure('appliedPlanned')).toHaveText('22,8')
+
+  await cell(0).getByRole('button', { name: 'Als erledigt markieren' }).click()
+  await page.getByTestId('tick-confirm').click()
+  await expect(figure('applied')).toHaveText('22,8')
 })

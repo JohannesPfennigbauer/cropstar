@@ -116,8 +116,8 @@ const userMenu = computed<DropdownMenuItem[][]>(() => [
     </header>
 
     <main
-      class="container-page flex-1 py-10 print:py-0"
-      :class="{ 'container-wide': route.meta.wide }"
+      class="container-page flex-1 print:py-0"
+      :class="[route.meta.wide && 'container-wide', route.meta.dense ? 'pt-3 pb-1' : 'py-10']"
     >
       <slot />
     </main>

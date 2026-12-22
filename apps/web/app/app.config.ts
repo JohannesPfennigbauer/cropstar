@@ -10,6 +10,11 @@ export default defineAppConfig({
       slots: {
         content: 'z-60'
       }
+    },
+    selectMenu: {
+      slots: {
+        content: 'z-60'
+      }
     }
   }
 })
