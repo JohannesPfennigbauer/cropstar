@@ -16,6 +16,12 @@ describe('dates', () => {
     expect(isOverdue({ status: 'done', due_date: '2027-03-01' }, '2027-03-20')).toBe(false)
     expect(isOverdue({ status: 'open', due_date: null }, '2027-03-20')).toBe(false)
   })
+
+  it('takes a Task planned for a week as overdue only once that week has passed', () => {
+    const task = { status: 'open', due_date: null, planned_week: '2027-03-15' }
+    expect(isOverdue(task, '2027-03-21')).toBe(false)
+    expect(isOverdue(task, '2027-03-22')).toBe(true)
+  })
 })
 
 describe('calendar weeks', () => {

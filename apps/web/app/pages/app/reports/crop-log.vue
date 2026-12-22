@@ -86,32 +86,15 @@ async function openTask(taskId: string) {
   editing.value = data
   editorOpen.value = true
 }
-
-function print() {
-  window.print()
-}
 </script>
 
 <template>
-  <div class="space-y-6">
-    <div class="flex flex-wrap items-start justify-between gap-4 print:hidden">
-      <div>
-        <h1 class="text-3xl font-semibold text-highlighted">
-          {{ t('app.cropLog.title') }}
-        </h1>
-        <p class="mt-1 max-w-2xl text-sm text-muted">
-          {{ t('app.cropLog.lead') }}
-        </p>
-      </div>
-      <UButton
-        v-if="log"
-        icon="i-lucide-printer"
-        :label="t('app.cropLog.print')"
-        data-testid="print-crop-log"
-        @click="print"
-      />
-    </div>
-
+  <AppReportPreview
+    :title="t('app.cropLog.title')"
+    :lead="t('app.cropLog.lead')"
+    :printable="Boolean(log)"
+    print-testid="print-crop-log"
+  >
     <UAlert
       v-if="!farm"
       color="neutral"
@@ -186,46 +169,11 @@ function print() {
         class="rounded-lg border border-default bg-default p-4 sm:p-6 print:border-0 print:p-0"
         data-testid="crop-log"
       >
-        <header class="flex flex-wrap items-end justify-between gap-4 border-b border-default pb-4">
-          <div>
-            <h2 class="font-display text-2xl font-semibold text-highlighted">
-              {{ t('app.cropLog.title') }}
-            </h2>
-            <p class="text-sm text-muted">
-              {{ t('app.cropLog.header.farm') }}: {{ header.farm_name }}
-            </p>
-          </div>
-          <dl class="grid grid-cols-[auto_auto] gap-x-4 gap-y-0.5 text-sm">
-            <template v-if="header.holder_name">
-              <dt class="text-muted">
-                {{ t('app.cropLog.header.holder') }}
-              </dt>
-              <dd data-testid="crop-log-holder">
-                {{ header.holder_name }}
-              </dd>
-            </template>
-            <template v-if="address">
-              <dt class="text-muted">
-                {{ t('app.cropLog.header.address') }}
-              </dt>
-              <dd>{{ address }}</dd>
-            </template>
-            <template v-if="header.ama_farm_number">
-              <dt class="text-muted">
-                {{ t('app.cropLog.header.farmNumber') }}
-              </dt>
-              <dd class="tabular-nums">
-                {{ header.ama_farm_number }}
-              </dd>
-            </template>
-            <dt class="text-muted">
-              {{ t('app.cropLog.header.harvestYear') }}
-            </dt>
-            <dd class="font-semibold tabular-nums">
-              {{ log.harvest_year }}
-            </dd>
-          </dl>
-        </header>
+        <AppReportHeader
+          :title="t('app.cropLog.title')"
+          :header="header"
+          :year="log.harvest_year"
+        />
 
         <div
           v-if="log.lines.length"
@@ -329,5 +277,5 @@ function print() {
       :harvest-year="year"
       @changed="refresh()"
     />
-  </div>
+  </AppReportPreview>
 </template>

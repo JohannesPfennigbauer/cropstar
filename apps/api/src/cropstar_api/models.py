@@ -338,6 +338,10 @@ class Plot(Base):
     # The legume share and use of a cover crop before the main crop: "none" (up to 60 %
     # legumes), "used_over_60" or "unused_over_60" (NAPV Anlage 3 Abschn. III).
     cover_crop_credit: Mapped[str | None] = mapped_column(String(20))
+    # The Standard Rotation the Plot follows; without one, the Farm's default applies.
+    standard_rotation_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("standard_rotations.id", ondelete="SET NULL")
+    )
 
     field: Mapped[Field] = relationship(back_populates="plots")
 
@@ -465,6 +469,8 @@ class Task(Base):
     title: Mapped[str | None] = mapped_column(String(200))
     description: Mapped[str | None] = mapped_column(Text)
     due_date: Mapped[date | None]
+    # The Monday of the planned calendar week; the due date, when set, lies in it.
+    planned_week: Mapped[date | None]
     priority: Mapped[Priority] = mapped_column(_pg_enum(Priority, "priority"))
     status: Mapped[TaskStatus] = mapped_column(_pg_enum(TaskStatus, "task_status"))
     # People references survive account deletion as NULL: shown as "former member".
@@ -506,7 +512,10 @@ class Operation(Base):
     """The Plot-specific part of a Task that has an Operation Type."""
 
     __tablename__ = "operations"
-    __table_args__ = (UniqueConstraint("task_id", "plot_id"),)
+    # Deferred: replanning moves Operations between Tasks within one transaction.
+    __table_args__ = (
+        UniqueConstraint("task_id", "plot_id", deferrable=True, initially="DEFERRED"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     task_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("tasks.id", ondelete="CASCADE"))
@@ -636,3 +645,75 @@ class FarmInput(Base):
     updated_at: Mapped[datetime]
     # Archived inputs stay on past records but are no longer offered.
     archived_at: Mapped[datetime | None]
+
+
+class CropPlanEntry(Base):
+    """What a Farm intends to grow on the ground of a Plot in a later Harvest Year (Anbauplan).
+
+    It stays with the Plot it was made on, so it later shows what was planned in which year.
+    """
+
+    __tablename__ = "crop_plan_entries"
+    __table_args__ = (
+        UniqueConstraint("plot_id", "harvest_year"),
+        CheckConstraint("harvest_year BETWEEN 1990 AND 2200", name="harvest_year_in_range"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    plot_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("plots.id", ondelete="CASCADE"), index=True
+    )
+    # The Harvest Year planned for, after the Plot's own.
+    harvest_year: Mapped[int] = mapped_column(SmallInteger)
+    land_use_code: Mapped[str] = mapped_column(String(10))
+    land_use_name: Mapped[str] = mapped_column(String(200))
+    seed_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("farm_inputs.id", ondelete="SET NULL")
+    )
+    updated_at: Mapped[datetime]
+    updated_by_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
+
+
+class StandardRotation(Base):
+    """A named, repeating sequence of Land Uses a Farm intends to follow (Standardfruchtfolge)."""
+
+    __tablename__ = "standard_rotations"
+    __table_args__ = (UniqueConstraint("farm_id", "name"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    farm_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("farms.id", ondelete="CASCADE"), index=True
+    )
+    name: Mapped[str] = mapped_column(String(100))
+    # Where the Farm lists it among its rotations.
+    position: Mapped[int] = mapped_column(SmallInteger)
+    land_use_codes: Mapped[list[str]] = mapped_column(ARRAY(String(10)))
+    # The rotation of Plots without one of their own; exactly one per Farm when any exist.
+    is_default: Mapped[bool] = mapped_column(server_default="false")
+    updated_at: Mapped[datetime]
+
+
+class CropValue(Base):
+    """A Farm's own Crop Values for a crop, or for one seed (variety) of it. A missing value is
+    inherited: from the crop's values, else from the reference data."""
+
+    __tablename__ = "crop_values"
+    __table_args__ = (
+        UniqueConstraint("farm_id", "crop", "seed_id", postgresql_nulls_not_distinct=True),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    farm_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("farms.id", ondelete="CASCADE"), index=True
+    )
+    # A key of rotation_knowledge/values.csv.
+    crop: Mapped[str] = mapped_column(String(40))
+    seed_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("farm_inputs.id", ondelete="CASCADE")
+    )
+    break_years: Mapped[int | None] = mapped_column(SmallInteger)
+    n_effect_kg_ha: Mapped[Decimal | None] = mapped_column(Numeric(5, 1))
+    gross_margin_eur_ha: Mapped[Decimal | None] = mapped_column(Numeric(8, 2))
+    updated_at: Mapped[datetime]

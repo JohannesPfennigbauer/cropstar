@@ -1,13 +1,19 @@
 import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import { demoExport, openUpload, registerFarm } from './support'
+
+async function openReport(page: Page, report: 'fieldBalance' | 'wholeFarm') {
+  await page.getByRole('link', { name: 'Betrieb', exact: true }).click()
+  await page.getByTestId(`open-${report}`).click()
+}
 
 test('the fertiliser report shows what is missing, lets it be fixed in the table and explains every figure', async ({ page }) => {
   await registerFarm(page)
   await (await openUpload(page, demoExport())).getByTestId('area-upload-confirm').click()
   await expect(page.getByText('Erntejahr 2026 übernommen', { exact: true })).toBeVisible()
 
-  await page.getByRole('link', { name: 'Düngung', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Düngebericht', level: 1 })).toBeVisible()
+  await openReport(page, 'fieldBalance')
+  await expect(page.getByRole('heading', { name: 'Schlagbilanz', level: 1 })).toBeVisible()
   await expect(page.getByTestId('fertiliser-report-disclaimer')).toContainText('keine Verantwortung')
   await expect(page.getByTestId('fertiliser-report-sources')).toContainText('Nitrat-Aktionsprogramm-Verordnung')
 
@@ -67,7 +73,7 @@ test('farm settings and plot details are stated in place and change the balance'
   await settings.getByTestId('save-farm-settings').click()
   await expect(page.getByText('Einstellungen für 2026 gespeichert', { exact: true })).toBeVisible()
 
-  await page.getByRole('link', { name: 'Düngung', exact: true }).click()
+  await page.getByTestId('open-fieldBalance').click()
   await expect(page.getByTestId('fertiliser-report-settings')).toContainText('keine Beregnung')
 
   // Feed or malting barley is chosen in the crop column.
@@ -94,24 +100,26 @@ test('farm settings and plot details are stated in place and change the balance'
   await expect(rye.getByTestId('cell-carry')).toContainText('0,0')
 })
 
-test('the whole-farm part sums the farm, and the printout leaves out navigation and the incomplete list', async ({ page }) => {
+test('the whole-farm records sum the farm, and the printout leaves out navigation and the incomplete list', async ({ page }) => {
   await registerFarm(page)
   await (await openUpload(page, demoExport())).getByTestId('area-upload-confirm').click()
   await expect(page.getByText('Erntejahr 2026 übernommen', { exact: true })).toBeVisible()
-  await page.getByRole('link', { name: 'Düngung', exact: true }).click()
+  await openReport(page, 'wholeFarm')
 
+  await expect(page.getByRole('heading', { name: 'Gesamtbetriebliche Aufzeichnungen', level: 1 })).toBeVisible()
   const wholeFarm = page.getByTestId('whole-farm')
-  await expect(wholeFarm).toContainText('Gesamtbetriebliche Aufzeichnungen')
   await expect(wholeFarm.getByTestId('whole-farm-area')).toContainText('ha')
   // Without stated animal husbandry the 170 kg check cannot be assessed, and says why.
   await expect(wholeFarm.getByTestId('check-napv_manure').getByTestId('check-result')).toContainText('Tierhaltung nicht angegeben')
-  const incomplete = page.getByTestId('fertiliser-report-incomplete')
-  await expect(incomplete.getByTestId('fertiliser-report-missing').filter({ hasText: 'Gesamtbetrieb' }).first()).toBeVisible()
+  const incomplete = page.getByTestId('whole-farm-incomplete')
+  await expect(incomplete.getByTestId('whole-farm-missing').filter({ hasText: 'Tierhaltung nicht angegeben' })).toBeVisible()
+  // Gaps of single Plots are completed in the field balance.
+  await expect(incomplete.getByTestId('whole-farm-incomplete-plots')).toContainText('nicht vollständig beurteilbar')
 
   await page.emulateMedia({ media: 'print' })
   await expect(page.locator('header').first()).toBeHidden()
   await expect(incomplete).toBeHidden()
-  await expect(page.getByTestId('print-fertiliser-report')).toBeHidden()
+  await expect(page.getByTestId('print-whole-farm')).toBeHidden()
   await expect(wholeFarm).toBeVisible()
   await expect(page.getByTestId('fertiliser-report-disclaimer')).toBeVisible()
   await expect(page.getByTestId('fertiliser-report-print-lock')).toContainText('nicht gesperrt')

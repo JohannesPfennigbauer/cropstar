@@ -205,6 +205,12 @@ function seedLine(input: FarmInput): string {
       </p>
     </section>
 
+    <AppCropValuesTable
+      v-if="farm && !onlyUncategorised"
+      :farm-id="farm.id"
+      :can-write="canWrite"
+    />
+
     <UButton
       v-if="archivedCount"
       color="neutral"

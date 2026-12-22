@@ -47,17 +47,12 @@ const demandReasons = computed(() => demand.value.missing.map(what => t(`app.fer
 
 <template>
   <section
-    class="mt-8 space-y-6 text-sm print:break-before-page"
+    class="mt-6 space-y-6 text-sm"
     data-testid="whole-farm"
   >
-    <div>
-      <h3 class="text-lg font-semibold text-highlighted">
-        {{ t('app.fertiliserReport.wholeFarm.title') }}
-      </h3>
-      <p class="text-xs text-muted">
-        {{ t('app.fertiliserReport.wholeFarm.lead') }}
-      </p>
-    </div>
+    <p class="text-xs text-muted">
+      {{ t('app.fertiliserReport.wholeFarm.lead') }}
+    </p>
 
     <div>
       <h4 class="font-semibold">

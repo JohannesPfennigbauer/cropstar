@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Schemas } from '@cropstar/api-client'
 import { plotNumbers } from '~/utils/crop-log'
-import { citationText, fixAction, GROUPS, groupOf, incompleteRows, kgN, shownColumns, uniqueMissing, wholeFarmMissing } from '~/utils/fertiliser-report'
+import { citationText, fixAction, GROUPS, groupOf, incompleteRows, kgN, shownColumns, uniqueMissing } from '~/utils/fertiliser-report'
 import type { BalanceRow, Column, EditableColumn, GroupKey, MissingItem } from '~/utils/fertiliser-report'
 import type { PlotFilter, PlotGroup } from '~/utils/plot-filter'
 import { parseDecimal } from '~/utils/inline-edit'
@@ -15,10 +15,10 @@ const router = useRouter()
 const api = useApi()
 const toast = useToast()
 const { farm, membership } = useAuth()
-const { day, decimal } = useFormat()
+const { decimal } = useFormat()
 const { selected: year } = useHarvestYear()
 
-useSeoMeta({ title: () => t('app.fertiliserReport.title') })
+useSeoMeta({ title: () => t('app.reports.fieldBalance.title') })
 
 const isAdmin = computed(() => membership.value?.role === 'admin')
 const canWriteInputs = computed(() => membership.value?.role === 'admin' || membership.value?.role === 'worker')
@@ -37,12 +37,6 @@ const { data: members } = await useAsyncData('fertiliser-report-members', async 
 }, { watch: [() => farm.value?.id] })
 
 const header = computed(() => report.value?.header ?? null)
-const address = computed(() => {
-  const h = header.value
-  if (!h) return ''
-  const town = [h.postcode, h.town].filter(Boolean).join(' ')
-  return [h.street, town].filter(Boolean).join(', ')
-})
 const allRows = computed(() => report.value?.rows ?? [])
 
 // The crop filter lives in the address, as on the overview: ?group=cereals&crop=WINTERROGGEN
@@ -59,10 +53,6 @@ const filter = computed<PlotFilter>({
 const filtering = computed(() => filter.value.group !== null || filter.value.crops.length > 0)
 const rows = computed(() => allRows.value.filter(row => matchesFilter(row.plot, filter.value)))
 const missing = computed(() => uniqueMissing(incompleteRows(rows.value)))
-// The whole farm's own gaps (origin of manure, settings); not affected by the crop filter.
-const farmMissing = computed(() => wholeFarmMissing(report.value?.whole_farm.missing ?? []))
-const excludedApplied = computed(() => allRows.value.filter(row => row.excluded && row.applied_parts.length))
-const producedOn = day(new Date().toISOString().slice(0, 10))
 const locked = computed(() => report.value?.lock !== null && report.value?.lock !== undefined)
 
 // Topics fold to their key figure; the choice lasts for the session.
@@ -379,20 +369,6 @@ function variantItems(row: BalanceRow) {
   ]
 }
 
-// The settings the report applied, in one line for the header and the printout.
-const settingsLine = computed(() => {
-  const s = report.value?.settings
-  if (!s) return ''
-  const yesNo = (value: boolean | null | undefined, yes: string, no: string) =>
-    value === null || value === undefined ? t('app.fertiliserReport.settingsUnstated', { what: yes }) : value ? yes : no
-  return [
-    yesNo(s.organic, t('app.fertiliserReport.settingsOrganic'), t('app.fertiliserReport.settingsConventional')),
-    s.oepul_measures.length ? t('app.fertiliserReport.settingsOepul', { measures: s.oepul_measures.join(', ') }) : t('app.fertiliserReport.settingsNoOepul'),
-    yesNo(s.irrigates, t('app.fertiliserReport.settingsIrrigates'), t('app.fertiliserReport.settingsNoIrrigation')),
-    yesNo(s.keeps_animals, t('app.fertiliserReport.settingsAnimals'), t('app.fertiliserReport.settingsNoAnimals'))
-  ].join(' · ')
-})
-
 async function openCell(row: BalanceRow, column: EditableColumn) {
   const group = groupOf(column)
   if (group && !openGroups.value[group.key]) toggleGroup(group.key)
@@ -463,32 +439,15 @@ function figure(row: BalanceRow, column: Column) {
   } as const
   return figures[column as keyof typeof figures]
 }
-
-function print() {
-  window.print()
-}
 </script>
 
 <template>
-  <div class="space-y-6">
-    <div class="flex flex-wrap items-start justify-between gap-4 print:hidden">
-      <div>
-        <h1 class="text-3xl font-semibold text-highlighted">
-          {{ t('app.fertiliserReport.title') }}
-        </h1>
-        <p class="mt-1 max-w-3xl text-sm text-muted">
-          {{ t('app.fertiliserReport.lead') }}
-        </p>
-      </div>
-      <UButton
-        v-if="report"
-        icon="i-lucide-printer"
-        :label="t('app.fertiliserReport.print')"
-        data-testid="print-fertiliser-report"
-        @click="print"
-      />
-    </div>
-
+  <AppReportPreview
+    :title="t('app.reports.fieldBalance.title')"
+    :lead="t('app.fertiliserReport.lead')"
+    :printable="Boolean(report)"
+    print-testid="print-fertiliser-report"
+  >
     <UAlert
       v-if="!farm"
       color="neutral"
@@ -514,7 +473,7 @@ function print() {
           data-testid="fertiliser-report-lock"
         />
         <UAlert
-          v-if="missing.length || farmMissing.length"
+          v-if="missing.length"
           color="warning"
           variant="subtle"
           icon="i-lucide-circle-alert"
@@ -524,27 +483,6 @@ function print() {
         >
           <template #actions>
             <ul class="w-full divide-y divide-default text-sm">
-              <li
-                v-for="(item, index) in farmMissing"
-                :key="`farm-${index}`"
-                class="flex flex-wrap items-center justify-between gap-2 py-1.5"
-                data-testid="fertiliser-report-missing"
-              >
-                <span>
-                  {{ t('app.fertiliserReport.wholeFarmMissing') }}
-                  · <span class="font-medium">{{ missingLabel(item) }}</span>
-                </span>
-                <UButton
-                  v-if="canFix(item)"
-                  size="xs"
-                  color="neutral"
-                  variant="outline"
-                  icon="i-lucide-pencil"
-                  :label="fixLabel(item)"
-                  :data-testid="`fix-${item.what}`"
-                  @click="fix(null, item)"
-                />
-              </li>
               <li
                 v-for="({ row, item }, index) in missing"
                 :key="index"
@@ -583,44 +521,11 @@ function print() {
         class="rounded-lg border border-default bg-default p-4 sm:p-6 print:border-0 print:p-0"
         data-testid="fertiliser-report"
       >
-        <header class="flex flex-wrap items-end justify-between gap-4 border-b border-default pb-4">
-          <div>
-            <h2 class="font-display text-2xl font-semibold text-highlighted">
-              {{ t('app.fertiliserReport.title') }}
-            </h2>
-            <p class="text-sm text-muted">
-              {{ t('app.cropLog.header.farm') }}: {{ header.farm_name }}
-            </p>
-          </div>
-          <dl class="grid grid-cols-[auto_auto] gap-x-4 gap-y-0.5 text-sm">
-            <template v-if="header.holder_name">
-              <dt class="text-muted">
-                {{ t('app.cropLog.header.holder') }}
-              </dt>
-              <dd>{{ header.holder_name }}</dd>
-            </template>
-            <template v-if="address">
-              <dt class="text-muted">
-                {{ t('app.cropLog.header.address') }}
-              </dt>
-              <dd>{{ address }}</dd>
-            </template>
-            <template v-if="header.ama_farm_number">
-              <dt class="text-muted">
-                {{ t('app.cropLog.header.farmNumber') }}
-              </dt>
-              <dd class="tabular-nums">
-                {{ header.ama_farm_number }}
-              </dd>
-            </template>
-            <dt class="text-muted">
-              {{ t('app.cropLog.header.harvestYear') }}
-            </dt>
-            <dd class="font-semibold tabular-nums">
-              {{ report.harvest_year }}
-            </dd>
-          </dl>
-        </header>
+        <AppReportHeader
+          :title="t('app.reports.fieldBalance.title')"
+          :header="header"
+          :year="report.harvest_year"
+        />
 
         <UAlert
           class="mt-4"
@@ -632,22 +537,14 @@ function print() {
           data-testid="fertiliser-report-disclaimer"
         />
 
-        <h3 class="mt-6 text-lg font-semibold text-highlighted">
-          {{ t('app.fertiliserReport.balanceTitle') }}
-        </h3>
-        <p class="text-xs text-muted">
+        <p class="mt-6 text-xs text-muted">
           {{ t('app.fertiliserReport.unitsHint') }}
         </p>
-        <p
-          class="mt-1 text-xs text-muted"
-          data-testid="fertiliser-report-settings"
-        >
-          {{ t('app.fertiliserReport.settingsTitle', { year: report.harvest_year }) }}: {{ settingsLine }}
-          <ULink
-            :to="localePath('/app/farm')"
-            class="ml-1 underline decoration-dotted hover:text-primary print:hidden"
-          >{{ t('app.fertiliserReport.settingsEdit') }}</ULink>
-        </p>
+        <AppReportSettings
+          class="mt-1"
+          :settings="report.settings"
+          :year="report.harvest_year"
+        />
         <p
           v-if="filtering"
           class="mt-1 text-xs font-medium text-warning"
@@ -1179,67 +1076,11 @@ function print() {
           </ul>
         </section>
 
-        <section
-          v-if="excludedApplied.length"
-          class="mt-6 text-sm"
-          data-testid="fertiliser-report-excluded-applied"
-        >
-          <h3 class="font-semibold text-highlighted">
-            {{ t('app.fertiliserReport.wholeFarm.excludedApplied') }}
-          </h3>
-          <ul class="mt-1 space-y-0.5">
-            <li
-              v-for="row in excludedApplied"
-              :key="row.plot.id"
-            >
-              <span class="tabular-nums">{{ plotNumbers([row.plot]) }}</span>
-              {{ landUseLabel(row.plot.land_use_name) }}:
-              {{ row.applied.value === null ? t('app.fertiliserReport.notAssessable') : `${kgN(row.applied.value, locale)} kg N/ha` }}
-              <span class="text-xs text-muted">({{ t('app.fertiliserReport.wholeFarm.excludedAppliedHint') }})</span>
-            </li>
-          </ul>
-        </section>
-
-        <AppWholeFarmReport
-          :report="report.whole_farm"
+        <AppReportSources
           :sources="report.sources"
+          :year="report.harvest_year"
+          :locked="locked"
         />
-
-        <section
-          class="mt-6 border-t border-default pt-3 text-xs text-muted"
-          data-testid="fertiliser-report-sources"
-        >
-          <h3 class="font-semibold text-default">
-            {{ t('app.fertiliserReport.sourcesTitle') }}
-          </h3>
-          <ul class="mt-1 space-y-1">
-            <li
-              v-for="source in report.sources"
-              :key="source.id"
-            >
-              <a
-                :href="source.url"
-                target="_blank"
-                rel="noopener"
-                class="underline decoration-dotted hover:text-primary"
-              >{{ source.citation }}</a>
-              · {{ t('app.fertiliserReport.retrieved', { date: day(source.retrieved_on) }) }}
-              <span
-                v-if="source.note"
-                class="block"
-              >{{ source.note }}</span>
-            </li>
-          </ul>
-          <p class="mt-3">
-            {{ t('app.fertiliserReport.footer', { date: producedOn }) }}
-          </p>
-          <p
-            class="hidden print:block"
-            data-testid="fertiliser-report-print-lock"
-          >
-            {{ t(locked ? 'app.fertiliserReport.wholeFarm.printLocked' : 'app.fertiliserReport.wholeFarm.printOpen', { year: report.harvest_year }) }}
-          </p>
-        </section>
       </article>
     </template>
 
@@ -1267,5 +1108,5 @@ function print() {
       :preset-operation-type="newHarvestPlot ? 'harvest' : undefined"
       @changed="refresh()"
     />
-  </div>
+  </AppReportPreview>
 </template>

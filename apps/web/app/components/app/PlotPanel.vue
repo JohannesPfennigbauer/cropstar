@@ -84,7 +84,7 @@ const activities = computed<Activity[]>(() => [
   ...(tasks.value ?? []).map(task => ({
     key: `task-${task.id}`,
     done: false,
-    date: task.due_date,
+    date: taskDate(task),
     title: taskName(task),
     detail: task.operation_type ? t(`app.operationTypes.${task.operation_type}`) : '',
     operationType: task.operation_type,

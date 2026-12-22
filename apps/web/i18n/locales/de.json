@@ -242,8 +242,7 @@
       "userMenu": "Benutzermenü",
       "plots": "Schläge",
       "tasks": "Aufgaben",
-      "cropLog": "Journal",
-      "fertiliserReport": "Düngung"
+      "planning": "Planung"
     },
     "home": {
       "title": "Willkommen bei {farm}",
@@ -632,7 +631,8 @@
         "cardLabel": "{task}: Klick schiebt weiter, Doppelklick öffnet",
         "addHere": "Neue Aufgabe: {stage}, {lane}",
         "priority": "Priorität: {priority}",
-        "edit": "Bearbeiten"
+        "edit": "Bearbeiten",
+        "plannedWeek": "KW {week}"
       },
       "stages": {
         "title": "Aufgaben-Status",
@@ -1158,7 +1158,6 @@
     "cropLog": {
       "title": "Pflanzenbaujournal",
       "lead": "Alle erledigten Maßnahmen auf den Schlägen des Erntejahres, aus ihren Ist-Details. Gleiche Arbeit am selben Tag steht in einer Zeile.",
-      "print": "Drucken / als PDF speichern",
       "noFarm": "Wähle zuerst einen Betrieb.",
       "noYear": "Noch kein Erntejahr mit Schlägen. Lade unter Schläge den eAMA-Export hoch.",
       "empty": "In Erntejahr {year} ist noch keine Maßnahme erledigt.",
@@ -1204,22 +1203,17 @@
         "l_per_ha": "l/ha",
         "seeds_per_m2": "Kö/m²",
         "seeds_per_ha": "Kö/ha"
-      },
-      "cardTitle": "Berichte",
-      "cardLead": "Das Pflanzenbaujournal je Erntejahr, zum Ansehen, Drucken oder als PDF für die Kontrolle.",
-      "openReport": "Pflanzenbaujournal öffnen"
+      }
     },
     "fertiliserReport": {
       "title": "Düngebericht",
       "lead": "Die Schlagbilanz des Erntejahres nach Nitrat-Aktionsprogramm-Verordnung (NAPV, Anlage 3): je Schlag Obergrenze, Vorfruchtwirkung, jahreswirksame Zufuhr, Entzug durch die Ernte und Saldo. Jede Zahl lässt sich aufklappen: woraus sie besteht und welche Regel gilt.",
-      "print": "Drucken / als PDF speichern",
       "noFarm": "Wähle zuerst einen Betrieb.",
       "noYear": "Noch kein Erntejahr mit Schlägen. Lade unter Schläge den eAMA-Export hoch.",
       "open": "Erntejahr {year} ist offen: Der Bericht kann sich noch ändern.",
       "locked": "Erntejahr {year} ist gesperrt. Dieser Bericht ist endgültig.",
       "disclaimerTitle": "Ohne Gewähr",
       "disclaimer": "Cropstar wendet die unten genannten Rechtsgrundlagen auf die erfassten Daten an. Für Vollständigkeit und Richtigkeit übernimmt Cropstar keine Verantwortung; für die Einhaltung der Vorschriften bleibt der Betrieb verantwortlich. Was Cropstar nicht beurteilen kann, steht als „nicht beurteilbar“ im Bericht.",
-      "balanceTitle": "Schlagbilanz",
       "columns": {
         "plot": "FS.Schlag",
         "crop": "Kultur",
@@ -1342,9 +1336,6 @@
       "sourcesTitle": "Rechtsgrundlagen",
       "retrieved": "gelesen am {date}",
       "footer": "Erstellt am {date} mit Cropstar aus den Ist-Details der erledigten Maßnahmen.",
-      "cardTitle": "Düngebericht",
-      "cardLead": "Die Schlagbilanz je Erntejahr nach NAPV, jede Zahl mit Herleitung und Rechtsgrundlage.",
-      "openReport": "Düngebericht öffnen",
       "groups": {
         "location": "Lage",
         "harvest": "Ernte",
@@ -1424,8 +1415,7 @@
         "unused_over_60": "Über 60 % Leguminosen, eingearbeitet / gemulcht"
       },
       "wholeFarm": {
-        "title": "Gesamtbetriebliche Aufzeichnungen",
-        "lead": "NAPV § 8 Abs. 1, je Erntejahr; Summen aus der Schlagbilanz oben, in kg N. Nicht bilanzierte Flächen zählen mit ihrer Fläche und ihrer Düngung.",
+        "lead": "NAPV § 8 Abs. 1, je Erntejahr; Summen aus der Schlagbilanz, in kg N. Nicht bilanzierte Flächen zählen mit ihrer Fläche und ihrer Düngung.",
         "area": "Flächen (§ 8 Abs. 1 Z 1)",
         "agriculturalArea": "Landwirtschaftliche Nutzfläche",
         "fertilisedArea": "davon mit stickstoffhältigen Düngemitteln gedüngt",
@@ -1474,9 +1464,7 @@
         "aboveDemand": "über dem Bedarf",
         "demandNote": "Gesamtbetriebliche Zusammenfassung der schlagbezogenen Obergrenzen (NAPV Anlage 3); verbindlich sind die Obergrenzen je Schlag in der Schlagbilanz.",
         "excludedApplied": "Düngung auf nicht bilanzierten Flächen",
-        "excludedAppliedHint": "zählt in den gesamtbetrieblichen Summen, nicht in der Schlagbilanz",
-        "printOpen": "Erntejahr {year} ist nicht gesperrt: Dieser Ausdruck kann sich noch ändern.",
-        "printLocked": "Erntejahr {year} ist gesperrt."
+        "excludedAppliedHint": "zählt in den gesamtbetrieblichen Summen, nicht in der Schlagbilanz"
       },
       "wholeFarmMissing": "Gesamtbetrieb",
       "assumptions": {
@@ -1532,6 +1520,203 @@
         "19": "19 Ergebnisorientierte Bewirtschaftung",
         "24": "24 Wasserrahmenrichtlinie"
       }
+    },
+    "reports": {
+      "title": "Berichte",
+      "lead": "Die Aufzeichnungen für die Kontrolle, je Erntejahr zum Ansehen, Drucken oder als PDF.",
+      "open": "Vorschau",
+      "back": "Zurück zum Betrieb",
+      "print": "Drucken / als PDF speichern",
+      "printOpen": "Erntejahr {year} ist nicht gesperrt: Dieser Ausdruck kann sich noch ändern.",
+      "printLocked": "Erntejahr {year} ist gesperrt.",
+      "cropLog": {
+        "title": "Pflanzenbaujournal",
+        "cardLead": "Alle erledigten Maßnahmen des Erntejahres, gleiche Arbeit am selben Tag in einer Zeile."
+      },
+      "fieldBalance": {
+        "title": "Schlagbilanz",
+        "cardLead": "Je Schlag Obergrenze, Vorfruchtwirkung, Zufuhr, Entzug und Saldo nach NAPV, jede Zahl mit Herleitung."
+      },
+      "wholeFarm": {
+        "title": "Gesamtbetriebliche Aufzeichnungen",
+        "cardLead": "Die betrieblichen Summen nach NAPV § 8 mit den 170-kg-Prüfungen und den wasserrechtlichen Schwellen.",
+        "lead": "Die gesamtbetrieblichen Aufzeichnungen des Erntejahres nach NAPV § 8, aufsummiert aus der Schlagbilanz. Jede Prüfung sagt, ob sie eingehalten ist, um wie viel überschritten oder warum sie nicht beurteilbar ist.",
+        "incompletePlots": "Ein Schlag ist nicht vollständig beurteilbar. | {count} Schläge sind nicht vollständig beurteilbar.",
+        "toFieldBalance": "In der Schlagbilanz ergänzen"
+      }
+    },
+    "planning": {
+      "title": "Planung",
+      "lead": "Die Schläge des Erntejahres als Tabelle: Fruchtfolge und Sorten für die nächsten Jahre, die Maßnahmen der Saison und die Düngung mit ihrer Wirkung auf die Bilanz.",
+      "desktopOnly": "Die Planung ist für den Computer gemacht. Öffne sie auf einem größeren Bildschirm.",
+      "noFarm": "Wähle zuerst einen Betrieb.",
+      "noYear": "Noch kein Erntejahr mit Schlägen. Lade unter Betrieb den eAMA-Export hoch.",
+      "locked": "Erntejahr {year} ist gesperrt. Die Planung ist schreibgeschützt.",
+      "columns": {
+        "plot": "FS.Schlag",
+        "crop": "Kultur",
+        "area": "ha"
+      },
+      "grid": {
+        "fold": "Gruppe einklappen",
+        "unfold": "Gruppe aufklappen"
+      },
+      "modes": {
+        "rotation": {
+          "label": "Fruchtfolge & Sorten",
+          "lead": "Hier planst du die Kulturen und Sorten der nächsten drei Erntejahre je Schlag."
+        },
+        "operations": {
+          "label": "Maßnahmen",
+          "lead": "Hier planst du die Maßnahmen der Saison je Schlag, nach Kalenderwochen."
+        },
+        "fertilisation": {
+          "label": "Düngung",
+          "lead": "Hier planst du die Düngung je Schlag und siehst ihre Wirkung auf die Schlagbilanz."
+        }
+      },
+      "rotation": {
+        "group": "Anbauplan",
+        "pickCrop": "Kultur suchen …",
+        "pickSeed": "Sorte für {crop} …",
+        "noVariety": "Ohne Sorte",
+        "clear": "Leeren",
+        "familiar": "Auf deinem Betrieb",
+        "all": "Alle Nutzungsarten",
+        "unknown": "Eine Zelle nicht erkannt und ausgelassen. | {count} Zellen nicht erkannt und ausgelassen.",
+        "fromRotation": "Vorschlag aus deiner Standardfruchtfolge „{name}“, Schritt {position}",
+        "fromSuccessor": "Vorschlag: folgte bei dir einmal auf {after} | Vorschlag: folgte bei dir {count}× auf {after}",
+        "defaultRotation": "{name} (Standard)",
+        "rotationColumn": "Fruchtfolge",
+        "suggestion": "Vorschlag",
+        "frequentAfter": "Bei dir nach {crop}",
+        "times": "{count}×",
+        "followDefault": "Standardfruchtfolge",
+        "pickRotation": "Fruchtfolge wählen …",
+        "suggestionsLead": "Ein Vorschlag offen. | {count} Vorschläge offen.",
+        "confirmSelected": "Markierte übernehmen",
+        "confirmAll": "Alle übernehmen",
+        "noRotations": "Noch keine Standardfruchtfolge angelegt; Vorschläge kommen bis dahin aus dem, was bei dir bisher folgte.",
+        "toRotations": "Fruchtfolgen unter Betrieb anlegen",
+        "fromRotationShort": "{name}, Schritt {position}",
+        "fromSuccessorShort": "{count}× nach {after}",
+        "breakNote": "Anbaupause {name}: {years} Jahre (zuletzt {last})"
+      },
+      "errors": {
+        "failed": "Speichern fehlgeschlagen. Die Tabelle zeigt wieder den gespeicherten Stand.",
+        "harvest_year_locked": "Das Erntejahr ist gesperrt.",
+        "forbidden_for_role": "Deine Rolle darf die Planung nur ansehen.",
+        "unknown_land_use": "Unbekannte Nutzungsart.",
+        "seed_not_for_land_use": "Dieses Saatgut gehört zu einer anderen Kultur.",
+        "seed_archived": "Dieses Saatgut ist archiviert.",
+        "seed_not_found": "Saatgut nicht gefunden.",
+        "harvest_year_outside_plan": "Dieses Jahr liegt außerhalb des Anbauplans.",
+        "plot_not_in_harvest_year": "Der Schlag gehört nicht zu diesem Erntejahr.",
+        "standard_rotation_not_found": "Diese Fruchtfolge gibt es nicht.",
+        "operation_done": "Erledigte Maßnahmen bleiben, wie sie sind. Nimm zuerst den Haken weg.",
+        "operation_id_taken": "Speichern fehlgeschlagen. Bitte noch einmal versuchen.",
+        "farm_input_not_found": "Betriebsmittel nicht gefunden.",
+        "unit_mismatch": "Die Einheit passt nicht zum Betriebsmittel."
+      },
+      "nextYear": {
+        "button": "Erntejahr {year} vorläufig anlegen",
+        "title": "Erntejahr {year} vorläufig anlegen",
+        "explain": "Cropstar legt die Feldstücke und Schläge von {from} für {year} an, mit vorläufiger Geometrie. Jeder Schlag bekommt die Kultur aus seinem Anbauplan für {year}; Schläge ohne Plan stehen als „Noch nicht geplant“ da. Die späteren Planjahre und die Fruchtfolge gehen mit.",
+        "upload": "Sobald es den eAMA-Export gibt, ordnet der Flächen-Upload die Schläge zu; Aufgaben und Maßnahmen bleiben dabei erhalten.",
+        "confirm": "Anlegen",
+        "cancel": "Abbrechen",
+        "created": "Erntejahr {year} angelegt: {plots} Schläge",
+        "unplanned": "Ein Schlag ist noch nicht geplant. | {count} Schläge sind noch nicht geplant.",
+        "failed": "Das Erntejahr konnte nicht angelegt werden."
+      },
+      "operations": {
+        "column": "Maßnahme {n}",
+        "add": "Maßnahme hinzufügen",
+        "insert": "Davor eine Maßnahme einfügen",
+        "edit": "Bearbeiten",
+        "tick": "Als erledigt markieren",
+        "untick": "Doch nicht erledigt",
+        "doneOn": "Erledigt am {date}",
+        "dueOn": "Termin {date}",
+        "week": "KW",
+        "year": "Jahr",
+        "invalidWeek": "Diese Kalenderwoche gibt es {year} nicht.",
+        "allDetails": "Alle Details",
+        "fewerDetails": "Weniger Details",
+        "delete": "Löschen",
+        "save": "Speichern",
+        "doneDate": "Erledigt am",
+        "done": "Erledigt",
+        "unknown": "Eine Zelle nicht erkannt und ausgelassen. | {count} Zellen nicht erkannt und ausgelassen.",
+        "hint": "„+“ oder Doppelklick plant eine Maßnahme. Kopieren, Einfügen und Ziehen übertragen sie auf andere Schläge; gleiche Maßnahmen bilden eine Aufgabe.",
+        "confirm": "Vorschlag übernehmen",
+        "suggestionsLead": "Ein Vorschlag offen. | {count} Vorschläge offen.",
+        "fromHistory": "Vorschlag: wie {crop} {year}, Schlag {plot}",
+        "fromBaseSequence": "Vorschlag: Grundfolge {crop}"
+      }
+    },
+    "rotations": {
+      "title": "Fruchtfolgen",
+      "lead": "Die Folgen von Kulturen, nach denen du deine Schläge bewirtschaftest. Die Planung schlägt daraus die nächsten Jahre vor; ein Schlag ohne eigene folgt der Standardfruchtfolge.",
+      "none": "Noch keine Fruchtfolge angelegt.",
+      "default": "Standard",
+      "makeDefault": "Als Standard",
+      "up": "Nach oben",
+      "down": "Nach unten",
+      "edit": "Bearbeiten",
+      "delete": "Löschen",
+      "confirmDelete": "Fruchtfolge „{name}“ löschen? Schläge, die ihr folgen, folgen danach der Standardfruchtfolge.",
+      "name": "Name",
+      "sequence": "Kulturen in ihrer Folge (wiederholt sich)",
+      "removeStep": "Entfernen",
+      "addStep": "Kultur hinzufügen …",
+      "search": "Kultur suchen …",
+      "problems": {
+        "name": "Gib der Fruchtfolge einen Namen.",
+        "empty": "Füge mindestens eine Kultur hinzu."
+      },
+      "cancel": "Abbrechen",
+      "add": "Fruchtfolge anlegen",
+      "errors": {
+        "name_taken": "Diesen Namen hat schon eine Fruchtfolge.",
+        "unknown_land_use": "Unbekannte Nutzungsart.",
+        "choose_another_default": "Wähle eine andere Fruchtfolge als Standard.",
+        "standard_rotation_not_found": "Diese Fruchtfolge gibt es nicht mehr."
+      },
+      "defaultName": "Fruchtfolge {n}",
+      "editor": {
+        "includeNew": "Auch neue Kulturen",
+        "year": "Jahr {n}",
+        "replacing": "Jahr {n} ersetzen:",
+        "followed": "folgte bei dir {count}× auf {after}",
+        "grown": "in einem Jahr bei dir angebaut | in {count} Jahren bei dir angebaut",
+        "new": "neu für deinen Betrieb",
+        "nEffect": "N für Folgefrucht",
+        "margin": "Deckungsbeitrag",
+        "unknown": "nicht belegt",
+        "own": "eigener Wert",
+        "more": "Andere 3",
+        "keys": "Tasten 1–3 wählen, n zeigt andere",
+        "noCards": "Noch keine Kulturen aus deiner Geschichte. Suche eine Kultur oder schalte neue dazu.",
+        "break": "Anbaupause {name} {years} Jahre, hier {between} dazwischen",
+        "averageMargin": "Ø Deckungsbeitrag der Folge:",
+        "covered": "{known} von {count} Jahren belegt",
+        "sources": "Quellen"
+      }
+    },
+    "cropValues": {
+      "title": "Kulturwerte",
+      "lead": "Anbaupause, N-Wirkung und Deckungsbeitrag je Kultur, mit Quelle. Ein eigener Wert ersetzt die Quelle; Sorten ohne eigenen Wert übernehmen den der Kultur. Leeren stellt den geerbten Wert wieder her.",
+      "showAll": "Alle Kulturen",
+      "crop": "Kultur / Sorte",
+      "break": "Anbaupause (Jahre)",
+      "nEffect": "N-Wirkung (kg N/ha)",
+      "margin": "Deckungsbeitrag (€/ha)",
+      "unknown": "nicht belegt",
+      "own": "eigener Wert",
+      "fromCrop": "wie die Kultur",
+      "empty": "Noch keine Kulturen. Schalte „Alle Kulturen“ ein.",
+      "sources": "Quellen: Anbaupausen aus LfULG Sachsen 2025, AGES, LK Oberösterreich; N-Wirkung nach NAPV Anlage 3; Deckungsbeitrag aus IDB (Bio, 2020–2024, Nordöstliches Flach- und Hügelland, vor Prämien). Die Werte sind Richtwerte, kein Betriebswert. Die genaue Fundstelle steht beim Überfahren eines Werts."
     }
   }
 }

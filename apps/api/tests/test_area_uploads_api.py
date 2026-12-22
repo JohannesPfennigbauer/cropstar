@@ -352,3 +352,31 @@ def test_uploaded_plots_are_linked_to_the_same_ground_a_year_before(farm: Farm) 
     assert [(p["id"], p["harvest_year"], p["overlap"]) for p in lineage] == [
         (before[field_number, 1], 2026, 1.0)
     ]
+
+
+def test_a_provisional_year_is_assigned_by_its_upload_and_keeps_its_operations(
+    farm: Farm,
+) -> None:
+    uploaded_2026(farm)
+    assert (
+        farm.admin.client.post(f"/api/farms/{farm.id}/harvest-years/2026/next").status_code == 201
+    )
+    provisional = {
+        (p["field"]["number"], p["number"]): p for p in areas_of(farm.admin, farm, "plots", 2027)
+    }
+    plot = provisional[1, 1]
+    task = create(
+        farm.worker, farm, title="Striegeln", operation_type="tillage", plot_ids=[plot["id"]]
+    )
+
+    applied = upload(farm.admin, farm, demo_export(2027), preview=False)
+
+    assert applied.status_code == 200, applied.text
+    after = {
+        (p["field"]["number"], p["number"]): p for p in areas_of(farm.admin, farm, "plots", 2027)
+    }
+    assert after[1, 1]["id"] == plot["id"]
+    assert after[1, 1]["provenance"]["source"] == "eama_export"
+    assert after[1, 1]["land_use_code"] != "unplanned"
+    operations = farm.admin.client.get(f"/api/farms/{farm.id}/tasks/{task['id']}").json()
+    assert [o["plot"]["id"] for o in operations["operations"]] == [plot["id"]]

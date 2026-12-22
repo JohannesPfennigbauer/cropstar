@@ -1,0 +1,7 @@
+# Checks of each data file against its sources. reviewer/reviewed_on stay empty until a person
+# confirmed the values.
+file,reviewer,reviewed_on,note
+breaks.csv,Johannes Pfennigbauer,2026-12-22,"Werte aus der Recherche freigegeben, nicht einzeln gegen die Quellen nachgelesen. Auswahl: aktuelle österreichische Quelle, sonst LfULG 2025; Spannen beibehalten; keine Familien-Pausen."
+crops.csv,Johannes Pfennigbauer,2026-12-22,"Zuordnung laut Recherche Tabelle B; Gemenge und Doppelnutzungen nicht zugeordnet."
+notes.csv,Johannes Pfennigbauer,2026-12-22,"Nur für die von den Quellen genannten Kulturen."
+values.csv,,,"N-Werte gegen die NAPV-Daten im Repo verglichen; Deckungsbeiträge in IDB abgelesen (2026-12-22). Vom Betrieb noch nicht geprüft."

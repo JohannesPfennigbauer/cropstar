@@ -213,6 +213,12 @@ async function deleteFarm() {
   toast.add({ title: t('app.farm.deleted'), color: 'neutral', icon: 'i-lucide-trash-2' })
   await navigateTo(localePath('/app'))
 }
+
+const reports = [
+  { key: 'cropLog', to: '/app/reports/crop-log', icon: 'i-lucide-notebook-text' },
+  { key: 'fieldBalance', to: '/app/reports/field-balance', icon: 'i-lucide-scale' },
+  { key: 'wholeFarm', to: '/app/reports/whole-farm', icon: 'i-lucide-tractor' }
+] as const
 </script>
 
 <template>
@@ -325,46 +331,56 @@ async function deleteFarm() {
         </UForm>
       </UCard>
 
-      <UCard>
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-lg font-semibold text-highlighted">
-              {{ t('app.cropLog.cardTitle') }}
-            </h2>
-            <p class="mt-1 text-sm text-muted">
-              {{ t('app.cropLog.cardLead') }}
-            </p>
-          </div>
-          <UButton
-            :to="localePath('/app/crop-log')"
-            color="neutral"
-            variant="outline"
-            icon="i-lucide-notebook-text"
-            :label="t('app.cropLog.openReport')"
-            data-testid="open-crop-log"
-          />
-        </div>
+      <UCard data-testid="reports">
+        <h2 class="text-lg font-semibold text-highlighted">
+          {{ t('app.reports.title') }}
+        </h2>
+        <p class="mt-1 text-sm text-muted">
+          {{ t('app.reports.lead') }}
+        </p>
+        <ul class="mt-4 divide-y divide-default">
+          <li
+            v-for="report in reports"
+            :key="report.key"
+            class="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+          >
+            <div class="flex min-w-0 items-start gap-3">
+              <UIcon
+                :name="report.icon"
+                class="mt-0.5 size-5 shrink-0 text-primary"
+              />
+              <div>
+                <p class="font-medium text-highlighted">
+                  {{ t(`app.reports.${report.key}.title`) }}
+                </p>
+                <p class="text-sm text-muted">
+                  {{ t(`app.reports.${report.key}.cardLead`) }}
+                </p>
+              </div>
+            </div>
+            <UButton
+              :to="localePath(report.to)"
+              color="neutral"
+              variant="outline"
+              icon="i-lucide-eye"
+              :label="t('app.reports.open')"
+              :data-testid="`open-${report.key}`"
+            />
+          </li>
+        </ul>
       </UCard>
 
       <UCard>
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-lg font-semibold text-highlighted">
-              {{ t('app.fertiliserReport.cardTitle') }}
-            </h2>
-            <p class="mt-1 text-sm text-muted">
-              {{ t('app.fertiliserReport.cardLead') }}
-            </p>
-          </div>
-          <UButton
-            :to="localePath('/app/fertiliser-report')"
-            color="neutral"
-            variant="outline"
-            icon="i-lucide-sprout"
-            :label="t('app.fertiliserReport.openReport')"
-            data-testid="open-fertiliser-report"
-          />
-        </div>
+        <h2 class="text-lg font-semibold text-highlighted">
+          {{ t('app.rotations.title') }}
+        </h2>
+        <p class="mt-1 mb-4 text-sm text-muted">
+          {{ t('app.rotations.lead') }}
+        </p>
+        <AppStandardRotations
+          :farm-id="details.id"
+          :can-edit="isAdmin"
+        />
       </UCard>
 
       <AppFarmYearSettings

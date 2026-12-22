@@ -242,8 +242,7 @@
       "userMenu": "User menu",
       "plots": "Plots",
       "tasks": "Tasks",
-      "cropLog": "Crop log",
-      "fertiliserReport": "Fertilisation"
+      "planning": "Planning"
     },
     "home": {
       "title": "Welcome to {farm}",
@@ -632,7 +631,8 @@
         "cardLabel": "{task}: click moves it on, double click opens it",
         "addHere": "New task: {stage}, {lane}",
         "priority": "Priority: {priority}",
-        "edit": "Edit"
+        "edit": "Edit",
+        "plannedWeek": "Week {week}"
       },
       "stages": {
         "title": "Task statuses",
@@ -1158,7 +1158,6 @@
     "cropLog": {
       "title": "Crop production log",
       "lead": "Every Done Operation on the Harvest Year's plots, from its Actual Details. The same work on the same day shares one line.",
-      "print": "Print / save as PDF",
       "noFarm": "Choose a farm first.",
       "noYear": "No Harvest Year with plots yet. Upload the eAMA export on the plots view.",
       "empty": "No Operation of Harvest Year {year} is Done yet.",
@@ -1204,22 +1203,17 @@
         "l_per_ha": "l/ha",
         "seeds_per_m2": "seeds/m²",
         "seeds_per_ha": "seeds/ha"
-      },
-      "cardTitle": "Reports",
-      "cardLead": "The crop production log per Harvest Year, to view, print or save as PDF for the inspection.",
-      "openReport": "Open crop production log"
+      }
     },
     "fertiliserReport": {
       "title": "Fertiliser report",
       "lead": "The field balance of the Harvest Year under the Nitrate Action Programme Ordinance (NAPV, Annex 3): per Plot the cap, predecessor credit, annually effective N applied, removal by the harvest and balance. Expand any figure to see what it is made of and which rule applies.",
-      "print": "Print / save as PDF",
       "noFarm": "Choose a farm first.",
       "noYear": "No Harvest Year with Plots yet. Upload the eAMA export under Plots.",
       "open": "Harvest Year {year} is open: the report may still change.",
       "locked": "Harvest Year {year} is locked. This report is final.",
       "disclaimerTitle": "No warranty",
       "disclaimer": "Cropstar applies the legal sources listed below to the data recorded. Cropstar takes no responsibility for completeness or correctness; the farm remains responsible for compliance. What Cropstar cannot assess is marked \"cannot be assessed\" in the report.",
-      "balanceTitle": "Field balance",
       "columns": {
         "plot": "Field.Plot",
         "crop": "Crop",
@@ -1342,9 +1336,6 @@
       "sourcesTitle": "Legal sources",
       "retrieved": "read on {date}",
       "footer": "Produced on {date} with Cropstar from the Actual Details of done operations.",
-      "cardTitle": "Fertiliser report",
-      "cardLead": "The field balance per Harvest Year under the NAPV, every figure with its derivation and legal source.",
-      "openReport": "Open fertiliser report",
       "groups": {
         "location": "Location",
         "harvest": "Harvest",
@@ -1424,8 +1415,7 @@
         "unused_over_60": "Over 60 % legumes, worked in / mulched"
       },
       "wholeFarm": {
-        "title": "Whole-farm records",
-        "lead": "NAPV § 8 (1), per harvest year; sums of the field balance above, in kg N. Areas not balanced count with their area and their fertilisation.",
+        "lead": "NAPV § 8 (1), per harvest year; sums of the field balance, in kg N. Areas not balanced count with their area and their fertilisation.",
         "area": "Areas (§ 8 (1) no. 1)",
         "agriculturalArea": "Agricultural area",
         "fertilisedArea": "of which fertilised with nitrogen",
@@ -1474,9 +1464,7 @@
         "aboveDemand": "above the demand",
         "demandNote": "Whole-farm summary of the field caps (NAPV Annex 3); the binding caps are those per plot in the field balance.",
         "excludedApplied": "Fertilisation on areas not balanced",
-        "excludedAppliedHint": "counts in the whole-farm sums, not in the field balance",
-        "printOpen": "Harvest year {year} is not locked: this printout may still change.",
-        "printLocked": "Harvest year {year} is locked."
+        "excludedAppliedHint": "counts in the whole-farm sums, not in the field balance"
       },
       "wholeFarmMissing": "Whole farm",
       "assumptions": {
@@ -1532,6 +1520,203 @@
         "19": "19 Result-oriented management",
         "24": "24 Water Framework Directive"
       }
+    },
+    "reports": {
+      "title": "Reports",
+      "lead": "The records for inspection, per Harvest Year to view, print or save as PDF.",
+      "open": "Preview",
+      "back": "Back to the farm",
+      "print": "Print / save as PDF",
+      "printOpen": "Harvest Year {year} is not locked: this printout may still change.",
+      "printLocked": "Harvest Year {year} is locked.",
+      "cropLog": {
+        "title": "Crop production log",
+        "cardLead": "All Done Operations of the Harvest Year, equal work on one day in one line."
+      },
+      "fieldBalance": {
+        "title": "Field balance",
+        "cardLead": "Per Plot cap, predecessor credit, applied N, removal and balance by NAPV, each figure with its derivation."
+      },
+      "wholeFarm": {
+        "title": "Whole-farm records",
+        "cardLead": "The farm-level sums of NAPV § 8 with the 170 kg checks and the water-law thresholds.",
+        "lead": "The whole-farm records of the Harvest Year by NAPV § 8, summed from the field balance. Each check says whether it is met, exceeded by how much, or why it cannot be assessed.",
+        "incompletePlots": "One Plot cannot be fully assessed. | {count} Plots cannot be fully assessed.",
+        "toFieldBalance": "Complete in the field balance"
+      }
+    },
+    "planning": {
+      "title": "Planning",
+      "lead": "The Plots of the Harvest Year as a table: rotation and varieties for the next years, the Operations of the season and the fertilisation with its effect on the balance.",
+      "desktopOnly": "Planning is made for the computer. Open it on a larger screen.",
+      "noFarm": "Choose a farm first.",
+      "noYear": "No Harvest Year with Plots yet. Upload the eAMA export under Farm.",
+      "locked": "Harvest Year {year} is locked. Planning is read-only.",
+      "columns": {
+        "plot": "Field.Plot",
+        "crop": "Crop",
+        "area": "ha"
+      },
+      "grid": {
+        "fold": "Fold group",
+        "unfold": "Unfold group"
+      },
+      "modes": {
+        "rotation": {
+          "label": "Rotation & varieties",
+          "lead": "Plan the crops and varieties of the next three Harvest Years per Plot."
+        },
+        "operations": {
+          "label": "Operations",
+          "lead": "Plan the Operations of the season per Plot, by calendar week."
+        },
+        "fertilisation": {
+          "label": "Fertilisation",
+          "lead": "Plan the fertilisation per Plot and see its effect on the field balance."
+        }
+      },
+      "rotation": {
+        "group": "Crop plan",
+        "pickCrop": "Search crop …",
+        "pickSeed": "Variety for {crop} …",
+        "noVariety": "No variety",
+        "clear": "Clear",
+        "familiar": "On your farm",
+        "all": "All land uses",
+        "unknown": "One cell not recognised and left out. | {count} cells not recognised and left out.",
+        "fromRotation": "Suggestion from your standard rotation “{name}”, step {position}",
+        "fromSuccessor": "Suggestion: followed {after} once on your farm | Suggestion: followed {after} {count}× on your farm",
+        "defaultRotation": "{name} (default)",
+        "rotationColumn": "Rotation",
+        "suggestion": "Suggestion",
+        "frequentAfter": "On your farm after {crop}",
+        "times": "{count}×",
+        "followDefault": "Default rotation",
+        "pickRotation": "Choose rotation …",
+        "suggestionsLead": "One suggestion open. | {count} suggestions open.",
+        "confirmSelected": "Take selected",
+        "confirmAll": "Take all",
+        "noRotations": "No standard rotation yet; until then suggestions come from what followed on your farm so far.",
+        "toRotations": "Create rotations under Farm",
+        "fromRotationShort": "{name}, step {position}",
+        "fromSuccessorShort": "{count}× after {after}",
+        "breakNote": "Rotation break {name}: {years} years (last {last})"
+      },
+      "errors": {
+        "failed": "Saving failed. The table shows the saved state again.",
+        "harvest_year_locked": "The Harvest Year is locked.",
+        "forbidden_for_role": "Your role can only view the planning.",
+        "unknown_land_use": "Unknown land use.",
+        "seed_not_for_land_use": "This seed belongs to another crop.",
+        "seed_archived": "This seed is archived.",
+        "seed_not_found": "Seed not found.",
+        "harvest_year_outside_plan": "This year is outside the crop plan.",
+        "plot_not_in_harvest_year": "The Plot does not belong to this Harvest Year.",
+        "standard_rotation_not_found": "This rotation does not exist.",
+        "operation_done": "Done Operations stay as they are. Untick first.",
+        "operation_id_taken": "Saving failed. Please try again.",
+        "farm_input_not_found": "Farm input not found.",
+        "unit_mismatch": "The unit does not fit the farm input."
+      },
+      "nextYear": {
+        "button": "Start Harvest Year {year} provisionally",
+        "title": "Start Harvest Year {year} provisionally",
+        "explain": "Cropstar creates the Fields and Plots of {from} for {year}, with provisional geometry. Each Plot gets the crop of its crop plan for {year}; Plots without a plan read “not planned yet”. The later plan years and the rotation move along.",
+        "upload": "Once the eAMA export exists, the area upload assigns the Plots; Tasks and Operations are kept.",
+        "confirm": "Create",
+        "cancel": "Cancel",
+        "created": "Harvest Year {year} created: {plots} Plots",
+        "unplanned": "One Plot is not planned yet. | {count} Plots are not planned yet.",
+        "failed": "The Harvest Year could not be created."
+      },
+      "operations": {
+        "column": "Operation {n}",
+        "add": "Add an Operation",
+        "insert": "Insert an Operation before",
+        "edit": "Edit",
+        "tick": "Mark as done",
+        "untick": "Not done after all",
+        "doneOn": "Done on {date}",
+        "dueOn": "Due {date}",
+        "week": "Week",
+        "year": "Year",
+        "invalidWeek": "{year} has no such calendar week.",
+        "allDetails": "All details",
+        "fewerDetails": "Fewer details",
+        "delete": "Delete",
+        "save": "Save",
+        "doneDate": "Done on",
+        "done": "Done",
+        "unknown": "One cell not recognised and skipped. | {count} cells not recognised and skipped.",
+        "hint": "“+” or a double click plans an Operation. Copy, paste and drag carry it to other Plots; equal Operations form one Task.",
+        "confirm": "Take the suggestion",
+        "suggestionsLead": "One suggestion open. | {count} suggestions open.",
+        "fromHistory": "Suggestion: as {crop} {year}, plot {plot}",
+        "fromBaseSequence": "Suggestion: base sequence for {crop}"
+      }
+    },
+    "rotations": {
+      "title": "Crop rotations",
+      "lead": "The sequences of crops you farm your Plots by. Planning suggests the next years from them; a Plot without its own follows the default rotation.",
+      "none": "No rotation yet.",
+      "default": "Default",
+      "makeDefault": "Make default",
+      "up": "Move up",
+      "down": "Move down",
+      "edit": "Edit",
+      "delete": "Delete",
+      "confirmDelete": "Delete rotation “{name}”? Plots following it then follow the default rotation.",
+      "name": "Name",
+      "sequence": "Crops in their order (repeats)",
+      "removeStep": "Remove",
+      "addStep": "Add crop …",
+      "search": "Search crop …",
+      "problems": {
+        "name": "Give the rotation a name.",
+        "empty": "Add at least one crop."
+      },
+      "cancel": "Cancel",
+      "add": "Create rotation",
+      "errors": {
+        "name_taken": "A rotation already has this name.",
+        "unknown_land_use": "Unknown land use.",
+        "choose_another_default": "Choose another rotation as default.",
+        "standard_rotation_not_found": "This rotation no longer exists."
+      },
+      "defaultName": "Rotation {n}",
+      "editor": {
+        "includeNew": "Also new crops",
+        "year": "Year {n}",
+        "replacing": "Replace year {n}:",
+        "followed": "followed {after} {count}× on your farm",
+        "grown": "grown on your farm in one year | grown on your farm in {count} years",
+        "new": "new to your farm",
+        "nEffect": "N for next crop",
+        "margin": "Gross margin",
+        "unknown": "no source",
+        "own": "own value",
+        "more": "Other 3",
+        "keys": "Keys 1–3 pick, n shows others",
+        "noCards": "No crops from your history yet. Search a crop or switch new ones on.",
+        "break": "Rotation break {name} {years} years, here {between} between",
+        "averageMargin": "Average gross margin:",
+        "covered": "{known} of {count} years have one",
+        "sources": "Sources"
+      }
+    },
+    "cropValues": {
+      "title": "Crop values",
+      "lead": "Rotation break, N effect and gross margin per crop, with source. Your own value replaces the source; varieties without their own take the crop’s. Clearing restores the inherited value.",
+      "showAll": "All crops",
+      "crop": "Crop / variety",
+      "break": "Rotation break (years)",
+      "nEffect": "N effect (kg N/ha)",
+      "margin": "Gross margin (€/ha)",
+      "unknown": "no source",
+      "own": "own value",
+      "fromCrop": "as the crop",
+      "empty": "No crops yet. Switch “All crops” on.",
+      "sources": "Sources: rotation breaks from LfULG Saxony 2025, AGES, Upper Austrian Chamber of Agriculture; N effect by NAPV annex 3; gross margin from IDB (organic, 2020–2024, north-eastern lowlands, before premiums). These are reference values, not your farm’s. The exact source is shown on hover."
     }
   }
 }

@@ -94,8 +94,13 @@ _Avoid_: Job, Upload (an Area Upload is not an import)
 
 **Provisional Geometry** (de: _vorläufige Geometrie_):
 Geometry a Field or Plot borrows from another Harvest Year because no eAMA export exists for
-its own year. An Area Upload for that year replaces it.
+its own year: an older year imported from farmdok, or the next year started from this year's
+Plots and their Crop Plan. An Area Upload for that year replaces it.
 _Avoid_: Estimated geometry
+
+**Not Planned Yet** (de: _noch nicht geplant_):
+The Land Use of a Plot in a provisionally started Harvest Year whose Crop Plan named none. Not an
+AMA Land Use; the Area Upload replaces it with the declared one.
 
 ## Work
 
@@ -105,7 +110,9 @@ number of Fields and Plots, or to none; if it refers to any, they all share one 
 Year. A Task recorded after the fact is created as Done. A general Task needs a title; a Task
 with an Operation Type may go without one and is then named by its type and the telling
 detail of its plan: seed or fertiliser, else implement, material, purpose or product
-("Bodenbearbeitung · Grubber", "Düngung · Rindergülle").
+("Bodenbearbeitung · Grubber", "Düngung · Rindergülle"). A Task is planned for a calendar
+week, with an optional due date within it. Operations planned alike on several Plots (type,
+Planned Details, week) share one Task.
 _Avoid_: Todo, Job, Auftrag
 
 **Status** (de: _Status_):
@@ -180,6 +187,50 @@ rotation on that ground and the Operations of earlier years.
 What the Operations imply about the soil surface of a Plot: a growing crop from sowing, ripening
 towards its harvest; stubble after the harvest; bare soil from tillage until the next sowing;
 unknown before the first record. Derived and descriptive, never measured.
+
+**Crop Plan** (de: _Anbauplan_):
+The Land Use, and optionally the seed, a Farm intends for the ground of a Plot in each of the
+next Harvest Years. It is made on a Plot of one Harvest Year and stays with it, so it later shows
+what was planned in which year; it describes intent and is never an Operation.
+_Avoid_: Fruchtfolgeplan (the rotation is what results on the ground), Recommendation
+
+**Planned Balance** (de: _Saldo inkl. Plan_):
+The Field Balance as it would read if a Plot's Open fertilisation Operations were done as
+planned, shown beside the balance of what was recorded. Never part of a report.
+
+**Standard Rotation** (de: _Standardfruchtfolge_):
+A named, repeating sequence of Land Uses a Farm intends to follow, e.g. Kleegras – Kleegras –
+Weizen – Soja – Roggen – Hafer. A Farm may keep several, one of them its default; a Plot may be
+assigned one. It is where Crop Plan suggestions come from.
+_Avoid_: Fruchtfolge (unqualified: that is what actually grew on the ground)
+
+**Base Sequence** (de: _Grundfolge_):
+The usual Operation Types for a crop in season order, each with how often and in
+which weeks it typically happens, e.g. tillage 1–3×, sowing, mechanical weed control 1–3×,
+harvest. The same for every Farm; Implements are not part of it.
+
+**Rotation Break** (de: _Anbaupause_):
+The number of Harvest Years that should lie between two cultivations of a crop on the same
+ground, kept as data with its source; a source's span keeps both ends ("4–6 Jahre"). Winter and
+spring forms count as one crop. Shown as a note with the last year the crop grew there, never as
+a verdict.
+
+**Crop Value** (de: _Kulturwert_):
+A reference figure per crop for planning a rotation: its Rotation Break, the N effect on the following crop and the average gross margin. Each comes with its
+source or is missing, never assumed 0. A Farm may state its own for a crop or one variety of it;
+a variety without one follows the crop.
+_Avoid_: Ertragswert, Bewertung
+
+**Rotation Note** (de: _Fruchtfolgehinweis_):
+A short descriptive note with its source on one crop, or Land Use Category, following another,
+e.g. soybean after cereals. Shown only for the crops its source names. Describes consequences;
+never rates.
+
+**Suggestion** (de: _Vorschlag_):
+A pre-filled Crop Plan entry or Operation shown with where it comes from — the Farm's own
+history, a Standard Rotation or a Base Sequence — that exists only once the farmer confirms or
+edits it. Never ordered or labelled by how good it is.
+_Avoid_: Recommendation, Empfehlung
 
 **Crop Production Log** (de: _Pflanzenbaujournal_):
 The report of all Done Operations on a Harvest Year's Plots, from their Actual Details. Equal

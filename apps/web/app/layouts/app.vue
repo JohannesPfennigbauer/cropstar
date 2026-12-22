@@ -11,15 +11,16 @@ await loadHarvestYears()
 watch(() => farm.value?.id, () => loadHarvestYears())
 
 const navigation = computed(() => [
-  { label: t('app.nav.home'), to: localePath('/app'), exact: true },
-  { label: t('app.nav.tasks'), to: localePath('/app/tasks'), exact: false },
-  { label: t('app.nav.cropLog'), to: localePath('/app/crop-log'), exact: false },
-  { label: t('app.nav.fertiliserReport'), to: localePath('/app/fertiliser-report'), exact: false },
-  { label: t('app.nav.farm'), to: localePath('/app/farm'), exact: false }
+  { label: t('app.nav.home'), to: localePath('/app'), exact: true, desktopOnly: false },
+  { label: t('app.nav.tasks'), to: localePath('/app/tasks'), exact: false, desktopOnly: false },
+  { label: t('app.nav.planning'), to: localePath('/app/planning'), exact: false, desktopOnly: true },
+  // Reports open from the Farm page and belong to it.
+  { label: t('app.nav.farm'), to: localePath('/app/farm'), exact: false, desktopOnly: false, also: `${localePath('/app')}/reports` }
 ])
 
-function isActive(item: { to: string, exact: boolean }) {
-  return item.exact ? route.path === item.to : route.path.startsWith(item.to)
+function isActive(item: { to: string, exact: boolean, also?: string }) {
+  if (item.exact) return route.path === item.to
+  return route.path.startsWith(item.to) || (item.also !== undefined && route.path.startsWith(item.also))
 }
 
 // USelect speaks undefined for "nothing selected"; the shared state uses null.
@@ -53,7 +54,7 @@ const userMenu = computed<DropdownMenuItem[][]>(() => [
     class: 'sm:hidden',
     onSelect: () => selectFarm(m.farm.id)
   })),
-  navigation.value.map(item => ({ label: item.label, to: item.to, class: 'md:hidden' })),
+  navigation.value.filter(item => !item.desktopOnly).map(item => ({ label: item.label, to: item.to, class: 'md:hidden' })),
   [{ label: t('app.nav.account'), icon: 'i-lucide-user-cog', to: localePath('/app/account') }],
   [{ label: t('app.nav.signOut'), icon: 'i-lucide-log-out', onSelect: onSignOut }]
 ])

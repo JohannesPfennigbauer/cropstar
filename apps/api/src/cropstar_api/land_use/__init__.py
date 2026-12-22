@@ -10,6 +10,11 @@ import enum
 from functools import cache
 from importlib.resources import files
 
+# A Plot of a provisional Harvest Year whose Land Use was not planned yet. Not an AMA code and
+# not offered for choosing; the Area Upload replaces it with the declared one.
+UNPLANNED_CODE = "unplanned"
+UNPLANNED_NAME = "NOCH NICHT GEPLANT"
+
 
 class LandUseCategory(enum.StrEnum):
     CEREALS = "cereals"

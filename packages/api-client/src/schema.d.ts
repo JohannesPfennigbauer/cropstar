@@ -554,6 +554,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/farms/{farm_id}/harvest-years/{year}/next": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Next Harvest Year
+         * @description Starts Harvest Year `year + 1` provisionally from `year` and its Crop Plan; Admins
+         *     only, and only while the next year has no Fields.
+         */
+        post: operations["createNextHarvestYear"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/farms/{farm_id}/harvest-years/{year}/settings": {
         parameters: {
             query?: never;
@@ -1053,6 +1074,186 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/farms/{farm_id}/harvest-years/{year}/planning/crop-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Crop Plan
+         * @description The Crop Plan made on the Plots of `year` for the next Harvest Years.
+         */
+        get: operations["getCropPlan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/farms/{farm_id}/harvest-years/{year}/planning/edits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Apply Planning Edits
+         * @description Applies a batch of edits from the Planning page all at once, or none of them.
+         *     Admins and Workers; not in a Locked Harvest Year.
+         */
+        post: operations["applyPlanningEdits"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/farms/{farm_id}/harvest-years/{year}/planning/operations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Operation Plan */
+        get: operations["getOperationPlan"];
+        put?: never;
+        /**
+         * Apply Operation Edits
+         * @description Applies a batch of Operation edits at once, or none of them. Equal plans share a Task;
+         *     Done Operations stay as they are. Admins and Workers; not in a Locked Harvest Year.
+         */
+        post: operations["applyOperationEdits"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/farms/{farm_id}/standard-rotations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Rotations */
+        get: operations["listStandardRotations"];
+        put?: never;
+        /** Create Rotation */
+        post: operations["createStandardRotation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/farms/{farm_id}/standard-rotations/{rotation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Rotation
+         * @description Plots that followed it follow the default again; if it was the default, the first of
+         *     the others becomes the default.
+         */
+        delete: operations["deleteStandardRotation"];
+        options?: never;
+        head?: never;
+        /** Update Rotation */
+        patch: operations["updateStandardRotation"];
+        trace?: never;
+    };
+    "/api/farms/{farm_id}/standard-rotations/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Order Rotations
+         * @description Sets the order the rotations are listed in; every rotation exactly once.
+         */
+        put: operations["orderStandardRotations"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/farms/{farm_id}/standard-rotations/insight": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read Insight
+         * @description The crops to offer for one year of a rotation, and what the rotation implies.
+         */
+        post: operations["getRotationInsight"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/farms/{farm_id}/crop-values": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Crop Values */
+        get: operations["listCropValues"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/farms/{farm_id}/crop-values/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Crop Values
+         * @description Sets the Farm's own values of a crop or one of its seeds; all null removes them.
+         */
+        put: operations["setCropValues"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1066,7 +1267,7 @@ export interface components {
          * Action
          * @enum {string}
          */
-        Action: "read" | "read_reports" | "read_farm_identity" | "manage_farm" | "manage_members" | "lock_harvest_year" | "upload_areas" | "edit_area_details" | "import_data" | "undo_import" | "manage_farm_inputs" | "create_task" | "edit_task" | "complete_task" | "reopen_task" | "discard_task" | "restore_task" | "delete_task";
+        Action: "read" | "read_reports" | "read_farm_identity" | "manage_farm" | "manage_members" | "lock_harvest_year" | "upload_areas" | "edit_area_details" | "import_data" | "undo_import" | "manage_farm_inputs" | "edit_plan" | "manage_rotations" | "create_task" | "edit_task" | "complete_task" | "reopen_task" | "discard_task" | "restore_task" | "delete_task";
         /**
          * AmountOut
          * @description kg N on the whole farm; null when it cannot be assessed.
@@ -1323,6 +1524,16 @@ export interface components {
             /** Missing */
             missing: components["schemas"]["MissingOut"][];
         };
+        /** BaseSequenceOrigin */
+        BaseSequenceOrigin: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "base_sequence";
+            /** Sources */
+            sources: components["schemas"]["NoteSource"][];
+        };
         /** Body_applyAreaUpload */
         Body_applyAreaUpload: {
             /**
@@ -1410,6 +1621,18 @@ export interface components {
              * @description JSON object: farmdok crop name → AMA Land Use code, for unknown crops
              */
             crop_assignments?: string | null;
+        };
+        /** CandidateOut */
+        CandidateOut: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Reason */
+            reason: components["schemas"]["FollowedReason"] | components["schemas"]["GrownReason"] | components["schemas"]["NewReason"];
+            facts: components["schemas"]["CropFacts"];
+            /** Notes */
+            notes: (components["schemas"]["YearBreakNote"] | components["schemas"]["YearRotationNote"])[];
         };
         /**
          * CarryBasis
@@ -1551,6 +1774,20 @@ export interface components {
             /** Missing */
             missing: components["schemas"]["cropstar_api__field_balance__Missing"][];
         };
+        /**
+         * CropFacts
+         * @description The Crop Values of a Land Use; a value without source is absent.
+         */
+        CropFacts: {
+            /** N Min */
+            n_min: number | null;
+            /** N Max */
+            n_max: number | null;
+            n_source: components["schemas"]["NoteSource"] | null;
+            /** Margin */
+            margin: number | null;
+            margin_source: components["schemas"]["NoteSource"] | null;
+        };
         /** CropLogLine */
         CropLogLine: {
             /** Performed On */
@@ -1615,6 +1852,85 @@ export interface components {
             /** Label */
             label: string;
             basis: components["schemas"]["CropBasis"] | null;
+        };
+        /**
+         * CropPlanEdit
+         * @description Sets or, with no Land Use, clears one Plot's plan for one later Harvest Year.
+         */
+        CropPlanEdit: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "crop_plan";
+            /**
+             * Plot Id
+             * Format: uuid
+             */
+            plot_id: string;
+            /** Harvest Year */
+            harvest_year: number;
+            /** Land Use Code */
+            land_use_code: string | null;
+            /** Seed Id */
+            seed_id?: string | null;
+        };
+        /** CropPlanEntryOut */
+        CropPlanEntryOut: {
+            /**
+             * Plot Id
+             * Format: uuid
+             */
+            plot_id: string;
+            /** Harvest Year */
+            harvest_year: number;
+            /** Land Use Code */
+            land_use_code: string;
+            /** Land Use Name */
+            land_use_name: string;
+            seed: components["schemas"]["SeedRef"] | null;
+        };
+        /** CropPlanOut */
+        CropPlanOut: {
+            /** Harvest Year */
+            harvest_year: number;
+            /** Years */
+            years: number[];
+            /** Locked */
+            locked: boolean;
+            /** Can Edit */
+            can_edit: boolean;
+            /** Entries */
+            entries: components["schemas"]["CropPlanEntryOut"][];
+            /** Suggestions */
+            suggestions: components["schemas"]["SuggestionOut"][];
+            /** Notes */
+            notes: (components["schemas"]["RotationBreakNote"] | components["schemas"]["RotationNote"])[];
+            /** Rotations */
+            rotations: components["schemas"]["StandardRotationOut"][];
+            /** Assignments */
+            assignments: components["schemas"]["RotationAssignment"][];
+            /** Successors */
+            successors: {
+                [key: string]: components["schemas"]["SuccessorCount"][];
+            };
+            /** Seeds */
+            seeds: components["schemas"]["SeedOption"][];
+        };
+        /** CropValuesOut */
+        CropValuesOut: {
+            /** Key */
+            key: string;
+            /** Name De */
+            name_de: string;
+            /** Name En */
+            name_en: string;
+            /** Grown */
+            grown: boolean;
+            reference: components["schemas"]["ReferenceOut"];
+            own: components["schemas"]["OwnValuesOut"];
+            /** Seeds */
+            seeds: components["schemas"]["SeedValuesOut"][];
         };
         /** CurrentFieldCollection */
         CurrentFieldCollection: {
@@ -2276,11 +2592,33 @@ export interface components {
             /** Missing */
             missing: components["schemas"]["cropstar_api__field_balance__Missing"][];
         };
+        /** FollowedReason */
+        FollowedReason: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "followed";
+            /** After Name */
+            after_name: string;
+            /** Count */
+            count: number;
+        };
         /**
          * GeometryMatch
          * @enum {string}
          */
         GeometryMatch: "plot" | "area" | "field" | "none";
+        /** GrownReason */
+        GrownReason: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "grown";
+            /** Years */
+            years: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -2341,6 +2679,21 @@ export interface components {
          * @enum {string}
          */
         HarvestedProduct: "grain" | "straw" | "whole_crop" | "forage" | "other";
+        /**
+         * HistoryOrigin
+         * @description As the Farm did it the last time it grew this Land Use.
+         */
+        HistoryOrigin: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "history";
+            /** Harvest Year */
+            harvest_year: number;
+            /** Plot */
+            plot: string;
+        };
         /** ImportBatchOut */
         ImportBatchOut: {
             /**
@@ -2492,6 +2845,29 @@ export interface components {
             operation_type: string;
             /** Missing */
             missing: components["schemas"]["cropstar_api__crop_production_log__Missing"][];
+        };
+        /**
+         * InsightBody
+         * @description The rotation being edited and the year a crop is being chosen for.
+         */
+        InsightBody: {
+            /** Land Use Codes */
+            land_use_codes: string[];
+            /** Position */
+            position: number;
+            /**
+             * Include New
+             * @default false
+             */
+            include_new: boolean;
+        };
+        /** InsightOut */
+        InsightOut: {
+            /** Candidates */
+            candidates: components["schemas"]["CandidateOut"][];
+            /** Years */
+            years: components["schemas"]["RotationYearOut"][];
+            margin: components["schemas"]["MarginSummaryOut"];
         };
         /** InvalidExport */
         InvalidExport: {
@@ -2717,6 +3093,15 @@ export interface components {
          * @enum {string}
          */
         LogUnit: "kg_per_ha" | "t_per_ha" | "m3_per_ha" | "l_per_ha" | "seeds_per_m2" | "seeds_per_ha";
+        /** MarginSummaryOut */
+        MarginSummaryOut: {
+            /** Average */
+            average: number | null;
+            /** Known */
+            known: number;
+            /** Count */
+            count: number;
+        };
         /** MatrixCellOut */
         MatrixCellOut: {
             /** Crude Protein Percent */
@@ -2835,6 +3220,39 @@ export interface components {
                 number
             ][][][];
         };
+        /** NewReason */
+        NewReason: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "new";
+        };
+        /** NextHarvestYearOut */
+        NextHarvestYearOut: {
+            /** Harvest Year */
+            harvest_year: number;
+            /** Fields */
+            fields: number;
+            /** Plots */
+            plots: number;
+            /** Unplanned */
+            unplanned: number;
+        };
+        /** NoteSource */
+        NoteSource: {
+            /** Citation */
+            citation: string;
+            /** Url */
+            url: string;
+            /** Ref */
+            ref: string;
+            /**
+             * Own
+             * @default false
+             */
+            own: boolean;
+        };
         /**
          * NoticeKind
          * @enum {string}
@@ -2877,6 +3295,11 @@ export interface components {
             actual_details?: (components["schemas"]["TillageDetails"] | components["schemas"]["MechanicalWeedControlDetails"] | components["schemas"]["MulchingDetails"] | components["schemas"]["SowingDetails"] | components["schemas"]["FertilisationDetails"] | components["schemas"]["HarvestDetails"]) | null;
             /** Performed On */
             performed_on?: string | null;
+        };
+        /** OperationEdits */
+        OperationEdits: {
+            /** Edits */
+            edits: components["schemas"]["OperationStateEdit"][];
         };
         /** OperationLogEntry */
         OperationLogEntry: {
@@ -2926,6 +3349,78 @@ export interface components {
             /** Allowed Actions */
             allowed_actions: components["schemas"]["Action"][];
         };
+        /** OperationPlanOut */
+        OperationPlanOut: {
+            /** Harvest Year */
+            harvest_year: number;
+            /** Locked */
+            locked: boolean;
+            /** Can Edit */
+            can_edit: boolean;
+            /** Operations */
+            operations: components["schemas"]["PlannedOperationOut"][];
+            /** Suggestions */
+            suggestions: components["schemas"]["OperationSuggestionOut"][];
+        };
+        /**
+         * OperationState
+         * @description How an Operation should be.
+         */
+        OperationState: {
+            /** Operation Type */
+            operation_type: string;
+            /** Planned Week */
+            planned_week?: string | null;
+            /** Planned Details */
+            planned_details?: (components["schemas"]["TillageDetails"] | components["schemas"]["MechanicalWeedControlDetails"] | components["schemas"]["MulchingDetails"] | components["schemas"]["SowingDetails"] | components["schemas"]["FertilisationDetails"] | components["schemas"]["HarvestDetails"]) | null;
+            /**
+             * Done
+             * @default false
+             */
+            done: boolean;
+            /** Performed On */
+            performed_on?: string | null;
+            task?: components["schemas"]["PlanningTaskDetails"] | null;
+        };
+        /**
+         * OperationStateEdit
+         * @description Creates or changes an Operation, or with no state, removes it. New ones bring their id.
+         */
+        OperationStateEdit: {
+            /**
+             * Operation Id
+             * Format: uuid
+             */
+            operation_id: string;
+            /**
+             * Plot Id
+             * Format: uuid
+             */
+            plot_id: string;
+            state: components["schemas"]["OperationState"] | null;
+        };
+        /**
+         * OperationSuggestionOut
+         * @description An Operation the Farm's habit or the Base Sequence suggests for a Plot; not stored.
+         */
+        OperationSuggestionOut: {
+            /**
+             * Plot Id
+             * Format: uuid
+             */
+            plot_id: string;
+            /** Operation Type */
+            operation_type: string;
+            /**
+             * Planned Week
+             * Format: date
+             */
+            planned_week: string;
+            /** Planned Details */
+            planned_details: (components["schemas"]["TillageDetails"] | components["schemas"]["MechanicalWeedControlDetails"] | components["schemas"]["MulchingDetails"] | components["schemas"]["SowingDetails"] | components["schemas"]["FertilisationDetails"] | components["schemas"]["HarvestDetails"]) | null;
+            /** Origin */
+            origin: components["schemas"]["HistoryOrigin"] | components["schemas"]["BaseSequenceOrigin"];
+        };
         /** OperationTypeOut */
         OperationTypeOut: {
             /** Code */
@@ -2955,6 +3450,26 @@ export interface components {
             /** Kg */
             kg: number;
         };
+        /** OwnValuesBody */
+        OwnValuesBody: {
+            /** Break Years */
+            break_years?: number | null;
+            /** N Effect Kg Ha */
+            n_effect_kg_ha?: number | string | null;
+            /** Gross Margin Eur Ha */
+            gross_margin_eur_ha?: number | string | null;
+            /** Seed Id */
+            seed_id?: string | null;
+        };
+        /** OwnValuesOut */
+        OwnValuesOut: {
+            /** Break Years */
+            break_years: number | null;
+            /** N Effect Kg Ha */
+            n_effect_kg_ha: number | null;
+            /** Gross Margin Eur Ha */
+            gross_margin_eur_ha: number | null;
+        };
         /** PasswordResetCompletion */
         PasswordResetCompletion: {
             /** Token */
@@ -2983,6 +3498,37 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** PlannedOperationOut */
+        PlannedOperationOut: {
+            /**
+             * Operation Id
+             * Format: uuid
+             */
+            operation_id: string;
+            /**
+             * Task Id
+             * Format: uuid
+             */
+            task_id: string;
+            /**
+             * Plot Id
+             * Format: uuid
+             */
+            plot_id: string;
+            /** Operation Type */
+            operation_type: string;
+            /** Planned Week */
+            planned_week: string | null;
+            /** Planned Details */
+            planned_details: (components["schemas"]["TillageDetails"] | components["schemas"]["MechanicalWeedControlDetails"] | components["schemas"]["MulchingDetails"] | components["schemas"]["SowingDetails"] | components["schemas"]["FertilisationDetails"] | components["schemas"]["HarvestDetails"]) | null;
+            /** Done */
+            done: boolean;
+            /** Performed On */
+            performed_on: string | null;
+            /** Actual Details */
+            actual_details: (components["schemas"]["TillageDetails"] | components["schemas"]["MechanicalWeedControlDetails"] | components["schemas"]["MulchingDetails"] | components["schemas"]["SowingDetails"] | components["schemas"]["FertilisationDetails"] | components["schemas"]["HarvestDetails"]) | null;
+            task: components["schemas"]["PlanningTaskDetails"];
+        };
         /** PlannedTaskOut */
         PlannedTaskOut: {
             /** Row */
@@ -3002,6 +3548,29 @@ export interface components {
             details: components["schemas"]["TillageDetails"] | components["schemas"]["MechanicalWeedControlDetails"] | components["schemas"]["MulchingDetails"] | components["schemas"]["SowingDetails"] | components["schemas"]["FertilisationDetails"] | components["schemas"]["HarvestDetails"];
             /** Farm Input Name */
             farm_input_name: string | null;
+        };
+        /** PlanningEdits */
+        PlanningEdits: {
+            /** Edits */
+            edits: (components["schemas"]["CropPlanEdit"] | components["schemas"]["RotationEdit"])[];
+        };
+        /**
+         * PlanningTaskDetails
+         * @description What the Operation's Task keeps besides its plan; restores it when an edit is undone.
+         */
+        PlanningTaskDetails: {
+            /** Title */
+            title?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Due Date */
+            due_date?: string | null;
+            /** Assignee Id */
+            assignee_id?: string | null;
+            /** Stage Id */
+            stage_id?: string | null;
+            /** @default none */
+            priority: components["schemas"]["Priority"];
         };
         /** PlotCollection */
         PlotCollection: {
@@ -3147,6 +3716,25 @@ export interface components {
          * @enum {string}
          */
         Problem: "unknown_activity" | "unknown_product" | "unit_mismatch" | "unknown_field" | "unknown_crop" | "no_matching_plot";
+        /**
+         * ReferenceOut
+         * @description What the reference data says; a value without source is absent.
+         */
+        ReferenceOut: {
+            /** Break Min */
+            break_min: number | null;
+            /** Break Max */
+            break_max: number | null;
+            break_source: components["schemas"]["NoteSource"] | null;
+            /** N Min */
+            n_min: number | null;
+            /** N Max */
+            n_max: number | null;
+            n_source: components["schemas"]["NoteSource"] | null;
+            /** Margin */
+            margin: number | null;
+            margin_source: components["schemas"]["NoteSource"] | null;
+        };
         /** RegisterRequest */
         RegisterRequest: {
             /**
@@ -3201,12 +3789,170 @@ export interface components {
         RoleChange: {
             role: components["schemas"]["Role"];
         };
+        /** RotationAssignment */
+        RotationAssignment: {
+            /**
+             * Plot Id
+             * Format: uuid
+             */
+            plot_id: string;
+            /** Standard Rotation Id */
+            standard_rotation_id: string | null;
+        };
+        /**
+         * RotationBreakNote
+         * @description The Land Use returns within its Rotation Break on this ground.
+         */
+        RotationBreakNote: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "rotation_break";
+            /**
+             * Plot Id
+             * Format: uuid
+             */
+            plot_id: string;
+            /** Harvest Year */
+            harvest_year: number;
+            /** Name De */
+            name_de: string;
+            /** Name En */
+            name_en: string;
+            /** Min Years Between */
+            min_years_between: number;
+            /** Max Years Between */
+            max_years_between: number;
+            /** Last Year */
+            last_year: number;
+            source: components["schemas"]["NoteSource"];
+        };
+        /**
+         * RotationEdit
+         * @description Assigns a Standard Rotation to a Plot, or with none, lets it follow the default.
+         */
+        RotationEdit: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "rotation";
+            /**
+             * Plot Id
+             * Format: uuid
+             */
+            plot_id: string;
+            /** Standard Rotation Id */
+            standard_rotation_id: string | null;
+        };
+        /** RotationLandUse */
+        RotationLandUse: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+        };
+        /**
+         * RotationNote
+         * @description What the Land Use Category of the year before means for this one, described.
+         */
+        RotationNote: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "rotation_note";
+            /**
+             * Plot Id
+             * Format: uuid
+             */
+            plot_id: string;
+            /** Harvest Year */
+            harvest_year: number;
+            /** Text De */
+            text_de: string;
+            /** Text En */
+            text_en: string;
+            source: components["schemas"]["NoteSource"];
+        };
+        /** RotationOrder */
+        RotationOrder: {
+            /** Ids */
+            ids: string[];
+        };
+        /** RotationOrigin */
+        RotationOrigin: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "standard_rotation";
+            /**
+             * Rotation Id
+             * Format: uuid
+             */
+            rotation_id: string;
+            /** Rotation Name */
+            rotation_name: string;
+            /** Position */
+            position: number;
+        };
+        /** RotationYearOut */
+        RotationYearOut: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            facts: components["schemas"]["CropFacts"];
+            /** Notes */
+            notes: (components["schemas"]["YearBreakNote"] | components["schemas"]["YearRotationNote"])[];
+        };
         /**
          * Rule
          * @description A rule Cropstar applies where the tables leave something open (see the module doc).
          * @enum {string}
          */
         Rule: "yield_bands" | "nearest_cell";
+        /** SeedOption */
+        SeedOption: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Variety */
+            variety: string | null;
+            /** Land Use Code */
+            land_use_code: string | null;
+        };
+        /** SeedRef */
+        SeedRef: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Variety */
+            variety: string | null;
+        };
+        /** SeedValuesOut */
+        SeedValuesOut: {
+            /**
+             * Seed Id
+             * Format: uuid
+             */
+            seed_id: string;
+            /** Name */
+            name: string;
+            /** Variety */
+            variety: string | null;
+            own: components["schemas"]["OwnValuesOut"];
+        };
         /** SignInRequest */
         SignInRequest: {
             /** Email */
@@ -3253,6 +3999,84 @@ export interface components {
          * @enum {string}
          */
         SowingUnit: "kg_per_ha" | "seeds_per_m2" | "seeds_per_ha";
+        /** StandardRotationBody */
+        StandardRotationBody: {
+            /** Name */
+            name: string;
+            /** Land Use Codes */
+            land_use_codes: string[];
+            /**
+             * Is Default
+             * @default false
+             */
+            is_default: boolean;
+        };
+        /** StandardRotationOut */
+        StandardRotationOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Land Uses */
+            land_uses: components["schemas"]["RotationLandUse"][];
+            /** Is Default */
+            is_default: boolean;
+        };
+        /**
+         * StandardRotationPatch
+         * @description Only the fields sent are changed.
+         */
+        StandardRotationPatch: {
+            /** Name */
+            name?: string | null;
+            /** Land Use Codes */
+            land_use_codes?: string[] | null;
+            /** Is Default */
+            is_default?: boolean | null;
+        };
+        /** SuccessorCount */
+        SuccessorCount: {
+            /** Code */
+            code: string;
+            /** Count */
+            count: number;
+        };
+        /** SuccessorOrigin */
+        SuccessorOrigin: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "frequent_successor";
+            /** After Code */
+            after_code: string;
+            /** After Name */
+            after_name: string;
+            /** Count */
+            count: number;
+        };
+        /**
+         * SuggestionOut
+         * @description A Land Use the Farm's habit suggests for an unplanned year; not stored.
+         */
+        SuggestionOut: {
+            /**
+             * Plot Id
+             * Format: uuid
+             */
+            plot_id: string;
+            /** Harvest Year */
+            harvest_year: number;
+            /** Land Use Code */
+            land_use_code: string;
+            /** Land Use Name */
+            land_use_name: string;
+            /** Origin */
+            origin: components["schemas"]["RotationOrigin"] | components["schemas"]["SuccessorOrigin"];
+        };
         /** TaskCreate */
         TaskCreate: {
             /** Title */
@@ -3261,6 +4085,8 @@ export interface components {
             description?: string | null;
             /** Due Date */
             due_date?: string | null;
+            /** Planned Week */
+            planned_week?: string | null;
             /** @default none */
             priority: components["schemas"]["Priority"];
             /** Assignee Id */
@@ -3312,6 +4138,8 @@ export interface components {
             description: string | null;
             /** Due Date */
             due_date: string | null;
+            /** Planned Week */
+            planned_week: string | null;
             priority: components["schemas"]["Priority"];
             status: components["schemas"]["TaskStatus"];
             assignee: components["schemas"]["PersonOut"] | null;
@@ -3424,6 +4252,8 @@ export interface components {
             description?: string | null;
             /** Due Date */
             due_date?: string | null;
+            /** Planned Week */
+            planned_week?: string | null;
             priority?: components["schemas"]["Priority"] | null;
             /** Assignee Id */
             assignee_id?: string | null;
@@ -3616,6 +4446,38 @@ export interface components {
             mineral_citation: components["schemas"]["CitationOut"] | null;
             /** Missing */
             missing: components["schemas"]["MissingOut"][];
+        };
+        /** YearBreakNote */
+        YearBreakNote: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "rotation_break";
+            /** Name De */
+            name_de: string;
+            /** Name En */
+            name_en: string;
+            /** Min Years Between */
+            min_years_between: number;
+            /** Max Years Between */
+            max_years_between: number;
+            /** Between */
+            between: number;
+            source: components["schemas"]["NoteSource"];
+        };
+        /** YearRotationNote */
+        YearRotationNote: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "rotation_note";
+            /** Text De */
+            text_de: string;
+            /** Text En */
+            text_en: string;
+            source: components["schemas"]["NoteSource"];
         };
         /**
          * YieldLevel
@@ -4771,6 +5633,38 @@ export interface operations {
             };
         };
     };
+    createNextHarvestYear: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year: number;
+                farm_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NextHarvestYearOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     getFarmYearSettings: {
         parameters: {
             query?: never;
@@ -5865,6 +6759,411 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FertiliserReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getCropPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year: number;
+                farm_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CropPlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    applyPlanningEdits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year: number;
+                farm_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanningEdits"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CropPlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getOperationPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year: number;
+                farm_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OperationPlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    applyOperationEdits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year: number;
+                farm_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OperationEdits"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OperationPlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listStandardRotations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                farm_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardRotationOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    createStandardRotation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                farm_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StandardRotationBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardRotationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteStandardRotation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rotation_id: string;
+                farm_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateStandardRotation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rotation_id: string;
+                farm_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StandardRotationPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardRotationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    orderStandardRotations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                farm_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RotationOrder"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardRotationOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getRotationInsight: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                farm_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InsightBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listCropValues: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                farm_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CropValuesOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    setCropValues: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                farm_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnValuesBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CropValuesOut"];
                 };
             };
             /** @description Validation Error */

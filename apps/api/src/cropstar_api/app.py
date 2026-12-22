@@ -12,11 +12,15 @@ from cropstar_api.routes import (
     area_uploads,
     areas,
     auth,
+    crop_values,
     farm_inputs,
     farms,
     harvest_years,
     imports,
+    planning,
+    planning_operations,
     reports,
+    standard_rotations,
     status,
     task_stages,
     tasks,
@@ -57,4 +61,8 @@ def create_app(settings: Settings | None = None, mailer: Mailer | None = None) -
     app.include_router(farm_inputs.router, prefix="/api")
     app.include_router(imports.router, prefix="/api")
     app.include_router(reports.router, prefix="/api")
+    app.include_router(planning.router, prefix="/api")
+    app.include_router(planning_operations.router, prefix="/api")
+    app.include_router(standard_rotations.router, prefix="/api")
+    app.include_router(crop_values.router, prefix="/api")
     return app

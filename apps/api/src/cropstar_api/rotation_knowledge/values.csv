@@ -1,0 +1,34 @@
+# Crop Values (Kulturwerte) per crop (or value_key of crops.csv): N effect on the following crop
+# in kg N/ha (a span where it depends on use, duration and legume share) and the average organic
+# gross margin in EUR/ha. Empty = no source; never 0. Margins: IDB, organic, 2020-2024, incl.
+# VAT, Nordöstliches Flach- und Hügelland unless stated; see docs/research/crop-facts.md.
+key,name_de,name_en,n_min,n_max,n_source,n_ref,margin,margin_source,margin_ref
+pea,Erbse,Pea,20,20,napv_n,Körnererbse,266.42,idb,"Bio-Körnererbsen, 1,88 t/ha"
+faba_bean,Ackerbohne,Faba bean,20,20,napv_n,Ackerbohne,90.79,idb,"Bio-Ackerbohnen, 1,56 t/ha"
+lupin,Lupine,Lupin,,,,,,,
+soy,Sojabohne,Soybean,0,0,napv_n,Sojabohne,947.34,idb,"Bio-Sojabohnen, 2,39 t/ha"
+lentil,Linse,Lentil,,,,,,,
+chickpea,Kichererbse,Chickpea,,,,,,,
+vetch,Wicke,Vetch,,,,,,,
+sainfoin,Esparsette,Sainfoin,0,40,napv_n,"Futterleguminosen (Auslegung Cropstar), je nach Nutzung und Leguminosenanteil",,,
+wheat,Weizen,Wheat,,,,,340.72,idb,"Bio-Winterweizen (Speiseweizen), 3,74 t/ha"
+spelt,Dinkel,Spelt,,,,,323.23,idb,"Bio-Dinkel, 2,95 t/ha"
+triticale,Triticale,Triticale,,,,,106.35,idb,"Bio-Triticale, 3,58 t/ha"
+rye,Roggen,Rye,,,,,20.46,idb,"Bio-Winterroggen, 2,77 t/ha"
+winter_barley,Wintergerste,Winter barley,,,,,280.28,idb,"Bio-Wintergerste (Futtergerste), 4,17 t/ha"
+spring_barley,Sommergerste,Spring barley,,,,,70.42,idb,"Bio-Sommergerste, 2,52 t/ha"
+oats,Hafer,Oats,,,,,-31.52,idb,"Bio-Hafer (Futterhafer), 2,78 t/ha"
+maize,Mais,Maize,,,,,486.24,idb,"Bio-Körnermais (trocken), 5,55 t/ha"
+rapeseed,Raps,Oilseed rape,0,0,napv_n,Rapsstroh,,,
+turnip_rape,Rübsen,Turnip rape,,,,,,,
+sunflower,Sonnenblume,Sunflower,,,,,568.05,idb,"Bio-Sonnenblumen, 2,27 t/ha"
+oil_pumpkin,Ölkürbis,Oil pumpkin,10,10,napv_n,Ölkürbis,,,
+flax,Lein,Flax,,,,,,,
+hemp,Hanf,Hemp,,,,,,,
+camelina,Leindotter,Camelina,,,,,,,
+potato,Kartoffel,Potato,,,,,2120.56,idb,"Bio-Speisekartoffeln (früh), 13,73 t/ha; nur Bundesgebiet"
+starch_potato,Stärkekartoffel,Starch potato,,,,,885.23,idb,"Bio-Stärkekartoffeln, 22,20 t/ha; nur Bundesgebiet"
+sugar_beet,Zuckerrübe,Sugar beet,0,0,napv_n,Rübenblatt,1570.05,idb,"Bio-Zuckerrüben, 50,55 t/ha"
+clover,Klee,Clover,0,40,napv_n,"Futterleguminosen, je nach Nutzungsdauer und Leguminosenanteil",,,
+lucerne,Luzerne,Lucerne,20,40,napv_n,"Luzerne zur Futternutzung, unter bzw. über 6 t TM/ha",,,
+clover_grass,Kleegras,Clover grass,0,40,napv_n,"Futterleguminosen, je nach Nutzungsdauer und Leguminosenanteil",,,

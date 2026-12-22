@@ -26,6 +26,10 @@ class Action(enum.StrEnum):
     IMPORT_DATA = "import_data"
     UNDO_IMPORT = "undo_import"
     MANAGE_FARM_INPUTS = "manage_farm_inputs"
+    # The Crop Plan and, later, planned Operations on the Planning page.
+    EDIT_PLAN = "edit_plan"
+    # The Farm's Standard Rotations; assigning one to a Plot is part of the plan.
+    MANAGE_ROTATIONS = "manage_rotations"
     CREATE_TASK = "create_task"
     EDIT_TASK = "edit_task"
     COMPLETE_TASK = "complete_task"
@@ -74,6 +78,7 @@ _ADMIN_ONLY = frozenset(
         Action.EDIT_AREA_DETAILS,
         Action.IMPORT_DATA,
         Action.UNDO_IMPORT,
+        Action.MANAGE_ROTATIONS,
     }
 )
 # Confirming that work happened is for people who work on the Farm, not Advisors.
@@ -97,8 +102,8 @@ def decide(actor: Actor, action: Action, task: TaskFacts | None = None) -> Decis
         return Decision(False, Denial.LOCKED)
     if action in _ADMIN_ONLY:
         return ALLOW if actor.role is Role.ADMIN else Decision(False, Denial.ROLE)
-    # Advisors read the Farm Inputs to advise on them; keeping them is the Farm's job.
-    if action in _STATUS_CHANGES or action is Action.MANAGE_FARM_INPUTS:
+    # Advisors read the Farm Inputs and the plan to advise on them; keeping them is the Farm's job.
+    if action in _STATUS_CHANGES or action in (Action.MANAGE_FARM_INPUTS, Action.EDIT_PLAN):
         return Decision(False, Denial.ROLE) if actor.role is Role.ADVISOR else ALLOW
     if action is Action.DELETE_TASK:
         if actor.role is Role.ADMIN:

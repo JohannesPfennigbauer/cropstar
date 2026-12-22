@@ -1,7 +1,7 @@
 import uuid
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from cropstar_api import task_stages
 from cropstar_api.models import (
@@ -9,6 +9,7 @@ from cropstar_api.models import (
     Field,
     HarvestYearLock,
     Membership,
+    Operation,
     OperationType,
     Plot,
     Role,
@@ -65,6 +66,30 @@ class SqlTaskRepository:
 
     def stage_ids(self, farm_id: uuid.UUID) -> list[uuid.UUID]:
         return [stage.id for stage in task_stages.stages(self._db, farm_id)]
+
+    def year_operation_tasks(self, farm_id: uuid.UUID, harvest_year: int) -> list[Task]:
+        return list(
+            self._db.scalars(
+                select(Task)
+                .where(
+                    Task.farm_id == farm_id,
+                    Task.harvest_year == harvest_year,
+                    Task.operation_type.is_not(None),
+                )
+                .options(
+                    selectinload(Task.plots).joinedload(Plot.field),
+                    selectinload(Task.operations).joinedload(Operation.plot).joinedload(Plot.field),
+                )
+            )
+        )
+
+    def operation_ids_taken(self, ids: set[uuid.UUID]) -> bool:
+        return (
+            self._db.scalar(select(Operation.id).where(Operation.id.in_(ids)).limit(1)) is not None
+        )
+
+    def flush(self) -> None:
+        self._db.flush()
 
     def farm_input(self, farm_id: uuid.UUID, input_id: uuid.UUID) -> FarmInput | None:
         found = self._db.get(FarmInput, input_id)

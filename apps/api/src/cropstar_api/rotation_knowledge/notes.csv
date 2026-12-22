@@ -1,0 +1,17 @@
+# Rotation Notes: what a crop (key of crops.csv) or Land Use Category following another does,
+# described, never rated. Shown only for the crops a source names. See docs/research.
+preceding,following,note_de,note_en,source,ref
+wheat,wheat,"Weizen nach Weizen: Pflanzenreste und Boden können Schaderreger und bestimmte Unkräuter erhalten.","Wheat after wheat: crop residues and soil can keep pathogens and certain weeds.",lf25,"S. 10"
+cereals,soy,"Soja nach Getreide: Die Unkrautwirkung der Vorfrucht ist bei langsamer Jugendentwicklung relevant.","Soybean after cereals: the weed effect of the previous crop matters because soybean develops slowly early on.",ag_soj,Landwirtschaftliche Aspekte
+soy,cereals,"Nach Soja bleibt weniger Stickstoff aus Ernteresten als nach Kleegras oder Luzerne.","After soybean, less nitrogen remains from crop residues than after clover grass or lucerne.",ba_soja,"S. 1, Fruchtfolge"
+lupin,cereals,"Nach Lupine kann Stickstoff für die Folgekultur nachgeliefert werden.","After lupin, nitrogen can be released for the following crop.",lk_lup,Fruchtfolge
+clover_grass,cereals,"Nach Kleegras oder Luzerne kann beim Umbruch Leguminosenstickstoff freigesetzt werden.","After clover grass or lucerne, legume nitrogen can be released when the sward is broken up.",boku,"S. 3"
+lucerne,cereals,"Nach Kleegras oder Luzerne kann beim Umbruch Leguminosenstickstoff freigesetzt werden.","After clover grass or lucerne, legume nitrogen can be released when the sward is broken up.",boku,"S. 3"
+clover,potato,"Kartoffeln nach Klee: Drahtwurm und eine frühe Stickstofffreisetzung können eine Rolle spielen.","Potatoes after clover: wireworm and an early release of nitrogen can play a part.",boku,"S. 1"
+clover_grass,potato,"Kartoffeln nach Klee: Drahtwurm und eine frühe Stickstofffreisetzung können eine Rolle spielen.","Potatoes after clover: wireworm and an early release of nitrogen can play a part.",boku,"S. 1"
+lucerne,pea,"Bei Erbsen unmittelbar nach Luzerne können Wurzelausscheidungen die Erbsenentwicklung beeinträchtigen.","Peas directly after lucerne: root exudates can impair the development of the peas.",boku,"S. 7"
+lupin,rapeseed,"Lupine und Raps oder Sonnenblume teilen eine Anfälligkeit für Sklerotinia.","Lupin and oilseed rape or sunflower share a susceptibility to Sclerotinia.",lk_lup,Fruchtfolge
+lupin,sunflower,"Lupine und Raps oder Sonnenblume teilen eine Anfälligkeit für Sklerotinia.","Lupin and oilseed rape or sunflower share a susceptibility to Sclerotinia.",lk_lup,Fruchtfolge
+rapeseed,camelina,"Raps und Leindotter gehören zu den Kreuzblütlern und können gemeinsame Fruchtfolgekrankheiten betreffen.","Oilseed rape and camelina are both crucifers and can be affected by shared rotation diseases.",lk_cam,Fruchtfolge
+camelina,rapeseed,"Raps und Leindotter gehören zu den Kreuzblütlern und können gemeinsame Fruchtfolgekrankheiten betreffen.","Oilseed rape and camelina are both crucifers and can be affected by shared rotation diseases.",lk_cam,Fruchtfolge
+camelina,flax,"Pflanzenreste von Leindotter können die Keimung von anschließendem Öllein hemmen.","Camelina residues can inhibit the germination of linseed that follows.",lk_cam,Fruchtfolge

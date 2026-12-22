@@ -4,6 +4,12 @@ export default defineAppConfig({
       primary: 'leaf',
       secondary: 'soil',
       neutral: 'stone'
+    },
+    // Menus open above floating panels such as the planning grid's cell popover.
+    select: {
+      slots: {
+        content: 'z-60'
+      }
     }
   }
 })

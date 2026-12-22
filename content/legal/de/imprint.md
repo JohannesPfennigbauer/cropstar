@@ -24,6 +24,8 @@ Cropstar ist ein privates, nicht gewinnorientiertes Projekt. Ein Unternehmen bes
 
 Der Quellcode von Cropstar ist unter der [GNU Affero General Public License v3.0](https://www.gnu.org/licenses/agpl-3.0.html) veröffentlicht und auf [GitHub](https://github.com/JohannesPfennigbauer/cropstar) einsehbar.
 
+Cropstar verwendet Open-Source-Bibliotheken anderer Autorinnen und Autoren. Ihre Urheberrechts- und Lizenzhinweise stehen in den [Lizenzhinweisen zu Drittsoftware](/third-party-notices.txt).
+
 ## Externe Links
 
 Für die Inhalte verlinkter externer Seiten sind ausschließlich deren Betreiber verantwortlich. Zum Zeitpunkt der Verlinkung waren keine Rechtsverstöße erkennbar; werden solche bekannt, wird der Link entfernt.

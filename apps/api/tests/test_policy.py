@@ -36,6 +36,8 @@ MATRIX: list[tuple[Action, TaskFacts | None, Denial | None, Denial | None, Denia
     (Action.IMPORT_DATA, None, Y, Denial.ROLE, Denial.ROLE),
     (Action.UNDO_IMPORT, None, Y, Denial.ROLE, Denial.ROLE),
     (Action.MANAGE_FARM_INPUTS, None, Y, Y, Denial.ROLE),
+    (Action.EDIT_PLAN, None, Y, Y, Denial.ROLE),
+    (Action.MANAGE_ROTATIONS, None, Y, Denial.ROLE, Denial.ROLE),
     (Action.CREATE_TASK, None, Y, Y, Y),
     (Action.EDIT_TASK, THEIRS, Y, Y, Y),
     (Action.COMPLETE_TASK, THEIRS, Y, Y, Denial.ROLE),

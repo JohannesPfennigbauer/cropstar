@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test'
 import { seedDemoAdmin, signIn } from './support'
 
 test('plots, an Operation on two of them, its log, and a locked season', async ({ page }) => {
+  // The longest walk through the app; more than the default time when run next to all others.
+  test.slow()
   const { email, password } = seedDemoAdmin('e2e-happy-path')
   await signIn(page, email, password)
 

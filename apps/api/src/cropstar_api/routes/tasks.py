@@ -9,7 +9,7 @@ from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
 from pydantic import BaseModel, StringConstraints, field_validator
-from sqlalchemy import case, nulls_last, or_, select
+from sqlalchemy import case, func, nulls_last, or_, select
 from sqlalchemy.orm import Session as DbSession
 from sqlalchemy.orm import selectinload
 
@@ -40,6 +40,7 @@ from cropstar_api.tasks.lifecycle import (
     AreaNotFoundError,
     DetailsTypeMismatchError,
     DetailsWithoutOperationTypeError,
+    DueDateOutsideWeekError,
     FarmInputKindError,
     FarmInputNotFoundError,
     ForbiddenError,
@@ -171,6 +172,8 @@ class TaskOut(BaseModel):
     title: str | None
     description: str | None
     due_date: date | None
+    # The Monday of the planned calendar week.
+    planned_week: date | None
     priority: Priority
     status: TaskStatus
     assignee: PersonOut | None
@@ -201,6 +204,8 @@ class TaskCreate(BaseModel):
     title: Title | None = None
     description: Description | None = None
     due_date: date | None = None
+    # Any day of the planned calendar week; follows the due date when omitted.
+    planned_week: date | None = None
     priority: Priority = Priority.NONE
     assignee_id: uuid.UUID | None = None
     done: bool = False
@@ -225,6 +230,8 @@ class TaskUpdate(BaseModel):
     title: Title | None = None
     description: Description | None = None
     due_date: date | None = None
+    # Any day of the week; a due date outside a new week is cleared.
+    planned_week: date | None = None
     priority: Priority | None = None
     assignee_id: uuid.UUID | None = None
     field_ids: list[uuid.UUID] | None = None
@@ -315,15 +322,17 @@ def list_tasks(
         query = query.where(Task.assignee_id == _uuid(assignee))
     if priority:
         query = query.where(Task.priority.in_(priority))
+    # A Task planned for a week without a day is due by that week's Sunday.
+    due = func.coalesce(Task.due_date, Task.planned_week + 6)
     if due_before:
-        query = query.where(Task.due_date <= due_before)
+        query = query.where(due <= due_before)
     if without_due:
-        query = query.where(Task.due_date.is_(None))
+        query = query.where(due.is_(None))
     status_order = case(
         (Task.status == TaskStatus.OPEN, 0), (Task.status == TaskStatus.DONE, 1), else_=2
     )
     query = query.order_by(
-        status_order, nulls_last(Task.due_date.asc()), Task.priority.desc(), Task.created_at.desc()
+        status_order, nulls_last(due.asc()), Task.priority.desc(), Task.created_at.desc()
     )
     tasks = list(db.scalars(query))
     return _out(db, membership, tasks)
@@ -331,7 +340,7 @@ def list_tasks(
 
 @router.post("/tasks", operation_id="createTask", status_code=status.HTTP_201_CREATED)
 def create_task(body: TaskCreate, membership: FarmMembership, db: Db) -> TaskOut:
-    with _domain_errors():
+    with task_errors():
         fields = body.model_dump(exclude={"field_ids", "plot_ids", "planned_details"})
         new = NewTask(
             **fields,
@@ -359,7 +368,7 @@ def update_task(
     for areas in ("field_ids", "plot_ids"):
         if areas in changes:
             changes[areas] = changes[areas] or []
-    with _domain_errors():
+    with task_errors():
         task = _lifecycle(db).edit(_actor(membership), membership.farm_id, task_id, changes)
     return _out(db, membership, [task])[0]
 
@@ -372,7 +381,7 @@ def change_task_status(
     task_id: uuid.UUID, command: TaskCommand, membership: FarmMembership, db: Db
 ) -> TaskOut:
     lifecycle = _lifecycle(db)
-    with _domain_errors():
+    with task_errors():
         task = getattr(lifecycle, command)(_actor(membership), membership.farm_id, task_id)
     return _out(db, membership, [task])[0]
 
@@ -385,7 +394,7 @@ def change_task_status(
 )
 def delete_task(task_id: uuid.UUID, membership: FarmMembership, db: Db) -> None:
     """Irreversible. Discarding is the reversible alternative."""
-    with _domain_errors():
+    with task_errors():
         _lifecycle(db).delete(_actor(membership), membership.farm_id, task_id)
 
 
@@ -398,7 +407,7 @@ def update_operation(
     db: Db,
 ) -> TaskOut:
     changes = {name: getattr(body, name) for name in body.model_fields_set}
-    with _domain_errors():
+    with task_errors():
         task = _lifecycle(db).edit_operation(
             _actor(membership), membership.farm_id, task_id, operation_id, changes
         )
@@ -419,7 +428,7 @@ def change_operation_status(
 ) -> TaskOut:
     lifecycle = _lifecycle(db)
     actor = _actor(membership)
-    with _domain_errors():
+    with task_errors():
         if command == "complete":
             completion = body or OperationCompletion()
             task = lifecycle.complete_operation(
@@ -481,7 +490,7 @@ def _log_entries(
         .order_by(nulls_last(Operation.performed_on.asc()), Operation.completed_at.asc())
     ).all()
     people = _people(db, {o.completed_by_id for o, _ in rows if o.completed_by_id})
-    inputs = _farm_inputs(db, membership.farm_id, [o.actual_details for o, _ in rows])
+    inputs = referenced_inputs(db, membership.farm_id, [o.actual_details for o, _ in rows])
     return [
         (
             OperationLogEntry(
@@ -491,7 +500,7 @@ def _log_entries(
                 operation_type=task.operation_type or "",
                 performed_on=operation.performed_on,
                 actual_details=from_stored(operation.actual_details),
-                actual_input=_applied(operation.actual_details, inputs),
+                actual_input=applied_input(operation.actual_details, inputs),
                 completed_by=people.get(operation.completed_by_id)
                 if operation.completed_by_id
                 else None,
@@ -524,7 +533,7 @@ def _uuid(value: str) -> uuid.UUID:
 
 
 @contextmanager
-def _domain_errors() -> Iterator[None]:
+def task_errors() -> Iterator[None]:
     try:
         yield
     except TaskNotFoundError as error:
@@ -551,6 +560,7 @@ def _domain_errors() -> Iterator[None]:
         DetailsWithoutOperationTypeError,
         DetailsTypeMismatchError,
         StageNotFoundError,
+        DueDateOutsideWeekError,
     ) as error:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=error.code) from None
     except TaskError as error:  # pragma: no cover - every subclass is mapped above
@@ -571,7 +581,7 @@ def _input_id(details: dict[str, Any] | None) -> uuid.UUID | None:
     return uuid.UUID(value) if isinstance(value, str) else None
 
 
-def _farm_inputs(
+def referenced_inputs(
     db: DbSession, farm_id: uuid.UUID, details: list[dict[str, Any] | None]
 ) -> dict[uuid.UUID, FarmInput]:
     ids = {i for i in map(_input_id, details) if i is not None}
@@ -581,7 +591,7 @@ def _farm_inputs(
     return {item.id: item for item in db.scalars(query)}
 
 
-def _applied(
+def applied_input(
     details: dict[str, Any] | None, inputs: dict[uuid.UUID, FarmInput]
 ) -> AppliedInput | None:
     item = inputs.get(_input_id(details) or uuid.UUID(int=0))
@@ -651,7 +661,7 @@ def _out(db: DbSession, membership: Membership, tasks: list[Task]) -> list[TaskO
     def person(person_id: uuid.UUID | None) -> PersonOut | None:
         return people.get(person_id) if person_id else None
 
-    inputs = _farm_inputs(
+    inputs = referenced_inputs(
         db,
         membership.farm_id,
         [
@@ -683,6 +693,7 @@ def _out(db: DbSession, membership: Membership, tasks: list[Task]) -> list[TaskO
             title=task.title,
             description=task.description,
             due_date=task.due_date,
+            planned_week=task.planned_week,
             priority=task.priority,
             status=task.status,
             assignee=person(task.assignee_id),
@@ -696,16 +707,16 @@ def _out(db: DbSession, membership: Membership, tasks: list[Task]) -> list[TaskO
             plots=[_plot_ref(p) for p in task.plots],
             operation_type=task.operation_type,
             planned_details=from_stored(task.planned_details),
-            planned_input=_applied(task.planned_details, inputs),
+            planned_input=applied_input(task.planned_details, inputs),
             operations=[
                 OperationOut(
                     id=o.id,
                     plot=_plot_ref(o.plot),
                     status=o.status,
                     planned_details=from_stored(o.planned_details),
-                    planned_input=_applied(o.planned_details, inputs),
+                    planned_input=applied_input(o.planned_details, inputs),
                     actual_details=from_stored(o.actual_details),
-                    actual_input=_applied(o.actual_details, inputs),
+                    actual_input=applied_input(o.actual_details, inputs),
                     performed_on=o.performed_on,
                     completed_by=person(o.completed_by_id),
                     completed_at=o.completed_at,

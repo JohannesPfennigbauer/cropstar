@@ -1548,6 +1548,61 @@
         }
       }
     },
+    "/api/farms/{farm_id}/harvest-years/{year}/next": {
+      "post": {
+        "tags": [
+          "harvest years"
+        ],
+        "summary": "Create Next Harvest Year",
+        "description": "Starts Harvest Year `year + 1` provisionally from `year` and its Crop Plan; Admins\nonly, and only while the next year has no Fields.",
+        "operationId": "createNextHarvestYear",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2200,
+              "minimum": 1990,
+              "title": "Year"
+            }
+          },
+          {
+            "name": "farm_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Farm Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NextHarvestYearOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/farms/{farm_id}/harvest-years/{year}/settings": {
       "get": {
         "tags": [
@@ -3542,6 +3597,671 @@
           }
         }
       }
+    },
+    "/api/farms/{farm_id}/harvest-years/{year}/planning/crop-plan": {
+      "get": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Read Crop Plan",
+        "description": "The Crop Plan made on the Plots of `year` for the next Harvest Years.",
+        "operationId": "getCropPlan",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2200,
+              "minimum": 1990,
+              "title": "Year"
+            }
+          },
+          {
+            "name": "farm_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Farm Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CropPlanOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/farms/{farm_id}/harvest-years/{year}/planning/edits": {
+      "post": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Apply Planning Edits",
+        "description": "Applies a batch of edits from the Planning page all at once, or none of them.\nAdmins and Workers; not in a Locked Harvest Year.",
+        "operationId": "applyPlanningEdits",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2200,
+              "minimum": 1990,
+              "title": "Year"
+            }
+          },
+          {
+            "name": "farm_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Farm Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanningEdits"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CropPlanOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/farms/{farm_id}/harvest-years/{year}/planning/operations": {
+      "get": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Read Operation Plan",
+        "operationId": "getOperationPlan",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2200,
+              "minimum": 1990,
+              "title": "Year"
+            }
+          },
+          {
+            "name": "farm_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Farm Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationPlanOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Apply Operation Edits",
+        "description": "Applies a batch of Operation edits at once, or none of them. Equal plans share a Task;\nDone Operations stay as they are. Admins and Workers; not in a Locked Harvest Year.",
+        "operationId": "applyOperationEdits",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2200,
+              "minimum": 1990,
+              "title": "Year"
+            }
+          },
+          {
+            "name": "farm_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Farm Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OperationEdits"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationPlanOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/farms/{farm_id}/standard-rotations": {
+      "get": {
+        "tags": [
+          "standard rotations"
+        ],
+        "summary": "List Rotations",
+        "operationId": "listStandardRotations",
+        "parameters": [
+          {
+            "name": "farm_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Farm Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StandardRotationOut"
+                  },
+                  "title": "Response Liststandardrotations"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "standard rotations"
+        ],
+        "summary": "Create Rotation",
+        "operationId": "createStandardRotation",
+        "parameters": [
+          {
+            "name": "farm_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Farm Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StandardRotationBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardRotationOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/farms/{farm_id}/standard-rotations/{rotation_id}": {
+      "patch": {
+        "tags": [
+          "standard rotations"
+        ],
+        "summary": "Update Rotation",
+        "operationId": "updateStandardRotation",
+        "parameters": [
+          {
+            "name": "rotation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Rotation Id"
+            }
+          },
+          {
+            "name": "farm_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Farm Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StandardRotationPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardRotationOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "standard rotations"
+        ],
+        "summary": "Delete Rotation",
+        "description": "Plots that followed it follow the default again; if it was the default, the first of\nthe others becomes the default.",
+        "operationId": "deleteStandardRotation",
+        "parameters": [
+          {
+            "name": "rotation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Rotation Id"
+            }
+          },
+          {
+            "name": "farm_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Farm Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/farms/{farm_id}/standard-rotations/order": {
+      "put": {
+        "tags": [
+          "standard rotations"
+        ],
+        "summary": "Order Rotations",
+        "description": "Sets the order the rotations are listed in; every rotation exactly once.",
+        "operationId": "orderStandardRotations",
+        "parameters": [
+          {
+            "name": "farm_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Farm Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RotationOrder"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StandardRotationOut"
+                  },
+                  "title": "Response Orderstandardrotations"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/farms/{farm_id}/standard-rotations/insight": {
+      "post": {
+        "tags": [
+          "standard rotations"
+        ],
+        "summary": "Read Insight",
+        "description": "The crops to offer for one year of a rotation, and what the rotation implies.",
+        "operationId": "getRotationInsight",
+        "parameters": [
+          {
+            "name": "farm_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Farm Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InsightBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsightOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/farms/{farm_id}/crop-values": {
+      "get": {
+        "tags": [
+          "crop values"
+        ],
+        "summary": "List Crop Values",
+        "operationId": "listCropValues",
+        "parameters": [
+          {
+            "name": "farm_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Farm Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CropValuesOut"
+                  },
+                  "title": "Response Listcropvalues"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/farms/{farm_id}/crop-values/{key}": {
+      "put": {
+        "tags": [
+          "crop values"
+        ],
+        "summary": "Set Crop Values",
+        "description": "Sets the Farm's own values of a crop or one of its seeds; all null removes them.",
+        "operationId": "setCropValues",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          },
+          {
+            "name": "farm_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Farm Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnValuesBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CropValuesOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3574,6 +4294,8 @@
           "import_data",
           "undo_import",
           "manage_farm_inputs",
+          "edit_plan",
+          "manage_rotations",
           "create_task",
           "edit_task",
           "complete_task",
@@ -4460,6 +5182,28 @@
         ],
         "title": "BalanceRowOut"
       },
+      "BaseSequenceOrigin": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "base_sequence",
+            "title": "Kind",
+            "default": "base_sequence"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/NoteSource"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sources"
+        ],
+        "title": "BaseSequenceOrigin"
+      },
       "Body_applyAreaUpload": {
         "properties": {
           "files": {
@@ -4651,6 +5395,73 @@
           "file"
         ],
         "title": "Body_previewFarmdokFieldList"
+      },
+      "CandidateOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "reason": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FollowedReason"
+              },
+              {
+                "$ref": "#/components/schemas/GrownReason"
+              },
+              {
+                "$ref": "#/components/schemas/NewReason"
+              }
+            ],
+            "title": "Reason",
+            "discriminator": {
+              "propertyName": "kind",
+              "mapping": {
+                "followed": "#/components/schemas/FollowedReason",
+                "grown": "#/components/schemas/GrownReason",
+                "new": "#/components/schemas/NewReason"
+              }
+            }
+          },
+          "facts": {
+            "$ref": "#/components/schemas/CropFacts"
+          },
+          "notes": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/YearBreakNote"
+                },
+                {
+                  "$ref": "#/components/schemas/YearRotationNote"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "rotation_break": "#/components/schemas/YearBreakNote",
+                  "rotation_note": "#/components/schemas/YearRotationNote"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "reason",
+          "facts",
+          "notes"
+        ],
+        "title": "CandidateOut"
       },
       "CarryBasis": {
         "type": "string",
@@ -5211,6 +6022,73 @@
         ],
         "title": "CropCapOut"
       },
+      "CropFacts": {
+        "properties": {
+          "n_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Min"
+          },
+          "n_max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Max"
+          },
+          "n_source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NoteSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "margin": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin"
+          },
+          "margin_source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NoteSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "n_min",
+          "n_max",
+          "n_source",
+          "margin",
+          "margin_source"
+        ],
+        "title": "CropFacts",
+        "description": "The Crop Values of a Land Use; a value without source is absent."
+      },
       "CropLogLine": {
         "properties": {
           "performed_on": {
@@ -5468,6 +6346,244 @@
           "basis"
         ],
         "title": "CropOut"
+      },
+      "CropPlanEdit": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "crop_plan",
+            "title": "Kind",
+            "default": "crop_plan"
+          },
+          "plot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Plot Id"
+          },
+          "harvest_year": {
+            "type": "integer",
+            "title": "Harvest Year"
+          },
+          "land_use_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Land Use Code"
+          },
+          "seed_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plot_id",
+          "harvest_year",
+          "land_use_code"
+        ],
+        "title": "CropPlanEdit",
+        "description": "Sets or, with no Land Use, clears one Plot's plan for one later Harvest Year."
+      },
+      "CropPlanEntryOut": {
+        "properties": {
+          "plot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Plot Id"
+          },
+          "harvest_year": {
+            "type": "integer",
+            "title": "Harvest Year"
+          },
+          "land_use_code": {
+            "type": "string",
+            "title": "Land Use Code"
+          },
+          "land_use_name": {
+            "type": "string",
+            "title": "Land Use Name"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SeedRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "plot_id",
+          "harvest_year",
+          "land_use_code",
+          "land_use_name",
+          "seed"
+        ],
+        "title": "CropPlanEntryOut"
+      },
+      "CropPlanOut": {
+        "properties": {
+          "harvest_year": {
+            "type": "integer",
+            "title": "Harvest Year"
+          },
+          "years": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Years"
+          },
+          "locked": {
+            "type": "boolean",
+            "title": "Locked"
+          },
+          "can_edit": {
+            "type": "boolean",
+            "title": "Can Edit"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/CropPlanEntryOut"
+            },
+            "type": "array",
+            "title": "Entries"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestionOut"
+            },
+            "type": "array",
+            "title": "Suggestions"
+          },
+          "notes": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/RotationBreakNote"
+                },
+                {
+                  "$ref": "#/components/schemas/RotationNote"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "rotation_break": "#/components/schemas/RotationBreakNote",
+                  "rotation_note": "#/components/schemas/RotationNote"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Notes"
+          },
+          "rotations": {
+            "items": {
+              "$ref": "#/components/schemas/StandardRotationOut"
+            },
+            "type": "array",
+            "title": "Rotations"
+          },
+          "assignments": {
+            "items": {
+              "$ref": "#/components/schemas/RotationAssignment"
+            },
+            "type": "array",
+            "title": "Assignments"
+          },
+          "successors": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/SuccessorCount"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Successors"
+          },
+          "seeds": {
+            "items": {
+              "$ref": "#/components/schemas/SeedOption"
+            },
+            "type": "array",
+            "title": "Seeds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "harvest_year",
+          "years",
+          "locked",
+          "can_edit",
+          "entries",
+          "suggestions",
+          "notes",
+          "rotations",
+          "assignments",
+          "successors",
+          "seeds"
+        ],
+        "title": "CropPlanOut"
+      },
+      "CropValuesOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name_de": {
+            "type": "string",
+            "title": "Name De"
+          },
+          "name_en": {
+            "type": "string",
+            "title": "Name En"
+          },
+          "grown": {
+            "type": "boolean",
+            "title": "Grown"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/ReferenceOut"
+          },
+          "own": {
+            "$ref": "#/components/schemas/OwnValuesOut"
+          },
+          "seeds": {
+            "items": {
+              "$ref": "#/components/schemas/SeedValuesOut"
+            },
+            "type": "array",
+            "title": "Seeds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name_de",
+          "name_en",
+          "grown",
+          "reference",
+          "own",
+          "seeds"
+        ],
+        "title": "CropValuesOut"
       },
       "CurrentFieldCollection": {
         "properties": {
@@ -7968,6 +9084,30 @@
         "title": "FigureOut",
         "description": "kg N per ha (per Plot for the Plot's balance); null when it cannot be assessed."
       },
+      "FollowedReason": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "followed",
+            "title": "Kind",
+            "default": "followed"
+          },
+          "after_name": {
+            "type": "string",
+            "title": "After Name"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "after_name",
+          "count"
+        ],
+        "title": "FollowedReason"
+      },
       "GeometryMatch": {
         "type": "string",
         "enum": [
@@ -7977,6 +9117,25 @@
           "none"
         ],
         "title": "GeometryMatch"
+      },
+      "GrownReason": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "grown",
+            "title": "Kind",
+            "default": "grown"
+          },
+          "years": {
+            "type": "integer",
+            "title": "Years"
+          }
+        },
+        "type": "object",
+        "required": [
+          "years"
+        ],
+        "title": "GrownReason"
       },
       "HTTPValidationError": {
         "properties": {
@@ -8191,6 +9350,31 @@
           "other"
         ],
         "title": "HarvestedProduct"
+      },
+      "HistoryOrigin": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "history",
+            "title": "Kind",
+            "default": "history"
+          },
+          "harvest_year": {
+            "type": "integer",
+            "title": "Harvest Year"
+          },
+          "plot": {
+            "type": "string",
+            "title": "Plot"
+          }
+        },
+        "type": "object",
+        "required": [
+          "harvest_year",
+          "plot"
+        ],
+        "title": "HistoryOrigin",
+        "description": "As the Farm did it the last time it grew this Land Use."
       },
       "ImportBatchOut": {
         "properties": {
@@ -8586,6 +9770,64 @@
           "missing"
         ],
         "title": "IncompleteOperationOut"
+      },
+      "InsightBody": {
+        "properties": {
+          "land_use_codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Land Use Codes"
+          },
+          "position": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 0.0,
+            "title": "Position"
+          },
+          "include_new": {
+            "type": "boolean",
+            "title": "Include New",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "land_use_codes",
+          "position"
+        ],
+        "title": "InsightBody",
+        "description": "The rotation being edited and the year a crop is being chosen for."
+      },
+      "InsightOut": {
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateOut"
+            },
+            "type": "array",
+            "title": "Candidates"
+          },
+          "years": {
+            "items": {
+              "$ref": "#/components/schemas/RotationYearOut"
+            },
+            "type": "array",
+            "title": "Years"
+          },
+          "margin": {
+            "$ref": "#/components/schemas/MarginSummaryOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "candidates",
+          "years",
+          "margin"
+        ],
+        "title": "InsightOut"
       },
       "InvalidExport": {
         "properties": {
@@ -9102,6 +10344,36 @@
         "title": "LogUnit",
         "description": "Every amount in the log is per hectare."
       },
+      "MarginSummaryOut": {
+        "properties": {
+          "average": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average"
+          },
+          "known": {
+            "type": "integer",
+            "title": "Known"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "average",
+          "known",
+          "count"
+        ],
+        "title": "MarginSummaryOut"
+      },
       "MatrixCellOut": {
         "properties": {
           "crude_protein_percent": {
@@ -9462,6 +10734,74 @@
         ],
         "title": "MultiPolygon"
       },
+      "NewReason": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "new",
+            "title": "Kind",
+            "default": "new"
+          }
+        },
+        "type": "object",
+        "title": "NewReason"
+      },
+      "NextHarvestYearOut": {
+        "properties": {
+          "harvest_year": {
+            "type": "integer",
+            "title": "Harvest Year"
+          },
+          "fields": {
+            "type": "integer",
+            "title": "Fields"
+          },
+          "plots": {
+            "type": "integer",
+            "title": "Plots"
+          },
+          "unplanned": {
+            "type": "integer",
+            "title": "Unplanned"
+          }
+        },
+        "type": "object",
+        "required": [
+          "harvest_year",
+          "fields",
+          "plots",
+          "unplanned"
+        ],
+        "title": "NextHarvestYearOut"
+      },
+      "NoteSource": {
+        "properties": {
+          "citation": {
+            "type": "string",
+            "title": "Citation"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "ref": {
+            "type": "string",
+            "title": "Ref"
+          },
+          "own": {
+            "type": "boolean",
+            "title": "Own",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "citation",
+          "url",
+          "ref"
+        ],
+        "title": "NoteSource"
+      },
       "NoticeKind": {
         "type": "string",
         "enum": [
@@ -9655,6 +10995,24 @@
         "type": "object",
         "title": "OperationCompletion",
         "description": "Optional when completing: without them the plan becomes the record, dated today."
+      },
+      "OperationEdits": {
+        "properties": {
+          "edits": {
+            "items": {
+              "$ref": "#/components/schemas/OperationStateEdit"
+            },
+            "type": "array",
+            "maxItems": 5000,
+            "minItems": 1,
+            "title": "Edits"
+          }
+        },
+        "type": "object",
+        "required": [
+          "edits"
+        ],
+        "title": "OperationEdits"
       },
       "OperationLogEntry": {
         "properties": {
@@ -9956,6 +11314,258 @@
         ],
         "title": "OperationOut"
       },
+      "OperationPlanOut": {
+        "properties": {
+          "harvest_year": {
+            "type": "integer",
+            "title": "Harvest Year"
+          },
+          "locked": {
+            "type": "boolean",
+            "title": "Locked"
+          },
+          "can_edit": {
+            "type": "boolean",
+            "title": "Can Edit"
+          },
+          "operations": {
+            "items": {
+              "$ref": "#/components/schemas/PlannedOperationOut"
+            },
+            "type": "array",
+            "title": "Operations"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/OperationSuggestionOut"
+            },
+            "type": "array",
+            "title": "Suggestions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "harvest_year",
+          "locked",
+          "can_edit",
+          "operations",
+          "suggestions"
+        ],
+        "title": "OperationPlanOut"
+      },
+      "OperationState": {
+        "properties": {
+          "operation_type": {
+            "type": "string",
+            "title": "Operation Type"
+          },
+          "planned_week": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Week"
+          },
+          "planned_details": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/TillageDetails"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MechanicalWeedControlDetails"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MulchingDetails"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SowingDetails"
+                  },
+                  {
+                    "$ref": "#/components/schemas/FertilisationDetails"
+                  },
+                  {
+                    "$ref": "#/components/schemas/HarvestDetails"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "type",
+                  "mapping": {
+                    "fertilisation": "#/components/schemas/FertilisationDetails",
+                    "harvest": "#/components/schemas/HarvestDetails",
+                    "mechanical_weed_control": "#/components/schemas/MechanicalWeedControlDetails",
+                    "mulching": "#/components/schemas/MulchingDetails",
+                    "sowing": "#/components/schemas/SowingDetails",
+                    "tillage": "#/components/schemas/TillageDetails"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Details"
+          },
+          "done": {
+            "type": "boolean",
+            "title": "Done",
+            "default": false
+          },
+          "performed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Performed On"
+          },
+          "task": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanningTaskDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "operation_type"
+        ],
+        "title": "OperationState",
+        "description": "How an Operation should be."
+      },
+      "OperationStateEdit": {
+        "properties": {
+          "operation_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Operation Id"
+          },
+          "plot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Plot Id"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OperationState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "operation_id",
+          "plot_id",
+          "state"
+        ],
+        "title": "OperationStateEdit",
+        "description": "Creates or changes an Operation, or with no state, removes it. New ones bring their id."
+      },
+      "OperationSuggestionOut": {
+        "properties": {
+          "plot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Plot Id"
+          },
+          "operation_type": {
+            "type": "string",
+            "title": "Operation Type"
+          },
+          "planned_week": {
+            "type": "string",
+            "format": "date",
+            "title": "Planned Week"
+          },
+          "planned_details": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/TillageDetails"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MechanicalWeedControlDetails"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MulchingDetails"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SowingDetails"
+                  },
+                  {
+                    "$ref": "#/components/schemas/FertilisationDetails"
+                  },
+                  {
+                    "$ref": "#/components/schemas/HarvestDetails"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "type",
+                  "mapping": {
+                    "fertilisation": "#/components/schemas/FertilisationDetails",
+                    "harvest": "#/components/schemas/HarvestDetails",
+                    "mechanical_weed_control": "#/components/schemas/MechanicalWeedControlDetails",
+                    "mulching": "#/components/schemas/MulchingDetails",
+                    "sowing": "#/components/schemas/SowingDetails",
+                    "tillage": "#/components/schemas/TillageDetails"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Details"
+          },
+          "origin": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/HistoryOrigin"
+              },
+              {
+                "$ref": "#/components/schemas/BaseSequenceOrigin"
+              }
+            ],
+            "title": "Origin",
+            "discriminator": {
+              "propertyName": "kind",
+              "mapping": {
+                "base_sequence": "#/components/schemas/BaseSequenceOrigin",
+                "history": "#/components/schemas/HistoryOrigin"
+              }
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "plot_id",
+          "operation_type",
+          "planned_week",
+          "planned_details",
+          "origin"
+        ],
+        "title": "OperationSuggestionOut",
+        "description": "An Operation the Farm's habit or the Base Sequence suggests for a Plot; not stored."
+      },
       "OperationTypeOut": {
         "properties": {
           "code": {
@@ -10104,6 +11714,113 @@
         ],
         "title": "OriginAmountOut"
       },
+      "OwnValuesBody": {
+        "properties": {
+          "break_years": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 30.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Break Years"
+          },
+          "n_effect_kg_ha": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 300.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Effect Kg Ha"
+          },
+          "gross_margin_eur_ha": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100000.0,
+                "minimum": -10000.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gross Margin Eur Ha"
+          },
+          "seed_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed Id"
+          }
+        },
+        "type": "object",
+        "title": "OwnValuesBody"
+      },
+      "OwnValuesOut": {
+        "properties": {
+          "break_years": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Break Years"
+          },
+          "n_effect_kg_ha": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Effect Kg Ha"
+          },
+          "gross_margin_eur_ha": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gross Margin Eur Ha"
+          }
+        },
+        "type": "object",
+        "required": [
+          "break_years",
+          "n_effect_kg_ha",
+          "gross_margin_eur_ha"
+        ],
+        "title": "OwnValuesOut"
+      },
       "PasswordResetCompletion": {
         "properties": {
           "token": {
@@ -10166,6 +11883,156 @@
           "name"
         ],
         "title": "PersonOut"
+      },
+      "PlannedOperationOut": {
+        "properties": {
+          "operation_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Operation Id"
+          },
+          "task_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Task Id"
+          },
+          "plot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Plot Id"
+          },
+          "operation_type": {
+            "type": "string",
+            "title": "Operation Type"
+          },
+          "planned_week": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Week"
+          },
+          "planned_details": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/TillageDetails"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MechanicalWeedControlDetails"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MulchingDetails"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SowingDetails"
+                  },
+                  {
+                    "$ref": "#/components/schemas/FertilisationDetails"
+                  },
+                  {
+                    "$ref": "#/components/schemas/HarvestDetails"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "type",
+                  "mapping": {
+                    "fertilisation": "#/components/schemas/FertilisationDetails",
+                    "harvest": "#/components/schemas/HarvestDetails",
+                    "mechanical_weed_control": "#/components/schemas/MechanicalWeedControlDetails",
+                    "mulching": "#/components/schemas/MulchingDetails",
+                    "sowing": "#/components/schemas/SowingDetails",
+                    "tillage": "#/components/schemas/TillageDetails"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Details"
+          },
+          "done": {
+            "type": "boolean",
+            "title": "Done"
+          },
+          "performed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Performed On"
+          },
+          "actual_details": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/TillageDetails"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MechanicalWeedControlDetails"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MulchingDetails"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SowingDetails"
+                  },
+                  {
+                    "$ref": "#/components/schemas/FertilisationDetails"
+                  },
+                  {
+                    "$ref": "#/components/schemas/HarvestDetails"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "type",
+                  "mapping": {
+                    "fertilisation": "#/components/schemas/FertilisationDetails",
+                    "harvest": "#/components/schemas/HarvestDetails",
+                    "mechanical_weed_control": "#/components/schemas/MechanicalWeedControlDetails",
+                    "mulching": "#/components/schemas/MulchingDetails",
+                    "sowing": "#/components/schemas/SowingDetails",
+                    "tillage": "#/components/schemas/TillageDetails"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual Details"
+          },
+          "task": {
+            "$ref": "#/components/schemas/PlanningTaskDetails"
+          }
+        },
+        "type": "object",
+        "required": [
+          "operation_id",
+          "task_id",
+          "plot_id",
+          "operation_type",
+          "planned_week",
+          "planned_details",
+          "done",
+          "performed_on",
+          "actual_details",
+          "task"
+        ],
+        "title": "PlannedOperationOut"
       },
       "PlannedTaskOut": {
         "properties": {
@@ -10250,6 +12117,110 @@
           "farm_input_name"
         ],
         "title": "PlannedTaskOut"
+      },
+      "PlanningEdits": {
+        "properties": {
+          "edits": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/CropPlanEdit"
+                },
+                {
+                  "$ref": "#/components/schemas/RotationEdit"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "crop_plan": "#/components/schemas/CropPlanEdit",
+                  "rotation": "#/components/schemas/RotationEdit"
+                }
+              }
+            },
+            "type": "array",
+            "maxItems": 5000,
+            "minItems": 1,
+            "title": "Edits"
+          }
+        },
+        "type": "object",
+        "required": [
+          "edits"
+        ],
+        "title": "PlanningEdits"
+      },
+      "PlanningTaskDetails": {
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "assignee_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee Id"
+          },
+          "stage_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage Id"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority",
+            "default": "none"
+          }
+        },
+        "type": "object",
+        "title": "PlanningTaskDetails",
+        "description": "What the Operation's Task keeps besides its plan; restores it when an edit is undone."
       },
       "PlotCollection": {
         "properties": {
@@ -10696,6 +12667,108 @@
         ],
         "title": "Problem"
       },
+      "ReferenceOut": {
+        "properties": {
+          "break_min": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Break Min"
+          },
+          "break_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Break Max"
+          },
+          "break_source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NoteSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "n_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Min"
+          },
+          "n_max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Max"
+          },
+          "n_source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NoteSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "margin": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin"
+          },
+          "margin_source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NoteSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "break_min",
+          "break_max",
+          "break_source",
+          "n_min",
+          "n_max",
+          "n_source",
+          "margin",
+          "margin_source"
+        ],
+        "title": "ReferenceOut",
+        "description": "What the reference data says; a value without source is absent."
+      },
       "RegisterRequest": {
         "properties": {
           "email": {
@@ -10901,6 +12974,271 @@
         ],
         "title": "RoleChange"
       },
+      "RotationAssignment": {
+        "properties": {
+          "plot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Plot Id"
+          },
+          "standard_rotation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Standard Rotation Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plot_id",
+          "standard_rotation_id"
+        ],
+        "title": "RotationAssignment"
+      },
+      "RotationBreakNote": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "rotation_break",
+            "title": "Kind",
+            "default": "rotation_break"
+          },
+          "plot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Plot Id"
+          },
+          "harvest_year": {
+            "type": "integer",
+            "title": "Harvest Year"
+          },
+          "name_de": {
+            "type": "string",
+            "title": "Name De"
+          },
+          "name_en": {
+            "type": "string",
+            "title": "Name En"
+          },
+          "min_years_between": {
+            "type": "integer",
+            "title": "Min Years Between"
+          },
+          "max_years_between": {
+            "type": "integer",
+            "title": "Max Years Between"
+          },
+          "last_year": {
+            "type": "integer",
+            "title": "Last Year"
+          },
+          "source": {
+            "$ref": "#/components/schemas/NoteSource"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plot_id",
+          "harvest_year",
+          "name_de",
+          "name_en",
+          "min_years_between",
+          "max_years_between",
+          "last_year",
+          "source"
+        ],
+        "title": "RotationBreakNote",
+        "description": "The Land Use returns within its Rotation Break on this ground."
+      },
+      "RotationEdit": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "rotation",
+            "title": "Kind",
+            "default": "rotation"
+          },
+          "plot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Plot Id"
+          },
+          "standard_rotation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Standard Rotation Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plot_id",
+          "standard_rotation_id"
+        ],
+        "title": "RotationEdit",
+        "description": "Assigns a Standard Rotation to a Plot, or with none, lets it follow the default."
+      },
+      "RotationLandUse": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "RotationLandUse"
+      },
+      "RotationNote": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "rotation_note",
+            "title": "Kind",
+            "default": "rotation_note"
+          },
+          "plot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Plot Id"
+          },
+          "harvest_year": {
+            "type": "integer",
+            "title": "Harvest Year"
+          },
+          "text_de": {
+            "type": "string",
+            "title": "Text De"
+          },
+          "text_en": {
+            "type": "string",
+            "title": "Text En"
+          },
+          "source": {
+            "$ref": "#/components/schemas/NoteSource"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plot_id",
+          "harvest_year",
+          "text_de",
+          "text_en",
+          "source"
+        ],
+        "title": "RotationNote",
+        "description": "What the Land Use Category of the year before means for this one, described."
+      },
+      "RotationOrder": {
+        "properties": {
+          "ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ids"
+        ],
+        "title": "RotationOrder"
+      },
+      "RotationOrigin": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "standard_rotation",
+            "title": "Kind",
+            "default": "standard_rotation"
+          },
+          "rotation_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Rotation Id"
+          },
+          "rotation_name": {
+            "type": "string",
+            "title": "Rotation Name"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rotation_id",
+          "rotation_name",
+          "position"
+        ],
+        "title": "RotationOrigin"
+      },
+      "RotationYearOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "facts": {
+            "$ref": "#/components/schemas/CropFacts"
+          },
+          "notes": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/YearBreakNote"
+                },
+                {
+                  "$ref": "#/components/schemas/YearRotationNote"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "rotation_break": "#/components/schemas/YearBreakNote",
+                  "rotation_note": "#/components/schemas/YearRotationNote"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "facts",
+          "notes"
+        ],
+        "title": "RotationYearOut"
+      },
       "Rule": {
         "type": "string",
         "enum": [
@@ -10909,6 +13247,115 @@
         ],
         "title": "Rule",
         "description": "A rule Cropstar applies where the tables leave something open (see the module doc)."
+      },
+      "SeedOption": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "variety": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variety"
+          },
+          "land_use_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Land Use Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "variety",
+          "land_use_code"
+        ],
+        "title": "SeedOption"
+      },
+      "SeedRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "variety": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variety"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "variety"
+        ],
+        "title": "SeedRef"
+      },
+      "SeedValuesOut": {
+        "properties": {
+          "seed_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Seed Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "variety": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variety"
+          },
+          "own": {
+            "$ref": "#/components/schemas/OwnValuesOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seed_id",
+          "name",
+          "variety",
+          "own"
+        ],
+        "title": "SeedValuesOut"
       },
       "SignInRequest": {
         "properties": {
@@ -11050,6 +13497,211 @@
         ],
         "title": "SowingUnit"
       },
+      "StandardRotationBody": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "land_use_codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Land Use Codes"
+          },
+          "is_default": {
+            "type": "boolean",
+            "title": "Is Default",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "land_use_codes"
+        ],
+        "title": "StandardRotationBody"
+      },
+      "StandardRotationOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "land_uses": {
+            "items": {
+              "$ref": "#/components/schemas/RotationLandUse"
+            },
+            "type": "array",
+            "title": "Land Uses"
+          },
+          "is_default": {
+            "type": "boolean",
+            "title": "Is Default"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "land_uses",
+          "is_default"
+        ],
+        "title": "StandardRotationOut"
+      },
+      "StandardRotationPatch": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "land_use_codes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 20,
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Land Use Codes"
+          },
+          "is_default": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Default"
+          }
+        },
+        "type": "object",
+        "title": "StandardRotationPatch",
+        "description": "Only the fields sent are changed."
+      },
+      "SuccessorCount": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "count"
+        ],
+        "title": "SuccessorCount"
+      },
+      "SuccessorOrigin": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "frequent_successor",
+            "title": "Kind",
+            "default": "frequent_successor"
+          },
+          "after_code": {
+            "type": "string",
+            "title": "After Code"
+          },
+          "after_name": {
+            "type": "string",
+            "title": "After Name"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "after_code",
+          "after_name",
+          "count"
+        ],
+        "title": "SuccessorOrigin"
+      },
+      "SuggestionOut": {
+        "properties": {
+          "plot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Plot Id"
+          },
+          "harvest_year": {
+            "type": "integer",
+            "title": "Harvest Year"
+          },
+          "land_use_code": {
+            "type": "string",
+            "title": "Land Use Code"
+          },
+          "land_use_name": {
+            "type": "string",
+            "title": "Land Use Name"
+          },
+          "origin": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RotationOrigin"
+              },
+              {
+                "$ref": "#/components/schemas/SuccessorOrigin"
+              }
+            ],
+            "title": "Origin",
+            "discriminator": {
+              "propertyName": "kind",
+              "mapping": {
+                "frequent_successor": "#/components/schemas/SuccessorOrigin",
+                "standard_rotation": "#/components/schemas/RotationOrigin"
+              }
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "plot_id",
+          "harvest_year",
+          "land_use_code",
+          "land_use_name",
+          "origin"
+        ],
+        "title": "SuggestionOut",
+        "description": "A Land Use the Farm's habit suggests for an unplanned year; not stored."
+      },
       "TaskCreate": {
         "properties": {
           "title": {
@@ -11088,6 +13740,18 @@
               }
             ],
             "title": "Due Date"
+          },
+          "planned_week": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Week"
           },
           "priority": {
             "$ref": "#/components/schemas/Priority",
@@ -11267,6 +13931,18 @@
               }
             ],
             "title": "Due Date"
+          },
+          "planned_week": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Week"
           },
           "priority": {
             "$ref": "#/components/schemas/Priority"
@@ -11456,6 +14132,7 @@
           "title",
           "description",
           "due_date",
+          "planned_week",
           "priority",
           "status",
           "assignee",
@@ -11719,6 +14396,18 @@
               }
             ],
             "title": "Due Date"
+          },
+          "planned_week": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Week"
           },
           "priority": {
             "anyOf": [
@@ -12333,6 +15022,77 @@
         ],
         "title": "WholeFarmOut",
         "description": "The whole-farm records of NAPV § 8 Abs. 1, summed from the field balance."
+      },
+      "YearBreakNote": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "rotation_break",
+            "title": "Kind",
+            "default": "rotation_break"
+          },
+          "name_de": {
+            "type": "string",
+            "title": "Name De"
+          },
+          "name_en": {
+            "type": "string",
+            "title": "Name En"
+          },
+          "min_years_between": {
+            "type": "integer",
+            "title": "Min Years Between"
+          },
+          "max_years_between": {
+            "type": "integer",
+            "title": "Max Years Between"
+          },
+          "between": {
+            "type": "integer",
+            "title": "Between"
+          },
+          "source": {
+            "$ref": "#/components/schemas/NoteSource"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name_de",
+          "name_en",
+          "min_years_between",
+          "max_years_between",
+          "between",
+          "source"
+        ],
+        "title": "YearBreakNote"
+      },
+      "YearRotationNote": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "rotation_note",
+            "title": "Kind",
+            "default": "rotation_note"
+          },
+          "text_de": {
+            "type": "string",
+            "title": "Text De"
+          },
+          "text_en": {
+            "type": "string",
+            "title": "Text En"
+          },
+          "source": {
+            "$ref": "#/components/schemas/NoteSource"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text_de",
+          "text_en",
+          "source"
+        ],
+        "title": "YearRotationNote"
       },
       "YieldLevel": {
         "type": "string",

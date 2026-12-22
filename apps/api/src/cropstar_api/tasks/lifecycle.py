@@ -8,9 +8,10 @@ Open while any Operation is Open, Discarded when all are Discarded, otherwise Do
 """
 
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
+from types import MappingProxyType
 from typing import Any, Protocol
 
 from cropstar_api.models import (
@@ -154,6 +155,12 @@ class UnitMismatchError(TaskError):
     code = "unit_mismatch"
 
 
+class DueDateOutsideWeekError(TaskError):
+    """The exact date lies outside the planned calendar week."""
+
+    code = "due_date_outside_week"
+
+
 class OperationDoneError(TaskError):
     """Removing a Plot whose Operation is Done would silently shrink the Operation Log."""
 
@@ -165,6 +172,7 @@ class NewTask:
     title: str | None
     description: str | None = None
     due_date: date | None = None
+    planned_week: date | None = None
     priority: Priority = Priority.NONE
     assignee_id: uuid.UUID | None = None
     # Recording work after the fact creates the Task (and its Operations) as Done.
@@ -175,6 +183,8 @@ class NewTask:
     planned_details: OperationDetails | None = None
     # Defaults to the Farm's first stage.
     stage_id: uuid.UUID | None = None
+    # Ids for the Operations by Plot, where the caller already knows them.
+    operation_ids: Mapping[uuid.UUID, uuid.UUID] = MappingProxyType({})
 
 
 EDITABLE_FIELDS = frozenset(
@@ -182,6 +192,7 @@ EDITABLE_FIELDS = frozenset(
         "title",
         "description",
         "due_date",
+        "planned_week",
         "priority",
         "assignee_id",
         "field_ids",
@@ -200,6 +211,19 @@ _TRANSITIONS: dict[Action, tuple[TaskStatus, TaskStatus]] = {
     Action.RESTORE_TASK: (TaskStatus.DISCARDED, TaskStatus.OPEN),
 }
 OPERATION_ACTIONS = (Action.EDIT_TASK, *_TRANSITIONS)
+
+
+def week_start(day: date) -> date:
+    """The Monday of the ISO calendar week of `day`."""
+    return day - timedelta(days=day.weekday())
+
+
+def _planned_week(due_date: date | None, planned_week: date | None) -> date | None:
+    if planned_week is None:
+        return None if due_date is None else week_start(due_date)
+    if due_date is not None and week_start(due_date) != week_start(planned_week):
+        raise DueDateOutsideWeekError(f"{due_date} is not in the week of {planned_week}")
+    return week_start(planned_week)
 
 
 def _utcnow() -> datetime:
@@ -227,6 +251,7 @@ class TaskLifecycle:
         planned = self._stored_details(farm_id, new.operation_type, new.planned_details)
         self._check_assignee(farm_id, new.assignee_id)
         stage_id = self._stage(farm_id, new.stage_id)
+        planned_week = _planned_week(new.due_date, new.planned_week)
         now = self._clock()
         task = Task(
             id=uuid.uuid4(),
@@ -234,6 +259,7 @@ class TaskLifecycle:
             title=new.title,
             description=new.description,
             due_date=new.due_date,
+            planned_week=planned_week,
             priority=new.priority,
             assignee_id=new.assignee_id,
             status=TaskStatus.OPEN,
@@ -246,6 +272,8 @@ class TaskLifecycle:
         )
         task.operations = []
         self._set_areas(actor, Action.CREATE_TASK, task, new.field_ids, new.plot_ids)
+        for operation in task.operations:
+            operation.id = new.operation_ids.get(operation.plot_id, operation.id)
         if task.operation_type is None:
             if new.done:
                 self._mark_done(task, actor, now)
@@ -273,6 +301,7 @@ class TaskLifecycle:
                     farm_id, task.operation_type, changes["planned_details"]
                 )
             }
+        changes = changes | self._timing(task, changes)
         if "assignee_id" in changes:
             self._check_assignee(farm_id, changes["assignee_id"])
         if "stage_id" in changes:
@@ -298,6 +327,33 @@ class TaskLifecycle:
             self._derive_status(task)
         task.updated_at = self._clock()
         return task
+
+    def _timing(self, task: Task, changes: dict[str, Any]) -> dict[str, Any]:
+        """Keeps the planned week and the due date together: a new date moves the week, a new
+        week drops a date outside it."""
+        if "planned_week" in changes:
+            week = changes["planned_week"]
+            due = changes.get("due_date", task.due_date)
+            if (
+                "due_date" not in changes
+                and due
+                and (week is None or week_start(due) != week_start(week))
+            ):
+                due = None
+            return {"planned_week": _planned_week(due, week), "due_date": due}
+        if "due_date" in changes and changes["due_date"] != task.due_date:
+            return {"planned_week": _planned_week(changes["due_date"], None)}
+        return {}
+
+    def touch(self, task: Task) -> Task:
+        """Brings a Task's Status up to date after its Operations were rearranged."""
+        return self._touch(task)
+
+    def stored_details(
+        self, farm_id: uuid.UUID, operation_type: str, details: OperationDetails | None
+    ) -> dict[str, Any] | None:
+        """Checks Planned Details against their type and Farm Input; what is stored of them."""
+        return self._stored_details(farm_id, operation_type, details)
 
     def complete(self, actor: Actor, farm_id: uuid.UUID, task_id: uuid.UUID) -> Task:
         return self._transition(actor, farm_id, task_id, Action.COMPLETE_TASK)

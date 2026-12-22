@@ -10,6 +10,7 @@ from pydantic import Field as PydanticField
 from sqlalchemy import select
 from sqlalchemy.orm import Session as DbSession
 
+from cropstar_api import next_harvest_year
 from cropstar_api.db import Db
 from cropstar_api.farm_year_settings import OEPUL16_FACTORS, OEPUL_MEASURES, settings_for
 from cropstar_api.farms import FarmMembership
@@ -72,6 +73,42 @@ def unlock_harvest_year(year: Year, membership: FarmMembership, db: Db) -> Harve
         db.delete(lock)
         db.flush()
     return HarvestYearOut(year=year, lock=None)
+
+
+class NextHarvestYearOut(BaseModel):
+    harvest_year: int
+    fields: int
+    plots: int
+    # Plots without a Crop Plan for the new year: their Land Use is "not planned yet".
+    unplanned: int
+
+
+@router.post(
+    "/harvest-years/{year}/next",
+    status_code=status.HTTP_201_CREATED,
+    operation_id="createNextHarvestYear",
+)
+def create_next_harvest_year(year: Year, membership: FarmMembership, db: Db) -> NextHarvestYearOut:
+    """Starts Harvest Year `year + 1` provisionally from `year` and its Crop Plan; Admins
+    only, and only while the next year has no Fields."""
+    decision = decide(Actor(membership.user_id, membership.role), Action.UPLOAD_AREAS)
+    if not decision:
+        assert decision.denial is not None
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail=decision.denial.value)
+    try:
+        created = next_harvest_year.create_next_year(
+            db, membership.farm_id, year, membership.user_id, datetime.now(UTC)
+        )
+    except next_harvest_year.YearExists:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="harvest_year_exists") from None
+    except next_harvest_year.NothingToCopy:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="harvest_year_not_found") from None
+    return NextHarvestYearOut(
+        harvest_year=created.harvest_year,
+        fields=created.fields,
+        plots=created.plots,
+        unplanned=created.unplanned,
+    )
 
 
 def _require_admin(membership: Membership) -> None:

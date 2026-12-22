@@ -1,0 +1,107 @@
+# The Base Sequence per sequence key: which work, how often (min to max; Suggestions use min),
+# and in which calendar weeks. year_offset: -1 is the autumn before the Harvest Year. detail: a
+# Planned Details field=value. count_source and week_source name rows of sources.csv; "praxis"
+# marks values no source gives, confirmed by the farm. See docs/research/base-sequences.md.
+sequence,operation_type,min_count,max_count,year_offset,week_from,week_to,detail,count_source,week_source,ref
+winter_wheat,tillage,1,3,-1,32,39,,idb_ag,praxis,Weizen
+winter_wheat,sowing,1,1,-1,40,43,purpose=main_crop,idb_ag,praxis,Weizen
+winter_wheat,mechanical_weed_control,2,2,0,11,17,,ble_as,praxis,Weizen
+winter_wheat,harvest,1,1,0,28,30,product=grain,idb_ag,praxis,Weizen
+winter_rye,tillage,1,3,-1,32,39,,idb_ag,praxis,BLE-Steckbrief Roggen
+winter_rye,sowing,1,1,-1,38,42,purpose=main_crop,idb_ag,ble_as,BLE-Steckbrief Roggen
+winter_rye,mechanical_weed_control,1,2,0,11,17,,ble_as,praxis,BLE-Steckbrief Roggen
+winter_rye,harvest,1,1,0,28,30,product=grain,idb_ag,praxis,BLE-Steckbrief Roggen
+winter_triticale,tillage,1,3,-1,32,39,,idb_ag,praxis,BLE-Steckbrief Triticale
+winter_triticale,sowing,1,1,-1,39,45,purpose=main_crop,idb_ag,ble_as,BLE-Steckbrief Triticale
+winter_triticale,mechanical_weed_control,1,2,0,11,17,,ble_as,praxis,BLE-Steckbrief Triticale
+winter_triticale,harvest,1,1,0,28,30,product=grain,idb_ag,praxis,BLE-Steckbrief Triticale
+winter_spelt,tillage,1,3,-1,32,39,,idb_ag,praxis,BLE-Steckbrief Dinkel
+winter_spelt,sowing,1,1,-1,42,46,purpose=main_crop,idb_ag,ble_as,BLE-Steckbrief Dinkel
+winter_spelt,mechanical_weed_control,1,1,0,11,17,,idb_ag,praxis,BLE-Steckbrief Dinkel
+winter_spelt,harvest,1,1,0,29,31,product=grain,idb_ag,praxis,BLE-Steckbrief Dinkel
+winter_barley,tillage,1,3,-1,31,37,,idb_ag,praxis,BLE-Steckbrief Gerste
+winter_barley,sowing,1,1,-1,38,39,purpose=main_crop,idb_ag,ble_as,BLE-Steckbrief Gerste
+winter_barley,mechanical_weed_control,1,2,0,11,17,,ble_as,praxis,BLE-Steckbrief Gerste
+winter_barley,harvest,1,1,0,26,27,product=grain,idb_ag,praxis,BLE-Steckbrief Gerste
+spring_barley,tillage,1,3,-1,42,46,,idb_ag,praxis,BLE-Steckbrief Gerste
+spring_barley,sowing,1,1,0,11,15,purpose=main_crop,idb_ag,ble_as,BLE-Steckbrief Gerste
+spring_barley,mechanical_weed_control,2,2,0,14,20,,ble_as,praxis,BLE-Steckbrief Gerste
+spring_barley,harvest,1,1,0,29,31,product=grain,idb_ag,praxis,BLE-Steckbrief Gerste
+spring_oats,tillage,1,3,-1,42,46,,idb_ag,praxis,Hafer
+spring_oats,sowing,1,1,0,10,15,purpose=main_crop,idb_ag,praxis,Hafer
+spring_oats,mechanical_weed_control,2,2,0,14,20,,ble_as,praxis,Hafer
+spring_oats,harvest,1,1,0,30,32,product=grain,idb_ag,praxis,Hafer
+spring_wheat,tillage,1,3,-1,42,46,,idb_ag,praxis,Weizen
+spring_wheat,sowing,1,1,0,11,14,purpose=main_crop,idb_ag,praxis,Weizen
+spring_wheat,mechanical_weed_control,2,2,0,14,20,,ble_as,praxis,Weizen
+spring_wheat,harvest,1,1,0,30,32,product=grain,idb_ag,praxis,Weizen
+maize,tillage,1,2,0,15,17,,idb_ag,praxis,BLE-Steckbrief Mais
+maize,sowing,1,1,0,17,20,purpose=main_crop,idb_ag,ble_as,BLE-Steckbrief Mais
+maize,mechanical_weed_control,2,4,0,20,26,,ble_as,praxis,BLE-Steckbrief Mais
+maize,harvest,1,1,0,40,43,product=grain,idb_ag,praxis,BLE-Steckbrief Mais
+maize,mulching,1,1,0,43,45,material=crop_residues,idb_ag,praxis,BLE-Steckbrief Mais
+millet,tillage,1,2,0,18,20,,praxis,praxis,BLE-Steckbrief Rispenhirse
+millet,sowing,1,1,0,20,26,purpose=main_crop,praxis,ble_as,BLE-Steckbrief Rispenhirse
+millet,mechanical_weed_control,1,2,0,24,28,,praxis,praxis,BLE-Steckbrief Rispenhirse
+millet,harvest,1,1,0,32,39,product=grain,praxis,ble_as,BLE-Steckbrief Rispenhirse
+soy,tillage,1,3,0,13,16,,idb_ag,praxis,BLE-Steckbrief Sojabohne
+soy,sowing,1,1,0,16,20,purpose=main_crop,idb_ag,ble_as,BLE-Steckbrief Sojabohne
+soy,mechanical_weed_control,2,5,0,19,26,,ble_as,praxis,BLE-Steckbrief Sojabohne
+soy,harvest,1,1,0,38,40,product=grain,idb_ag,ble_as,BLE-Steckbrief Sojabohne
+pea,tillage,1,3,-1,40,46,,idb_ag,praxis,BLE-Steckbrief Körnererbse
+pea,sowing,1,1,0,10,17,purpose=main_crop,idb_ag,ble_as,BLE-Steckbrief Körnererbse
+pea,mechanical_weed_control,2,3,0,13,20,,ble_as,praxis,BLE-Steckbrief Körnererbse
+pea,harvest,1,1,0,28,30,product=grain,idb_ag,praxis,BLE-Steckbrief Körnererbse
+faba_bean,tillage,1,3,-1,40,46,,idb_ag,praxis,BLE-Steckbrief Ackerbohne
+faba_bean,sowing,1,1,0,11,14,purpose=main_crop,idb_ag,ble_as,BLE-Steckbrief Ackerbohne
+faba_bean,mechanical_weed_control,2,3,0,14,21,,idb_ag,praxis,BLE-Steckbrief Ackerbohne
+faba_bean,harvest,1,1,0,33,36,product=grain,idb_ag,ble_as,BLE-Steckbrief Ackerbohne
+lentil,tillage,1,2,-1,42,46,,praxis,praxis,BLE-Steckbrief Linse
+lentil,sowing,1,1,0,10,17,purpose=main_crop,praxis,ble_as,BLE-Steckbrief Linse
+lentil,mechanical_weed_control,1,2,0,15,20,,ble_as,praxis,BLE-Steckbrief Linse
+lentil,harvest,1,1,0,31,35,product=grain,praxis,ble_as,BLE-Steckbrief Linse
+chickpea,tillage,1,2,-1,42,46,,praxis,praxis,BLE-Steckbrief Kichererbse
+chickpea,sowing,1,1,0,14,22,purpose=main_crop,praxis,ble_as,BLE-Steckbrief Kichererbse
+chickpea,mechanical_weed_control,1,2,0,19,25,,praxis,praxis,BLE-Steckbrief Kichererbse
+chickpea,harvest,1,1,0,33,42,product=grain,praxis,ble_as,BLE-Steckbrief Kichererbse
+lupin,tillage,1,2,-1,42,46,,praxis,praxis,BLE-Steckbrief Lupine
+lupin,sowing,1,1,0,11,14,purpose=main_crop,praxis,ble_as,BLE-Steckbrief Lupine
+lupin,mechanical_weed_control,1,2,0,15,21,,praxis,praxis,BLE-Steckbrief Lupine
+lupin,harvest,1,1,0,35,39,product=grain,praxis,ble_as,BLE-Steckbrief Lupine
+sunflower,tillage,1,3,0,12,15,,idb_ag,praxis,BLE-Steckbrief Sonnenblume
+sunflower,sowing,1,1,0,16,18,purpose=main_crop,idb_ag,ble_as,BLE-Steckbrief Sonnenblume
+sunflower,mechanical_weed_control,2,4,0,19,25,,idb_ag,praxis,BLE-Steckbrief Sonnenblume
+sunflower,harvest,1,1,0,36,40,product=grain,idb_ag,ble_as,BLE-Steckbrief Sonnenblume
+sunflower,mulching,1,1,0,40,42,material=crop_residues,idb_ag,praxis,BLE-Steckbrief Sonnenblume
+winter_rape,tillage,1,2,-1,31,33,,praxis,praxis,BLE-Steckbrief Raps
+winter_rape,sowing,1,1,-1,34,36,purpose=main_crop,praxis,ble_as,BLE-Steckbrief Raps
+winter_rape,mechanical_weed_control,1,2,-1,38,41,,praxis,praxis,BLE-Steckbrief Raps
+winter_rape,harvest,1,1,0,27,29,product=grain,praxis,praxis,BLE-Steckbrief Raps
+summer_poppy,tillage,1,2,-1,42,46,,praxis,praxis,BLE-Steckbrief Mohn
+summer_poppy,sowing,1,1,0,10,15,purpose=main_crop,praxis,ble_as,BLE-Steckbrief Mohn
+summer_poppy,mechanical_weed_control,1,2,0,17,23,,praxis,praxis,BLE-Steckbrief Mohn
+summer_poppy,harvest,1,1,0,33,35,product=grain,praxis,ble_as,BLE-Steckbrief Mohn
+winter_poppy,tillage,1,2,-1,35,37,,praxis,praxis,BLE-Steckbrief Mohn
+winter_poppy,sowing,1,1,-1,38,39,purpose=main_crop,praxis,ble_as,BLE-Steckbrief Mohn
+winter_poppy,mechanical_weed_control,1,2,0,11,17,,praxis,praxis,BLE-Steckbrief Mohn
+winter_poppy,harvest,1,1,0,29,31,product=grain,praxis,ble_as,BLE-Steckbrief Mohn
+linseed,tillage,1,2,-1,42,46,,praxis,praxis,BLE-Steckbrief Öllein
+linseed,sowing,1,1,0,13,14,purpose=main_crop,praxis,ble_as,BLE-Steckbrief Öllein
+linseed,mechanical_weed_control,1,2,0,17,22,,praxis,praxis,BLE-Steckbrief Öllein
+linseed,harvest,1,1,0,30,33,product=grain,praxis,praxis,BLE-Steckbrief Öllein
+hemp,tillage,1,2,0,14,16,,praxis,praxis,BLE-Steckbrief Hanf
+hemp,sowing,1,1,0,18,22,purpose=main_crop,praxis,ble_as,BLE-Steckbrief Hanf
+hemp,harvest,1,1,0,36,40,product=grain,praxis,ble_as,BLE-Steckbrief Hanf
+pumpkin,tillage,1,2,0,16,19,,praxis,praxis,BLE-Steckbrief Kürbis
+pumpkin,sowing,1,1,0,20,22,purpose=main_crop,praxis,ble_as,BLE-Steckbrief Kürbis
+pumpkin,mechanical_weed_control,1,2,0,23,27,,praxis,praxis,BLE-Steckbrief Kürbis
+pumpkin,harvest,1,1,0,33,40,product=other,praxis,ble_as,BLE-Steckbrief Kürbis
+potato,tillage,1,2,0,13,15,,idb_ag,praxis,Kartoffel
+potato,sowing,1,1,0,15,18,purpose=main_crop,idb_ag,praxis,Kartoffel
+potato,mechanical_weed_control,2,3,0,18,23,,idb_ag,praxis,Kartoffel
+potato,harvest,1,1,0,35,39,product=other,idb_ag,praxis,Kartoffel
+sugar_beet,tillage,1,2,0,10,12,,idb_ag,praxis,BLE-Steckbrief Zuckerrübe
+sugar_beet,sowing,1,1,0,11,14,purpose=main_crop,idb_ag,ble_as,BLE-Steckbrief Zuckerrübe
+sugar_beet,mechanical_weed_control,2,3,0,18,24,,ble_as,praxis,BLE-Steckbrief Zuckerrübe
+sugar_beet,harvest,1,1,0,39,43,product=other,idb_ag,praxis,BLE-Steckbrief Zuckerrübe
+green_fallow,mulching,1,2,0,22,32,,idb_ag,praxis,IDB Biodiversität

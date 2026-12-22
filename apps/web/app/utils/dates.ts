@@ -9,9 +9,23 @@ export function addDaysIso(iso: string, days: number): string {
   return new Date(Date.UTC(year!, month! - 1, day! + days)).toISOString().slice(0, 10)
 }
 
-/** Open Tasks whose due date has passed. Done and discarded Tasks are never overdue. */
-export function isOverdue(task: { status: string, due_date: string | null }, today: string): boolean {
-  return task.status === 'open' && task.due_date !== null && task.due_date < today
+interface Timed {
+  due_date: string | null
+  planned_week?: string | null
+}
+
+/** The day a Task stands on: its due date, else the Monday of its planned week. */
+export function taskDate(task: Timed): string | null {
+  return task.due_date ?? task.planned_week ?? null
+}
+
+/**
+ * Open Tasks whose due date, or without one whose planned week, has passed. Done and discarded
+ * Tasks are never overdue.
+ */
+export function isOverdue(task: Timed & { status: string }, today: string): boolean {
+  const last = task.due_date ?? (task.planned_week ? addDaysIso(task.planned_week, 6) : null)
+  return task.status === 'open' && last !== null && last < today
 }
 
 /** The Monday of the ISO week `iso` falls in. */

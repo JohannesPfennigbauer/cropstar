@@ -1,0 +1,30 @@
+# Rotation Breaks (Anbaupause) per crop. Harvest Years between two cultivations, exclusive
+# ("6 Jahre Pause": 2025, then 2032 at the earliest). A source's span keeps both ends; the note
+# shows while fewer years lie between than the upper end. See docs/research.
+key,name_de,name_en,min_years_between,max_years_between,source,ref,wording
+pea,Erbse,Pea,6,6,ag_erb,Landwirtschaftliche Aspekte,mindestens 6 Jahren
+faba_bean,Ackerbohne,Faba bean,3,3,lf25,"S. 10",3
+lupin,Lupine,Lupin,5,6,lk_lup,Fruchtfolge,fünf bis sechs Jahren
+soy,Sojabohne,Soybean,3,4,lf25,"S. 10",3–4
+lentil,Linse,Lentil,4,6,ag_lin,Landwirtschaftliche Aspekte,4 bis 6 Jahren
+chickpea,Kichererbse,Chickpea,5,6,lf25,"S. 10",5–6
+vetch,Wicke,Vetch,3,5,lf25,"S. 10","Peluschke, Wicke, Esparsette 3–5"
+sainfoin,Esparsette,Sainfoin,3,5,lf25,"S. 10","Peluschke, Wicke, Esparsette 3–5"
+wheat,Weizen,Wheat,2,2,lf25,"S. 10",Winterweizen 2
+spelt,Dinkel,Spelt,2,2,lf25,"S. 10","Triticale, Dinkel 2"
+triticale,Triticale,Triticale,2,2,lf25,"S. 10","Triticale, Dinkel 2"
+rye,Roggen,Rye,1,2,lf25,"S. 10",1–2
+barley,Gerste,Barley,1,2,lf25,"S. 10","Wintergerste 1–2, Sommergerste 2"
+oats,Hafer,Oats,3,5,lf25,"S. 10",3–5
+maize,Mais,Maize,1,2,lf25,"S. 10",1–2
+rapeseed,Raps,Oilseed rape,3,4,lf25,"S. 10","Raps, Rübsen 3–4"
+turnip_rape,Rübsen,Turnip rape,3,4,lf25,"S. 10","Raps, Rübsen 3–4"
+sunflower,Sonnenblume,Sunflower,6,6,lf25,"S. 10",6
+flax,Lein,Flax,6,6,lf25,"S. 10",6
+hemp,Hanf,Hemp,3,3,lf25,"S. 10",3
+camelina,Leindotter,Camelina,3,3,lk_cam,Fruchtfolge,mindestens drei Jahren
+potato,Kartoffel,Potato,3,4,lf25,"S. 10",3–4
+sugar_beet,Zuckerrübe,Sugar beet,4,5,lf25,"S. 10",4–5
+clover,Klee,Clover,4,7,lf25,"S. 10",Kleearten 4–7
+lucerne,Luzerne,Lucerne,4,5,lf25,"S. 10",4–5
+clover_grass,Kleegras,Clover grass,3,4,lf25,"S. 10",3–4

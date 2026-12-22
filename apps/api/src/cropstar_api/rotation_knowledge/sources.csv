@@ -1,0 +1,16 @@
+# Where the rotation knowledge comes from. Every data row names one of these ids and the place
+# (ref) within it. retrieved_on: when the text was read. See docs/research/rotation-breaks-and-notes.md.
+id,citation,url,retrieved_on,note
+lf25,"LfULG Sachsen: Fruchtfolgegrundsätze im Ökologischen Landbau, 2. Auflage 2025",https://publikationen.sachsen.de/bdb/artikel/41315/documents/71946,2026-12-22,"Redaktionsschluss 12.03.2025; Tabelle Anbaupausen S. 10."
+ag_erb,"AGES: Erbse (Hülsenfrucht im Fokus)",https://www.ages.at/pflanze/biodiversitaet/huelsenfrucht-im-fokus/erbse,2026-12-22,"aktualisiert 19.10.2026"
+ag_lin,"AGES: Linse (Hülsenfrucht im Fokus)",https://www.ages.at/pflanze/biodiversitaet/huelsenfrucht-im-fokus/linse,2026-12-22,"aktualisiert 19.10.2026"
+ag_soj,"AGES: Sojabohne (Hülsenfrucht im Fokus)",https://www.ages.at/pflanze/biodiversitaet/huelsenfrucht-im-fokus/sojabohne,2026-12-22,"aktualisiert 19.10.2026"
+lk_lup,"Landwirtschaftskammer Oberösterreich: Bio-Süßlupine",https://ooe.lko.at/bio-s%C3%BC%C3%9Flupine+2400+3413500,2026-12-22,"veröffentlicht 20.04.2021, Stand 01/2025"
+lk_cam,"Landwirtschaftskammer Oberösterreich: Bio Leindotter",https://ooe.lko.at/bio-leindotter-camelina-sativa+2400+3809278,2026-12-22,"03.03.2023"
+ba_soja,"BIO AUSTRIA: Kulturblatt Sojabohne",https://www.bio-austria.at/app/uploads/kulturblatt_sojabohne.pdf,2026-12-22,"April 2007"
+boku,"B. Freyer: Fruchtfolge – Fundament einer nachhaltigen Bio-Landwirtschaft, BOKU",https://boku.ac.at/fileadmin/data/H03000/H93000/H93300/Personen/Freyer/publikationen/Bioland_FF_2003.pdf,2026-12-22,"2003"
+napv_n,"Nitrat-Aktionsprogramm-Verordnung (NAPV), Anlage 3 Abschn. III Tab. 1: Stickstoffnachlieferung aus Vorfrucht",https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20012132,2026-12-22,"BGBl. II 495/2022 idF 277/2024; gesetzliche Anrechnungswerte, keine Messung"
+idb,"Bundesanstalt für Agrarwirtschaft und Bergbauernfragen: IDB Deckungsbeiträge, Bio 2020–2024",https://idb.agrarforschung.at/verfahren/bio,2026-12-22,"Version 2.1.1 (09.12.2026); Nordöstliches Flach- und Hügelland, inkl. USt., 2 ha, ohne Beregnung, Trockengebiet mittel; vor Prämien"
+ble_as,"BLE, oekolandbau.de: Bio-Anbausteckbriefe",https://www.oekolandbau.de/bio-in-der-praxis/oekologische-landwirtschaft/oekologischer-pflanzenbau/bio-anbausteckbriefe/,2026-12-22,"Offizielles Portal; Saat- und Erntefenster, Striegel- und Hackdurchgänge je Kultur (Deutschland)"
+idb_ag,"Bundesanstalt für Agrarwirtschaft und Bergbauernfragen: IDB Bio-Verfahren, Arbeitsgänge",https://idb.agrarforschung.at/verfahren/bio,2026-12-22,"Version 2.1.1; Anzahl Durchgänge eines Rechenbeispiels, ohne Termine"
+praxis,"Praxiswert für Ostösterreich, vom Betrieb bestätigt (keine Literaturquelle)",,2026-12-22,"Wo die Quellen nichts nennen; bestätigt am 22.12.2026"

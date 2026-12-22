@@ -109,8 +109,9 @@ function columnOf(task: Task): string {
 }
 
 function laneOf(task: Task): string {
-  if (!task.due_date) return NO_DATE
-  const week = weekStartIso(task.due_date)
+  const date = taskDate(task)
+  if (!date) return NO_DATE
+  const week = weekStartIso(date)
   return week < weekStartIso(today) ? OVERDUE : week
 }
 
@@ -133,7 +134,7 @@ function laneLabel(key: string): string {
 function cards(lane: string, column: string): Task[] {
   return boardTasks.value
     .filter(task => laneOf(task) === lane && columnOf(task) === column)
-    .sort((a, b) => (a.due_date ?? '').localeCompare(b.due_date ?? '') || taskName(a).localeCompare(taskName(b)))
+    .sort((a, b) => (taskDate(a) ?? '').localeCompare(taskDate(b) ?? '') || taskName(a).localeCompare(taskName(b)))
 }
 
 // ── Editing ────────────────────────────────────────────────────────────────
@@ -335,17 +336,23 @@ async function moveTo(task: Task, lane: string, column: string) {
   if (column === DONE) return finish(task)
   if (task.status === 'done') return reopenInto(task, column)
   if (!task.allowed_actions.includes('edit_task')) return refuse(task.harvest_year ? 'locked' : 'role')
-  const before = { stage_id: columnOf(task), due_date: task.due_date }
+  const before = { stage_id: columnOf(task), due_date: task.due_date, planned_week: task.planned_week }
   const body: Schemas['TaskUpdate'] = {}
   if (column !== before.stage_id) body.stage_id = column
-  if (lane !== laneOf(task)) body.due_date = lane === NO_DATE ? null : dueInWeek(task.due_date, lane, today)
+  if (lane !== laneOf(task)) {
+    if (lane === NO_DATE) Object.assign(body, { due_date: null, planned_week: null })
+    // A Task planned for a week without a day keeps it that way.
+    else if (!task.due_date && task.planned_week) body.planned_week = lane
+    else body.due_date = dueInWeek(task.due_date, lane, today)
+  }
   const { data } = await api.PATCH('/api/farms/{farm_id}/tasks/{task_id}', {
     params: { path: { farm_id: farm.value!.id, task_id: task.id } },
     body
   })
   if (!data) return refuse('failed')
   await refresh()
-  const where = body.stage_id ? stageName(column) : body.due_date ? day(body.due_date) : t('app.tasks.board.noDate')
+  const moved = body.due_date ?? body.planned_week
+  const where = body.stage_id ? stageName(column) : moved ? day(moved) : t('app.tasks.board.noDate')
   toast.add({
     title: t('app.tasks.board.moved', { task: taskName(task), stage: where }),
     color: 'neutral',
@@ -672,7 +679,7 @@ async function setPriority(task: Task, priority: Schemas['Priority']) {
               </div>
               <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
                 <span
-                  v-if="task.due_date"
+                  v-if="taskDate(task)"
                   class="flex items-center gap-1"
                   :class="{ 'font-semibold text-error': isOverdue(task, today) }"
                 >
@@ -680,7 +687,7 @@ async function setPriority(task: Task, priority: Schemas['Priority']) {
                     name="i-lucide-calendar"
                     class="size-3.5"
                   />
-                  {{ day(task.due_date) }}
+                  {{ task.due_date ? day(task.due_date) : t('app.tasks.board.plannedWeek', { week: isoWeek(task.planned_week!) }) }}
                 </span>
                 <UBadge
                   v-if="task.operation_type"
