@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Schemas } from '@cropstar/api-client'
+import { shortSource } from '~/utils/sources'
 
 // Crop Values per crop and variety: the reference value with its source unless the Farm
 // states its own; a variety without its own follows the crop.
@@ -46,7 +47,7 @@ function reference(crop: Crop, field: Field): string | null {
 function sourceTitle(crop: Crop, field: Field): string | undefined {
   const r = crop.reference
   const source = field === 'break_years' ? r.break_source : field === 'n_effect_kg_ha' ? r.n_source : field === 'gross_margin_eur_ha' ? r.margin_source : null
-  return source ? [source.citation, source.ref].filter(Boolean).join(', ') : undefined
+  return source ? shortSource(source) : undefined
 }
 
 /** What an empty cell of the crop row shows: the reference, else that there is none. */

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { OperationRow } from '~/utils/operations-plan'
 
-// One Operation: its type, below the telling detail and week; Done ones greyed with a tick,
-// Suggestions dashed with a button to take them.
+// One Operation: its type, below the telling detail and week. A Suggestion is dashed with "+" to
+// take it, a planned one framed, a Done one filled with a tick.
 // Buttons only carry `data-action`: the mode listens, as cells render outside the app.
 const props = defineProps<{ row: OperationRow, value: string | null, column: string }>()
 
@@ -30,11 +30,8 @@ const op = computed(() => props.row.cells[index.value])
       +
     </button>
     <div
-      class="min-w-0 flex-1 pl-2 leading-tight"
-      :class="[
-        op.done && 'opacity-60',
-        op.suggestion && 'ml-1 rounded border border-dashed border-accented py-0.5 text-muted italic'
-      ]"
+      class="min-w-0 flex-1 px-1.5 py-0.5 leading-tight"
+      :class="op.suggestion ? 'cs-suggested' : op.done ? 'cs-done' : 'cs-planned'"
     >
       <span class="block truncate">{{ op.title }}</span>
       <span class="block truncate text-xs text-muted">{{ [op.detail, op.week].filter(Boolean).join(' · ') }}</span>
@@ -79,7 +76,7 @@ const op = computed(() => props.row.cells[index.value])
         stroke-linecap="round"
         stroke-linejoin="round"
         aria-hidden="true"
-      ><path d="m5 13 4 4L19 7" /></svg>
+      ><path d="M12 5v14M5 12h14" /></svg>
     </button>
     <button
       v-else-if="!op.suggestion && (row.editable || op.done)"
@@ -109,11 +106,13 @@ const op = computed(() => props.row.cells[index.value])
         <circle
           cx="12"
           cy="12"
-          r="9"
+          :r="op.done ? 10 : 9"
+          :fill="op.done ? 'currentColor' : 'none'"
         />
         <path
           v-if="op.done"
-          d="m8 12 3 3 5-6"
+          d="m7.5 12.5 3 3 6-6.5"
+          stroke="var(--ui-bg)"
         />
       </svg>
     </button>

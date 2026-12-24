@@ -76,38 +76,54 @@ test('farm settings and plot details are stated in place and change the balance'
   await page.getByTestId('open-fieldBalance').click()
   await expect(page.getByTestId('fertiliser-report-settings')).toContainText('keine Beregnung')
 
-  // Plot details are stated in the Planning page, beside the balance they change.
+  // Plot details are stated in the Planning page, beside the balance they change, like cells
+  // of a spreadsheet.
   await page.getByRole('link', { name: 'Planung', exact: true }).click()
   await page.getByRole('tab', { name: 'Düngung' }).click()
-  const form = page.getByTestId('plot-details-form')
-  async function openDetails(crop: string) {
+  const grid = page.getByTestId('planning-grid')
+  const picker = page.getByTestId('grid-picker')
+  async function filterBy(crop: string, column: string) {
     await page.getByTestId('plot-crop-pill').filter({ hasText: crop }).click()
-    await expect(page.getByTestId('balance-details')).toHaveCount(1)
-    await page.getByTestId('balance-details').click()
-    await expect(form).toBeVisible()
+    await expect(grid.getByTestId(`balance-${column}`)).toHaveCount(1)
   }
-  async function saveDetails(crop: string) {
-    await form.getByTestId('detail-save').click()
-    await expect(form).toBeHidden()
-    await page.getByTestId('plot-crop-pill').filter({ hasText: crop }).click()
+  async function choose(column: string, option: string | RegExp) {
+    await grid.getByTestId(`balance-${column}`).dblclick()
+    await picker.getByRole('option', { name: option }).click()
+    await expect(picker).toBeHidden()
   }
 
   // Feed or malting barley.
-  await openDetails('Sommergerste')
-  await form.getByTestId('detail-variant').click()
-  await page.getByRole('option', { name: 'Sommerbraugerste' }).click()
-  await saveDetails('Sommergerste')
+  await page.getByTestId('fold-details').click()
+  await filterBy('Sommergerste', 'variant')
+  await choose('variant', 'Sommerbraugerste')
+  await expect(grid.getByTestId('balance-variant')).toHaveText('Sommerbraugerste')
+  await page.getByTestId('plot-crop-pill').filter({ hasText: 'Sommergerste' }).click()
 
   // A predecessor credit Cropstar cannot derive is chosen from the NAPV table, and ÖPUL 16
   // needs a starting value where there is no year before.
-  await openDetails('Winterroggen')
-  // Filled first: a closing menu takes the focus back a moment later.
-  await form.getByTestId('detail-carry').fill('0')
-  await form.getByTestId('detail-predecessor').click()
-  await page.getByRole('option', { name: /Ungenutzte Grünbrache mehrjährig, Leguminosenanteil 10–60 %/ }).click()
-  await saveDetails('Winterroggen')
+  await filterBy('Winterroggen', 'predecessor')
+  await choose('predecessor', /Ungenutzte Grünbrache mehrjährig, Leguminosenanteil 10–60 %/)
+  await expect(grid.getByTestId('balance-predecessor')).toHaveText('30,0')
+  await grid.getByTestId('balance-carry').click()
+  await page.keyboard.type('0')
+  await expect(grid.locator('revogr-edit input')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(grid.getByTestId('balance-carry')).toHaveText('0,0')
 
-  // The report shows what was stated.
+  // A chosen yield level counts with its reason; undo takes the reason back again.
+  await choose('level', 'niedrig')
+  await expect(grid.getByTestId('balance-reason')).toHaveText('fehlt')
+  await grid.getByTestId('balance-reason').dblclick()
+  await page.keyboard.type('Trockenjahre')
+  await picker.getByRole('option', { name: '„Trockenjahre“ übernehmen' }).click()
+  await expect(grid.getByTestId('balance-reason')).toHaveText('Trockenjahre')
+  await expect(grid.getByTestId('balance-level')).not.toHaveClass(/text-warning/)
+  await page.keyboard.press('Control+z')
+  await expect(grid.getByTestId('balance-reason')).toHaveText('fehlt')
+  await page.keyboard.press('Control+z')
+  await expect(grid.getByTestId('balance-reason')).toHaveText('')
+
+  // The report shows what was stated, and leads back to what is missing.
   await page.getByRole('link', { name: 'Betrieb', exact: true }).click()
   await page.getByTestId('open-fieldBalance').click()
   const barley = page.getByTestId('balance-row').filter({ hasText: 'Sommergerste' })
@@ -115,6 +131,11 @@ test('farm settings and plot details are stated in place and change the balance'
   const rye = page.getByTestId('balance-row').filter({ hasText: 'Winterroggen' })
   await expect(rye.getByTestId('cell-credit')).toContainText('30,0')
   await expect(rye.getByTestId('cell-carry')).toContainText('0,0')
+
+  const missing = page.getByTestId('fertiliser-report-missing').filter({ hasText: 'Vorgänger unbekannt' })
+  await missing.first().getByTestId('fix-predecessor').click()
+  await expect(page).toHaveURL(/mode=fertilisation.*column=predecessor/)
+  await expect(page.locator('.rgHeaderCell.focused-cell')).toHaveText('Vorfrucht')
 })
 
 test('the whole-farm records sum the farm, and the printout leaves out navigation and the incomplete list', async ({ page }) => {

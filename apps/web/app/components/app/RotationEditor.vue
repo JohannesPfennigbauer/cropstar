@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Schemas } from '@cropstar/api-client'
+import { shortSource } from '~/utils/sources'
 
 // A Standard Rotation built year by year: three crops to choose from the Farm's habit, their
 // Crop Values and the notes this choice would raise. Ordered by habit only, never by value.
@@ -120,7 +121,7 @@ const nitrogen = (facts: Candidate['facts']) => {
   return `${span} kg N/ha`
 }
 const margin = (value: number | null) => value === null ? t('app.rotations.editor.unknown') : `${number(value)} €/ha`
-const sourceTitle = (source: Source | null) => source ? [source.citation, source.ref].filter(Boolean).join(', ') : undefined
+const sourceTitle = (source: Source | null) => source ? shortSource(source) : undefined
 
 function reasonText(reason: Candidate['reason']): string {
   if (reason.kind === 'followed') return t('app.rotations.editor.followed', { after: landUseLabel(reason.after_name), count: reason.count })
@@ -367,6 +368,8 @@ const problem = computed(() => {
           v-for="source in sources"
           :key="source.citation"
         >
+          <span class="font-medium">{{ source.short }}</span>
+          ·
           <a
             :href="source.url"
             target="_blank"

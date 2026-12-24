@@ -574,7 +574,8 @@ def _crop(
     rule = land_use.value
     plot = ctx.plot
     if rule.status is LandUseStatus.NOT_LISTED:
-        if plot.entered_cap is None:
+        # A cap counts only with its source; until then it is stated but not used.
+        if plot.entered_cap is None or not plot.cap_source:
             return None, None, ctx.gap(Missing.CROP_NOT_LISTED)
         # Listed in Abschn. V only (Mohn, Kümmel): the entered cap, the legal removal factor.
         if rule.crop is not None:
@@ -630,7 +631,8 @@ def _yield_level(
     """The chosen level, else the yield's band; "high" only from Ackerzahl 30 (Anlage 3
     Abschn. I)."""
     plot = ctx.plot
-    if plot.chosen_level is not None:
+    # A chosen level counts only with its reason.
+    if plot.chosen_level is not None and plot.chosen_level_reason:
         bands = ctx.rules.yield_level(crop, Decimal(0))
         citation = bands.citation if isinstance(bands, Value) else None
         if citation is None:
@@ -932,7 +934,7 @@ def _entered(source: str | None) -> Citation:
     return Citation(_FARM, source or "", None)
 
 
-_FARM = Source("farm", "Vom Betrieb eingetragen", "", "", "")
+_FARM = Source("farm", "Betrieb", "Vom Betrieb eingetragen", "", "", "")
 _HIGH = (YieldLevel.HIGH1, YieldLevel.HIGH2, YieldLevel.HIGH3)
 
 

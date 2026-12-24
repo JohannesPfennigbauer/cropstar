@@ -5,6 +5,17 @@
 import { addDaysIso } from './dates'
 import type { LandUseCategory } from './land-use'
 
+/**
+ * Crop names short enough for a chart axis; the tooltip keeps the full name. Winter and summer
+ * forms keep their season as one letter, long names are cut.
+ */
+export function shortCrop(name: string): string {
+  const short = name
+    .replace(/weich(?=weizen)/i, '')
+    .replace(/^(winter|sommer)-?\s*(.)/i, (_, season: string, first: string) => `${season[0]!.toUpperCase()}.${first.toUpperCase()}`)
+  return short.length > 10 ? `${short.slice(0, 8).trimEnd()}.` : short
+}
+
 export interface ChartPlot {
   id: string
   /** Field and Plot number, e.g. "7.2". */

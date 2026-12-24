@@ -388,6 +388,11 @@ const reports = [
         :can-edit="isAdmin"
       />
 
+      <AppActiveLandUses
+        :farm-id="details.id"
+        :can-edit="isAdmin"
+      />
+
       <UCard>
         <h2 class="text-lg font-semibold text-highlighted">
           {{ t('app.tasks.stages.title') }}

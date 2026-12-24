@@ -10,15 +10,19 @@ export interface GridColumn<Row> {
   title: string
   /** Pixel width; the grid never sizes columns to their content. */
   width: number
-  /** Stays in place while scrolling sideways. */
-  pinned?: boolean
+  /** Stays in place while scrolling sideways: at the start, or at the end. */
+  pinned?: boolean | 'end'
   align?: 'left' | 'right'
-  /** The group the column belongs to; groups fold to their summary column. */
+  /** The group the column belongs to; groups with a summary fold to it. */
   group?: string
   /** The plain value: what is shown without a renderer, copied and compared. */
   value: (row: Row) => string | number | null
   /** A cell that cannot be changed, e.g. a Done Operation or a read-only role. */
   readonly?: boolean | ((row: Row) => boolean)
+  /** A cell with nothing to enter, drawn hatched; by default one a `readonly` function locks. */
+  hatched?: (row: Row) => boolean
+  /** Explains the column; shown on hover over its header. */
+  hint?: string
   /** Renders the cell; receives `row`, `value` and `column` (the column's key). */
   cell?: Component
   /** What else, besides the value, changes how the cell renders (e.g. a status). */
@@ -30,8 +34,10 @@ export interface GridColumn<Row> {
 export interface GridGroup {
   key: string
   title: string
-  /** The column a folded group still shows. */
-  summary: string
+  /** The column a folded group still shows; without one the group cannot fold. */
+  summary?: string
+  /** The summary column only stands in for the folded group and is hidden while it is open. */
+  stub?: boolean
 }
 
 /** One cell the farmer changed, by typing, pasting, filling or deleting. */
@@ -50,10 +56,21 @@ export interface GridPick {
   search: string
 }
 
-/** The columns shown: pinned first, then by group, a folded group only with its summary. */
+/** The columns shown: a folded group only with its summary, a stub only while folded. */
 export function visibleColumns<Row>(columns: GridColumn<Row>[], groups: GridGroup[], folded: Set<string>): GridColumn<Row>[] {
-  const summaries = new Map(groups.map(group => [group.key, group.summary]))
-  return columns.filter(column => !column.group || !folded.has(column.group) || summaries.get(column.group) === column.key)
+  const byKey = new Map(groups.map(group => [group.key, group]))
+  return columns.filter((column) => {
+    const group = column.group ? byKey.get(column.group) : undefined
+    if (!group?.summary) return true
+    if (folded.has(group.key)) return column.key === group.summary
+    return !(group.stub && column.key === group.summary)
+  })
+}
+
+/** The column whose header folds and unfolds the group. */
+export function foldColumn<Row>(columns: GridColumn<Row>[], group: GridGroup, folded: Set<string>): string | undefined {
+  if (!group.summary || folded.has(group.key) || !group.stub) return group.summary
+  return columns.find(c => c.group === group.key && c.key !== group.summary)?.key
 }
 
 /** A rectangle of cells by index, inclusive: columns x..x1, rows y..y1. */

@@ -2,6 +2,7 @@
 import type { ChartOption } from './EChart.vue'
 import EChart from './EChart.vue'
 import type { CropBalance, CropShare, PlannedCrop, Share, TypeCount } from '~/utils/planning-charts'
+import { shortCrop } from '~/utils/planning-charts'
 import { weekLabel } from '~/utils/operations-plan'
 import { kgN } from '~/utils/fertiliser-report'
 
@@ -59,7 +60,7 @@ const BASE = {
   textStyle: { fontFamily: 'inherit', fontSize: 11 },
   animationDuration: 200
 }
-const TOOLTIP = { appendTo: 'body', confine: true, textStyle: { fontSize: 11 } } as const
+const TOOLTIP = { appendTo: 'body' as const, confine: true, padding: [3, 6], extraCssText: 'line-height: 1.35;', textStyle: { fontSize: 10 } }
 const axis = { axisLabel: { fontSize: 10 }, axisTick: { show: false } }
 
 const areaOption = computed<ChartOption>(() => ({
@@ -158,8 +159,8 @@ const thirdOption = computed<ChartOption>(() => {
     ...BASE,
     tooltip: { ...TOOLTIP, trigger: 'item' },
     legend: { top: 0, right: 0, itemWidth: 8, itemHeight: 8, textStyle: { fontSize: 10 } },
-    grid: { left: 32, right: 4, top: 22, bottom: 20 },
-    xAxis: { type: 'category', data: shown.map(b => landUseLabel(b.crop)), axisLabel: { fontSize: 10, interval: 0, overflow: 'truncate', width: 70 }, axisTick: { show: false } },
+    grid: { left: 32, right: 4, top: 22, bottom: shown.length > 5 ? 36 : 20 },
+    xAxis: { type: 'category', data: shown.map(b => shortCrop(landUseLabel(b.crop))), axisLabel: { fontSize: 10, interval: 0, rotate: shown.length > 5 ? 35 : 0 }, axisTick: { show: false } },
     yAxis: { type: 'value', name: 'kg N/ha', nameGap: 4, ...axis },
     series: (['recorded', 'planned'] as const).map(key => ({
       type: 'bar',
@@ -198,13 +199,13 @@ const charts = computed(() => [
     </figcaption>
     <div
       v-if="chart.empty"
-      class="flex h-36 items-center justify-center text-xs text-muted"
+      class="flex h-52 items-center justify-center text-xs text-muted"
     >
       {{ t(`app.planning.charts.empty.${chart.key === 'third' ? props.third.kind : chart.key}`) }}
     </div>
     <EChart
       v-else
-      class="h-36"
+      class="h-52"
       :option="chart.option"
     />
   </figure>

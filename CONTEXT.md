@@ -74,6 +74,12 @@ The broad group a Plot's Land Use belongs to, such as cereals, legumes, fallow o
 grassland, following the European crop taxonomy HCAT.
 _Avoid_: Crop group, Fruchtart
 
+**Active Land Use** (de: _aktive Kultur_):
+A Land Use the Farm counts as farmed, shown by the filter "Aktive". By default every Land Use
+but fallow, landscape elements and other ground; the Farm states otherwise per Land Use. It
+narrows views and charts, never a report's figures.
+_Avoid_: Cultivated, used
+
 **Declared Area** (de: _beantragte Fläche_):
 The area of a Field or Plot as declared to AMA. Cropstar shows it as declared and never
 recomputes it from the geometry.

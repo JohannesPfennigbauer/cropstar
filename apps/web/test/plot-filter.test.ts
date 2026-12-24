@@ -17,6 +17,15 @@ const plots = [
 ]
 
 describe('plot filter', () => {
+  it('follows what the Farm counts as active', () => {
+    const fallow = { ...plot('GRÜNBRACHE', 'fallow'), active: true }
+    const field = { ...plot('WINTERROGGEN', 'cereals'), active: false }
+
+    expect(matchesFilter(fallow, { group: 'active', crops: [] })).toBe(true)
+    expect(matchesFilter(field, { group: 'active', crops: [] })).toBe(false)
+    expect(matchesFilter(field, { group: 'cereals', crops: [] })).toBe(true)
+  })
+
   it('counts a Plot not planned yet as active', () => {
     const unplanned = { ...plot('NOCH NICHT GEPLANT', 'other'), land_use_code: 'unplanned' }
 

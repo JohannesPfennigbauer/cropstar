@@ -6,10 +6,13 @@ import uuid
 
 from fastapi import APIRouter
 from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.orm import InstrumentedAttribute, Session
 
 from cropstar_api import planned_balance
 from cropstar_api.db import Db
 from cropstar_api.farms import FarmMembership
+from cropstar_api.models import Farm, Field, Plot
 from cropstar_api.policy import Action, Actor, decide
 from cropstar_api.routes.planning import Year, is_locked
 from cropstar_api.routes.reports import (
@@ -63,6 +66,9 @@ class FertilisationPlanOut(BaseModel):
     can_edit_details: bool
     rows: list[FertilisationRowOut]
     predecessor_classes: list[PredecessorClassOut]
+    # Reasons for a chosen yield level and sources of own caps the Farm stated before.
+    yield_level_reasons: list[str]
+    cap_sources: list[str]
     sources: list[SourceOut]
 
 
@@ -79,6 +85,7 @@ def read_fertilisation_plan(year: Year, membership: FarmMembership, db: Db) -> F
     }
     actor = Actor(membership.user_id, membership.role)
     locked = is_locked(db, membership.farm_id, year)
+    activity = db.get_one(Farm, membership.farm_id).land_use_activity
     planned = {row.plot.id: row for row in result.planned.rows}
     return FertilisationPlanOut(
         harvest_year=year,
@@ -88,8 +95,8 @@ def read_fertilisation_plan(year: Year, membership: FarmMembership, db: Db) -> F
         rows=[
             FertilisationRowOut(
                 plot_id=row.plot.id,
-                recorded=balance_row(row, names, rules),
-                planned=balance_row(planned[row.plot.id], names, rules),
+                recorded=balance_row(row, names, rules, activity),
+                planned=balance_row(planned[row.plot.id], names, rules, activity),
                 assumption=_assumption(result.assumptions.get(row.plot.id)),
             )
             for row in result.recorded.rows
@@ -98,8 +105,24 @@ def read_fertilisation_plan(year: Year, membership: FarmMembership, db: Db) -> F
             PredecessorClassOut(key=key, label=label, credit=float(credit))
             for key, label, credit in rules.predecessor_classes()
         ],
+        yield_level_reasons=_stated(db, membership.farm_id, Plot.yield_level_reason),
+        cap_sources=_stated(db, membership.farm_id, Plot.cap_source),
         sources=balance_sources(rules, result.planned.rows),
     )
+
+
+def _stated(
+    db: Session, farm_id: uuid.UUID, column: InstrumentedAttribute[str | None]
+) -> list[str]:
+    """Every text the Farm has stated in this column, of any year, to choose from again."""
+    query = (
+        select(column)
+        .join(Field, Plot.field_id == Field.id)
+        .where(Field.farm_id == farm_id, column.is_not(None))
+        .distinct()
+        .order_by(column)
+    )
+    return [text for text in db.scalars(query) if text]
 
 
 def _assumption(found: planned_balance.Assumption | None) -> AssumptionOut | None:

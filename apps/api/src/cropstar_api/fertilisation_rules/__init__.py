@@ -102,6 +102,8 @@ class Rule(enum.StrEnum):
 @dataclass(frozen=True)
 class Source:
     id: str
+    # As tooltips name it; the full citation stands in the page's source list.
+    short: str
     citation: str
     url: str
     retrieved_on: str
@@ -523,6 +525,13 @@ def _crops() -> dict[str, dict[str, str]]:
 @cache
 def _sources() -> dict[str, Source]:
     return {
-        row["id"]: Source(row["id"], row["citation"], row["url"], row["retrieved_on"], row["note"])
+        row["id"]: Source(
+            row["id"],
+            row["short"],
+            row["citation"],
+            row["url"],
+            row["retrieved_on"],
+            row["note"],
+        )
         for row in _table("sources.csv")
     }

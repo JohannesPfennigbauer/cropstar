@@ -334,8 +334,11 @@
       "not_signed_in": "Bitte melde dich an.",
       "unknown": "Das hat nicht geklappt. Bitte versuch es noch einmal."
     },
+    "sources": "Quellen",
     "harvestYear": {
       "label": "Erntejahr",
+      "earlier": "Voriges Erntejahr",
+      "later": "Nächstes Erntejahr",
       "option": "Erntejahr {year}",
       "lockedTitle": "Erntejahr · gesperrt",
       "locked": "Erntejahr {year} ist gesperrt",
@@ -677,6 +680,11 @@
     },
     "farm": {
       "title": "Betrieb",
+      "activeLandUses": {
+        "title": "Aktive Kulturen",
+        "lead": "Was der Filter „Aktive“ auf Übersicht, Planung und Schlagbilanz zeigt. Die Berechnungen ändert das nicht.",
+        "empty": "Noch keine Schläge."
+      },
       "masterData": "Stammdaten",
       "amaNumber": "AMA-Betriebsnummer",
       "amaNumberHelp": "Nur für Admins sichtbar.",
@@ -1354,11 +1362,9 @@
       "filtered": "Gefiltert: {shown} von {all} Schlägen.",
       "emptyFiltered": "Kein Schlag passt zum Filter.",
       "detailErrors": {
-        "yield_level_reason_required": "Eine gewählte Ertragslage braucht eine Begründung.",
         "high_yield_level_below_ackerzahl_30": "Unter Ackerzahl 30 ist „hoch“ nicht zulässig (NAPV Anlage 3 Abschn. I).",
         "crop_variant_not_for_land_use": "Diese Variante passt nicht zur Nutzungsart.",
         "unknown_predecessor_class": "Unbekannte Vorfrucht-Klasse.",
-        "cap_source_required": "Eine eingetragene Obergrenze braucht ihre Quelle.",
         "invalid_number": "Bitte eine Zahl eingeben."
       },
       "levelFromYield": "Aus dem Ertrag ermitteln",
@@ -1368,13 +1374,10 @@
       "levelReason": "Begründung",
       "levelReasonHelp": "z. B. „Durchschnitt 2021–2025: 6,8 t/ha“. Die NAPV verlangt die Einstufung nach den Erträgen der letzten Jahre.",
       "variant": "Kultur nach NAPV",
-      "variantAuto": "Automatisch (Weizen: aus dem Rohprotein)",
       "variantMissing": "Futter- oder Braugerste wählen",
       "creditFromPredecessors": "Aus den Vorgängern ermitteln",
       "creditChosen": "Vorfruchtwirkung gewählt",
       "creditHelp": "Wähle die Zeile der NAPV-Tabelle (Anlage 3 Abschn. III), die zur Vorfrucht passt, z. B. Leguminosenanteil und Dauer einer Brache oder die genutzte Zwischenfrucht.",
-      "legumeCondition": "Fußnote 1 trifft zu",
-      "legumeConditionHelp": "Nicht beimpftes Saatgut, mangelhafter Knöllchenbesatz oder erstmaliger Anbau: dann gilt 60 kg N/ha (in Gebieten nach Anlage 5: 50).",
       "enteredCap": "Obergrenze (kg N/ha)",
       "enteredCapSource": "Quelle",
       "enteredCapHelp": "Die NAPV nennt für diese Kultur keinen Wert; er ist „aus der einschlägigen Fachliteratur abzuleiten“. In Gebieten gemäß Anlage 5 (Tabelle 2) ist der Wert aus der Fachliteratur um 15 % zu kürzen, bei Weizen, Mais und Raps um 10 % (Anlage 3 Abschn. I, Anmerkung zu Tab. 2). Cropstar verwendet den eingetragenen Wert unverändert.",
@@ -1398,7 +1401,6 @@
         "computed": "Aus den Salden der Vorjahres-Schläge",
         "starting": "Startwert vom Betrieb eingetragen"
       },
-      "startingCarry": "Startwert (kg N/ha)",
       "startingCarryHelp": "Der Übertrag aus dem Vorjahr, wenn Cropstar ihn nicht berechnen kann, z. B. im ersten Jahr in Cropstar. Ersetzt den berechneten Wert.",
       "noticesTitle": "Hinweise",
       "notices": {
@@ -1408,9 +1410,6 @@
       "variantMissingForage": "Ackerfutter kleebetont, gräserbetont oder Gräserreinbestand wählen",
       "variantMissingWheat": "Weizenqualität wählen (unter / ab 14 % RP)",
       "coverCrop": {
-        "label": "Zwischenfrucht vor der Hauptkultur",
-        "help": "Mehr als 60 % Leguminosen bringen 10 kg N/ha (genutzt) oder 20 kg N/ha (eingearbeitet), zusätzlich zur Vorfrucht.",
-        "unstated": "Nicht angegeben",
         "none": "Bis 60 % Leguminosen (keine Wirkung)",
         "used_over_60": "Über 60 % Leguminosen, genutzt",
         "unused_over_60": "Über 60 % Leguminosen, eingearbeitet / gemulcht"
@@ -1656,33 +1655,70 @@
       "fertilisation": {
         "application": "Gabe {n}",
         "columns": {
-          "yield": "Ertrag t/ha",
+          "kg": "KG-Nr.",
+          "ackerzahl": "AZ",
+          "note": "Notiz",
           "applied": "N",
-          "appliedPlanned": "N + Plan",
-          "balance": "Saldo",
-          "balancePlanned": "Saldo + Plan",
-          "difference": "Δ",
-          "details": "Angaben"
+          "allowed": "erlaubt",
+          "predecessor": "Vorfrucht",
+          "coverCrop": "Zw.-Frucht",
+          "carry": "Übertrag",
+          "yield": "Ertrag t/ha",
+          "level": "Ertragslage",
+          "reason": "Begründung",
+          "variant": "Sorte/Variante",
+          "legume": "Leguminose",
+          "cap": "Obergrenze",
+          "capSource": "Quelle",
+          "balance": "Saldo"
         },
         "groups": {
-          "n": "Schlagbilanz, kg N/ha",
-          "details": "Schlag"
+          "plot": "Schlag",
+          "measures": "Maßnahmen",
+          "balance": "Schlagbilanz, kg N/ha",
+          "details": "Details"
         },
-        "hint": "„+“ plant eine Gabe. „N“ und „Saldo“ zählen Erfasstes, „+ Plan“ zusätzlich die offenen Gaben. Kursiv ist angenommen; Herleitung beim Darüberfahren.",
-        "recordedYield": "Erfasste Ernte",
-        "expectedYield": "Erwarteter Ertrag t/ha",
+        "hints": {
+          "reason": "Begründung der Ertragslage. Nur nötig, wenn du die Ertragslage selbst wählst; ohne Begründung zählt die Wahl nicht.",
+          "variant": "Welche Kultur der NAPV gilt, z. B. Weizenqualität oder Braugerste. Nur nötig, wenn sie aus dem Anbauplan nicht erkennbar ist.",
+          "legume": "Nur bei Soja, Erbse und Ackerbohne. „Ja“, wenn das Saatgut nicht beimpft war, der Knöllchenbesatz mangelhaft ist oder die Kultur erstmals angebaut wird. Dann binden die Pflanzen wenig Luftstickstoff, und die NAPV erlaubt 60 kg N/ha (in Gebieten nach Anlage 5: 50).",
+          "cap": "Eigene Obergrenze in kg N/ha aus der Fachliteratur. Nur nötig, wenn die NAPV keinen Wert für die Kultur kennt.",
+          "capSource": "Woher die eigene Obergrenze stammt. Nur nötig, wenn die NAPV keinen Wert für die Kultur kennt; ohne Quelle zählt der Wert nicht."
+        },
+        "hint": "„+“ plant eine Gabe. „N“ und „Saldo“ zeigen Ist → Plan. Kursiv ist angenommen oder automatisch, gelb fehlt noch; Herleitung beim Darüberfahren.",
+        "recordedYield": "Ist-Ernte",
         "noYield": "Kein Ertrag bekannt: weder eingetragen noch aus früheren Ernten.",
         "yieldPlot": "Erwarteter Ertrag {y} t/ha (eingetragen)",
         "yieldAverage": "Annahme: {y} t/ha, Betriebsdurchschnitt {from}–{to} ({count} Schläge)",
         "yieldMedium": "Annahme: {y} t/ha, Mitte der Ertragslage „mittel“ ({low}–{high} t, NAPV Anlage 3 Abschn. I)",
         "qualityAverage": "Feuchte {moisture} %, RP {protein} % aus deinen früheren Ernten",
         "qualityStandard": "Annahme: {moisture} % Feuchte, {protein} % RP (Standardwerte)",
-        "part": "{name}: {n} kg N wirksam",
-        "allowed": "Zulässig {n} kg N/ha",
+        "part": "{name}: {n} kg N wirksam (Ist)",
+        "partPlanned": "{name}: {n} kg N wirksam (Plan)",
+        "appliedTip": "Jahreswirksamer N, Ist → Plan",
+        "allowedSum": "Obergrenze {cap} − Vorfrucht {credit} − Übertrag {carry} = {allowed} kg N/ha erlaubt",
+        "balanceTip": "Saldo, Ist → Plan. Rechnung für den Plan:",
         "sum": "Vorfrucht {credit} + Übertrag {carry} + Zufuhr {applied} − Entzug {removal} = {balance} kg N/ha",
-        "differenceTip": "Saldo mit Plan minus Saldo",
-        "missingCount": "{count} fehlt",
-        "detailsTitle": "Schlag {plot} · {crop}"
+        "chosen": "Selbst eingetragen",
+        "automatic": "Automatisch aus Nutzungsart und Ernte",
+        "coverUnstated": "Nicht angegeben. Nur nötig, wenn vor der Hauptkultur eine Zwischenfrucht mit über 60 % Leguminosen stand.",
+        "coverIgnored": "Zählt nicht, weil die Vorfrucht-Klasse selbst gewählt ist.",
+        "coverShort": {
+          "none": "keine Wirkung",
+          "used_over_60": "+10 genutzt",
+          "unused_over_60": "+20 gemulcht"
+        },
+        "needsReason": "Die gewählte Ertragslage zählt erst mit Begründung.",
+        "needsSource": "Die eigene Obergrenze zählt erst mit Quelle.",
+        "ackerzahlUnchecked": "Hohe Ertragslagen gelten erst ab Ackerzahl 30; ohne Ackerzahl nicht geprüft.",
+        "open": "fehlt",
+        "openCount": "{count} fehlt",
+        "yes": "Ja",
+        "no": "Nein",
+        "clear": "Automatisch / leeren",
+        "earlier": "Früher verwendet",
+        "useText": "„{text}“ übernehmen",
+        "unknown": "Eine Zelle nicht erkannt und ausgelassen. | {count} Zellen nicht erkannt und ausgelassen."
       },
       "suggestions": {
         "open": "1 Vorschlag | {count} Vorschläge",
@@ -1712,8 +1748,8 @@
         "fromPlots": "Schläge {plots}",
         "unplanned": "Noch nicht geplant",
         "operations": "Eine Maßnahme | {count} Maßnahmen",
-        "recorded": "Erfasst",
-        "planned": "Mit Plan",
+        "recorded": "Ist",
+        "planned": "Plan",
         "notAssessed": "Nicht beurteilbar: {plots}",
         "balanceSource": "Flächengewichtet, nach NAPV; Annahmen stehen in der Tabelle."
       }

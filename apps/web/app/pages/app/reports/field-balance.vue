@@ -2,6 +2,7 @@
 import type { Schemas } from '@cropstar/api-client'
 import { plotNumbers } from '~/utils/crop-log'
 import { citationText, fixAction, GROUPS, groupOf, incompleteRows, kgN, shownColumns, uniqueMissing } from '~/utils/fertiliser-report'
+import { REPORT_COLUMNS } from '~/utils/fertilisation-plan'
 import type { BalanceRow, Column, EditableColumn, GroupKey, MissingItem } from '~/utils/fertiliser-report'
 import type { PlotFilter, PlotGroup } from '~/utils/plot-filter'
 
@@ -269,7 +270,7 @@ async function fix(row: BalanceRow | null, item: MissingItem) {
   if (action.kind === 'cell') {
     if (!row) return
     if (DETAIL_CELLS.includes(action.column)) {
-      return navigateTo(localePath({ path: '/app/planning', query: { mode: 'fertilisation', plot: row.plot.id } }))
+      return navigateTo(localePath({ path: '/app/planning', query: { mode: 'fertilisation', plot: row.plot.id, column: REPORT_COLUMNS[action.column] } }))
     }
     if (!HARVEST_CELLS.includes(action.column) || onlyHarvest(row)) return openCell(row, action.column)
     if (item.task_id) return openTask(item.task_id)

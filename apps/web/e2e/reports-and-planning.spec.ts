@@ -164,7 +164,8 @@ test('a crop planned back within its rotation break carries a neutral note with 
   await cell(2, 2).getByTestId('crop-plan-suggestion').hover()
   const tip = page.getByTestId('planning-grid-tip')
   await expect(tip).toContainText('Anbaupause Sonnenblume: 6 Jahre (zuletzt 2026)')
-  await expect(tip).toContainText('LfULG Sachsen')
+  await expect(tip).toContainText('LfULG 2025')
+  await expect(page.getByTestId('source-list')).toContainText('LfULG Sachsen')
 })
 
 test('the next Harvest Year starts from the crop plan, with unplanned Plots standing out', async ({ page }) => {
@@ -302,7 +303,8 @@ test('a planned application shows in the Planned Balance until it is ticked', as
   await page.getByRole('link', { name: 'Planung', exact: true }).click()
   await page.getByRole('tab', { name: 'Düngung' }).click()
   await page.getByTestId('plot-crop-pill').filter({ hasText: 'Winterroggen' }).click()
-  const cell = (column: number) => page.locator(`revogr-data[col-type=rgCol] .rgCell[data-rgrow="0"][data-rgcol="${column}"]`)
+  // Column 0 stands for the folded Plot group; the applications follow.
+  const cell = (column: number) => page.locator(`revogr-data[col-type=rgCol] .rgCell[data-rgrow="0"][data-rgcol="${column + 1}"]`)
   const figure = (key: string) => page.getByTestId(`balance-${key}`)
 
   await cell(0).getByRole('button', { name: 'Maßnahme hinzufügen' }).click()
@@ -314,9 +316,8 @@ test('a planned application shows in the Planned Balance until it is ticked', as
   await editor.getByTestId('operation-save').click()
   await expect(cell(0).getByTestId('operation-cell')).toContainText('Rindermist')
 
-  // Only the plan counts it until it is done.
-  await expect(figure('applied')).toHaveText('0,0')
-  await expect(figure('appliedPlanned')).toHaveText('22,8')
+  // Recorded → with the open applications.
+  await expect(figure('applied')).toHaveText('0,0 → 22,8')
 
   await cell(0).getByRole('button', { name: 'Als erledigt markieren' }).click()
   await page.getByTestId('tick-confirm').click()

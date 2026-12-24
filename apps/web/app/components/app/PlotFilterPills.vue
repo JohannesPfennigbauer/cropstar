@@ -2,7 +2,7 @@
 import type { PlotFilter, PlotGroup } from '~/utils/plot-filter'
 
 /** Filter pills over the Plot list: groups in the first row, the crops of the chosen group in the second. */
-const props = defineProps<{ plots: { land_use_name: string, land_use_category: LandUseCategory, land_use_code?: string }[] }>()
+const props = defineProps<{ plots: { land_use_name: string, land_use_category: LandUseCategory, land_use_code?: string, active?: boolean }[] }>()
 const filter = defineModel<PlotFilter>({ required: true })
 
 const { t } = useI18n()

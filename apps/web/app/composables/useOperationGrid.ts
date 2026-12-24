@@ -13,6 +13,7 @@ import {
 } from '~/utils/operations-plan'
 import type { OperationDetails, OperationTypeCode } from '~/utils/operation-details'
 import { TELLING_DETAIL } from '~/utils/operation-details'
+import { shortSource } from '~/utils/sources'
 import OperationCell from '~/components/app/planning/OperationCell.vue'
 
 type Planned = Pick<PlanOperation, 'operation_type' | 'planned_details' | 'planned_week'>
@@ -26,6 +27,8 @@ interface Options {
   only?: OperationTypeCode
   /** After a change was saved, e.g. to recalculate balances. */
   changed?: () => unknown
+  /** After an edit entered the undo history, for pages that undo more than Operations. */
+  recorded?: () => void
 }
 
 export interface Editing {
@@ -111,7 +114,7 @@ export async function useOperationGrid(options: Options) {
     if (origin.kind === 'history') {
       return t('app.planning.operations.fromHistory', { crop, year: origin.harvest_year, plot: origin.plot })
     }
-    return [t('app.planning.operations.fromBaseSequence', { crop }), ...origin.sources.map(s => [s.citation, s.ref].filter(Boolean).join(', '))].join('\n')
+    return [t('app.planning.operations.fromBaseSequence', { crop }), ...origin.sources.map(shortSource)].join('\n')
   }
 
   function cellData(slot: Slot, crop: string): OperationCellData {
@@ -182,6 +185,8 @@ export async function useOperationGrid(options: Options) {
         return slot ? textOf(slot.operation ?? slot.suggestion) : ''
       },
       readonly: row => Boolean(opAt(row.id, index)?.done),
+      // A Done Operation is not hatched: hatching means there is nothing to enter.
+      hatched: () => false,
       cellKey: row => `${JSON.stringify(row.cells[index] ?? null)}|${row.cells.length === index}|${row.editable}`
     }))
   }
@@ -214,7 +219,10 @@ export async function useOperationGrid(options: Options) {
       sameState,
       (key, state: OperationState | null): OperationEdit => ({ operation_id: key.id, plot_id: key.plotId, state })
     )
-    if (batch.edits.length && await send(batch.edits)) history.record(batch)
+    if (batch.edits.length && await send(batch.edits)) {
+      history.record(batch)
+      options.recorded?.()
+    }
   }
 
   async function undo() {
@@ -310,6 +318,8 @@ export async function useOperationGrid(options: Options) {
   // ── Suggestions ─────────────────────────────────────────────────────────
 
   const openSuggestions = computed(() => suggested.value.filter(s => options.rows().some(row => row.id === s.plot_id)))
+  // The full citations of the sources the Suggestions name.
+  const sources = computed(() => openSuggestions.value.flatMap(s => s.origin.kind === 'history' ? [] : s.origin.sources))
 
   function confirm(list: OperationSuggestion[]) {
     return apply(list.map(s => ({ operationId: newOperationId(), plotId: s.plot_id, before: null, after: stateFromSuggestion(s) })))
@@ -356,6 +366,7 @@ export async function useOperationGrid(options: Options) {
     rows,
     columns,
     openSuggestions,
+    sources,
     editing,
     ticking,
     year: computed(options.year),

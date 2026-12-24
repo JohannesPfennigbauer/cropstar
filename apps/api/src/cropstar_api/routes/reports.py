@@ -11,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session as DbSession
 
 from cropstar_api import crop_production_log, field_balance, whole_farm
+from cropstar_api.active_land_uses import is_active
 from cropstar_api.crop_production_log import LogUnit, Missing
 from cropstar_api.db import Db
 from cropstar_api.farm_year_settings import settings_for
@@ -261,6 +262,7 @@ def _task(task: crop_production_log.TaskRef) -> LogTask:
 
 class SourceOut(BaseModel):
     id: str
+    short: str
     citation: str
     url: str
     retrieved_on: str
@@ -306,6 +308,8 @@ class BalancePlotOut(BaseModel):
     land_use_name: str
     land_use_category: LandUseCategory
     declared_area_ha: float
+    # Whether the Farm counts the Land Use as active.
+    active: bool
     kg_number: int | None
     ackerzahl: int | None
 
@@ -420,6 +424,8 @@ class BalanceRowOut(BaseModel):
     yield_level_unverified: bool
     # What the Farm stated on the Plot.
     details: PlotFertilisationOut
+    # The crop's cap depends on a yield level.
+    has_yield_levels: bool
     # The variant choice the Land Use leaves open, with its options (NAPV crop keys).
     variant_options: list[CropOut]
     # Soy, pea, bean: whether footnote 1 of the cap table can apply.
@@ -591,6 +597,7 @@ def read_fertiliser_report(year: Year, membership: FarmMembership, db: Db) -> Fe
         for part in row.applied_parts
         if part.fertilisation.fertiliser
     }
+    activity = db.get_one(Farm, membership.farm_id).land_use_activity
     return FertiliserReportOut(
         harvest_year=year,
         header=_header(db, membership, actor),
@@ -600,7 +607,7 @@ def read_fertiliser_report(year: Year, membership: FarmMembership, db: Db) -> Fe
             PredecessorClassOut(key=key, label=label, credit=float(credit))
             for key, label, credit in rules.predecessor_classes()
         ],
-        rows=[balance_row(row, names, rules) for row in balance.rows],
+        rows=[balance_row(row, names, rules, activity) for row in balance.rows],
         whole_farm=_whole_farm(
             whole_farm.build(
                 rules,
@@ -619,7 +626,14 @@ def read_fertiliser_report(year: Year, membership: FarmMembership, db: Db) -> Fe
 
 def balance_sources(rules: RuleSet, rows: tuple[field_balance.Row, ...]) -> list[SourceOut]:
     return [
-        SourceOut(id=s.id, citation=s.citation, url=s.url, retrieved_on=s.retrieved_on, note=s.note)
+        SourceOut(
+            id=s.id,
+            short=s.short,
+            citation=s.citation,
+            url=s.url,
+            retrieved_on=s.retrieved_on,
+            note=s.note,
+        )
         for s in _sources(rules, rows)
     ]
 
@@ -675,7 +689,10 @@ def _variants(rules: RuleSet, land_use_code: str) -> tuple[str, ...]:
 
 
 def balance_row(
-    row: field_balance.Row, names: dict[uuid.UUID, str], rules: RuleSet
+    row: field_balance.Row,
+    names: dict[uuid.UUID, str],
+    rules: RuleSet,
+    activity: dict[str, bool],
 ) -> BalanceRowOut:
     plot = row.plot
     detail = row.removal_detail
@@ -690,6 +707,7 @@ def balance_row(
             land_use_name=plot.land_use_name,
             land_use_category=land_use_category(plot.land_use_code),
             declared_area_ha=float(plot.area_ha),
+            active=is_active(plot.land_use_code, activity),
             kg_number=plot.kg_number,
             ackerzahl=plot.ackerzahl,
         ),
@@ -734,6 +752,7 @@ def balance_row(
             cover_crop_credit=plot.cover_crop_credit,
             expected_yield_t_per_ha=plot.expected_yield,
         ),
+        has_yield_levels=row.crop is not None and rules.has_yield_levels(row.crop),
         variant_options=[
             CropOut(key=key, label=rules.crop(key).label, basis=None)
             for key in _variants(rules, plot.land_use_code)

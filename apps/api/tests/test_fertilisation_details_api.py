@@ -77,14 +77,16 @@ def test_plot_details_are_checked_against_the_law_and_the_land_use(
         response = farm.admin.client.patch(details_url(farm, plot_id), json=body)
         return response.status_code, response.json().get("detail")
 
-    assert patch({"yield_level": "medium"}) == (422, "yield_level_reason_required")
+    # A level counts only with a reason, a cap only with a source; both are saved as entered.
+    assert patch({"yield_level": "medium"}) == (200, None)
     assert patch({"yield_level": "high1", "yield_level_reason": "Mittel 2021-2025"}) == (
         422,
         "high_yield_level_below_ackerzahl_30",
     )
     assert patch({"crop_variant": "sommerbraugerste"}) == (422, "crop_variant_not_for_land_use")
     assert patch({"predecessor_class": "erfunden"}) == (422, "unknown_predecessor_class")
-    assert patch({"cap_kg_n_per_ha": 40}) == (422, "cap_source_required")
+    assert patch({"cap_kg_n_per_ha": 40}) == (200, None)
+    assert patch({"cap_kg_n_per_ha": None, "yield_level": None}) == (200, None)
 
     saved = farm.admin.client.patch(
         details_url(farm, rye),

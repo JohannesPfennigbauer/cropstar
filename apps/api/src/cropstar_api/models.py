@@ -111,6 +111,8 @@ class Farm(Base):
     postcode: Mapped[str | None] = mapped_column(String(10))
     town: Mapped[str | None] = mapped_column(String(100))
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    # Land Uses the Farm counts as active, or not, against the default (see `active_land_uses`).
+    land_use_activity: Mapped[dict[str, bool]] = mapped_column(JSONB, server_default="{}")
 
     memberships: Mapped[list["Membership"]] = relationship(
         back_populates="farm", cascade="all, delete-orphan", passive_deletes=True

@@ -430,14 +430,27 @@ def test_a_chosen_crop_variant_decides_the_crop() -> None:
 def test_a_chosen_yield_level_replaces_the_yields_band() -> None:
     chosen = row(wheat(chosen_level=YieldLevel.MEDIUM, chosen_level_reason="Mittel 2021-2025"))
     derived = row(wheat())
+    unexplained = row(wheat(chosen_level=YieldLevel.MEDIUM))
 
     assert (derived.yield_level, derived.yield_level_basis) == (YieldLevel.LOW, LevelBasis.YIELD)
     assert (chosen.yield_level, chosen.yield_level_basis) == (YieldLevel.MEDIUM, LevelBasis.CHOSEN)
     assert chosen.cap.value == 130
+    # Without a reason the choice does not count yet.
+    assert (unexplained.yield_level, unexplained.yield_level_basis) == (
+        YieldLevel.LOW,
+        LevelBasis.YIELD,
+    )
 
 
 def test_a_chosen_yield_level_gives_a_cap_without_a_harvest() -> None:
-    result = row(wheat(harvests=(), crop_variant="weizen_lt14", chosen_level=YieldLevel.LOW))
+    result = row(
+        wheat(
+            harvests=(),
+            crop_variant="weizen_lt14",
+            chosen_level=YieldLevel.LOW,
+            chosen_level_reason="Trockenjahr",
+        )
+    )
 
     assert result.cap.value == 95
     assert result.removal.value is None
@@ -475,6 +488,11 @@ def test_a_crop_the_napv_does_not_list_is_balanced_against_the_entered_cap() -> 
     assert result.cap.value == 40
     assert result.cap.citation is not None and result.cap.citation.ref == "LK NÖ Düngeempfehlung"
     assert result.removal.value == 40 and result.removal_detail.basis is RemovalBasis.CAP
+
+    # Without its source the cap does not count yet.
+    unsourced = row(replace(mixture, entered_cap=Decimal(40)))
+    assert MissingItem(Missing.CROP_NOT_LISTED) in unsourced.missing
+    assert unsourced.cap.value is None
     assert result.missing == ()
 
 

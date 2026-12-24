@@ -110,7 +110,7 @@ const modeItems = computed(() => PLANNING_MODES.map(value => ({
         <!-- The mode fills the charts and the actions, as it loads their figures. -->
         <div
           id="planning-charts"
-          class="grid min-h-40 grid-cols-3 gap-6"
+          class="grid min-h-56 grid-cols-3 gap-6"
           data-testid="planning-charts"
         />
         <hr class="my-2 border-default/60">
@@ -174,11 +174,14 @@ const modeItems = computed(() => PLANNING_MODES.map(value => ({
             :rows="rows"
             :base-columns="columns"
             :open-plot="typeof route.query.plot === 'string' ? route.query.plot : undefined"
+            :open-column="typeof route.query.column === 'string' ? route.query.column : undefined"
           />
           <template #fallback>
             <div class="h-96 animate-pulse rounded-lg bg-elevated" />
           </template>
         </ClientOnly>
+        <!-- The sources the tooltips name, filled by the mode. -->
+        <div id="planning-sources" />
       </template>
 
       <div

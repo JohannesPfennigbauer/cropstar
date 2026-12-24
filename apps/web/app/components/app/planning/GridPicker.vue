@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { CommandPaletteGroup } from '@nuxt/ui'
+import type { CommandPaletteGroup, CommandPaletteItem } from '@nuxt/ui'
 import type { GridPick } from '~/utils/planning-grid'
 
 // A searchable list at a grid cell, for cells whose values are chosen, not typed.
@@ -7,12 +7,23 @@ const props = defineProps<{
   pick: GridPick
   groups: CommandPaletteGroup[]
   placeholder: string
+  /** For free text: the entry that takes what was typed, offered after the matching ones. */
+  freeText?: (text: string) => CommandPaletteItem
+  /** How many entries show at once; for a list to read through, all of them. */
+  limit?: number
 }>()
 
 const emit = defineEmits<{ close: [] }>()
 
 const search = ref('')
 const panel = ref<HTMLElement | null>(null)
+
+const shown = computed<CommandPaletteGroup[]>(() => {
+  const text = search.value.trim()
+  const known = props.groups.some(g => g.items?.some(i => i.label === text))
+  if (!props.freeText || !text || known) return props.groups
+  return [...props.groups, { id: 'free', ignoreFilter: true, items: [props.freeText(text)] }]
+})
 
 // Keys typed before the search field had the focus are entered into it as input: text set
 // from outside leaves no entry highlighted, so Enter would miss.
@@ -61,7 +72,8 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerDown,
     >
       <UCommandPalette
         v-model:search-term="search"
-        :groups="groups"
+        :groups="shown"
+        :fuse="limit ? { resultLimit: limit } : undefined"
         :placeholder="placeholder"
         autofocus
         class="h-90"

@@ -334,8 +334,11 @@
       "not_signed_in": "Please sign in.",
       "unknown": "That didn't work. Please try again."
     },
+    "sources": "Sources",
     "harvestYear": {
       "label": "Harvest year",
+      "earlier": "Previous harvest year",
+      "later": "Next harvest year",
       "option": "Harvest year {year}",
       "lockedTitle": "Harvest year · locked",
       "locked": "Harvest year {year} is locked",
@@ -677,6 +680,11 @@
     },
     "farm": {
       "title": "Farm",
+      "activeLandUses": {
+        "title": "Active land uses",
+        "lead": "What the “Active” filter shows on the Overview, Planning and field balance. No calculation changes.",
+        "empty": "No Plots yet."
+      },
       "masterData": "Details",
       "amaNumber": "AMA farm number",
       "amaNumberHelp": "Visible to admins only.",
@@ -1354,11 +1362,9 @@
       "filtered": "Filtered: {shown} of {all} Plots.",
       "emptyFiltered": "No Plot matches the filter.",
       "detailErrors": {
-        "yield_level_reason_required": "A chosen yield level needs a reason.",
         "high_yield_level_below_ackerzahl_30": "Below Ackerzahl 30, \"high\" is not allowed (NAPV Annex 3 Section I).",
         "crop_variant_not_for_land_use": "This variant does not fit the Land Use.",
         "unknown_predecessor_class": "Unknown predecessor class.",
-        "cap_source_required": "An entered cap needs its source.",
         "invalid_number": "Please enter a number."
       },
       "levelFromYield": "Derive from the yield",
@@ -1368,13 +1374,10 @@
       "levelReason": "Reason",
       "levelReasonHelp": "e.g. \"average 2021–2025: 6.8 t/ha\". The NAPV asks for the yields of recent years.",
       "variant": "Crop under the NAPV",
-      "variantAuto": "Automatic (wheat: from crude protein)",
       "variantMissing": "Choose feed or malting barley",
       "creditFromPredecessors": "Derive from the predecessors",
       "creditChosen": "Predecessor credit chosen",
       "creditHelp": "Choose the row of the NAPV table (Annex 3 Section III) that fits the predecessor, e.g. legume share and duration of a fallow or the cover crop used.",
-      "legumeCondition": "Footnote 1 applies",
-      "legumeConditionHelp": "Seed not inoculated, poor nodulation or first cultivation: then 60 kg N/ha apply (50 in Annex 5 areas).",
       "enteredCap": "Cap (kg N/ha)",
       "enteredCapSource": "Source",
       "enteredCapHelp": "The NAPV gives no value for this crop; it is to be \"derived from the relevant literature\". In areas of Annex 5 (Table 2) the literature value is to be reduced by 15 %, for wheat, maize and rape by 10 % (Annex 3 Section I, note to Table 2). Cropstar uses the entered value as it is.",
@@ -1398,7 +1401,6 @@
         "computed": "From the balances of the Plots of the year before",
         "starting": "Starting value entered by the farm"
       },
-      "startingCarry": "Starting value (kg N/ha)",
       "startingCarryHelp": "The carry-over from the year before where Cropstar cannot compute it, e.g. in the first year in Cropstar. Replaces the computed value.",
       "noticesTitle": "Notices",
       "notices": {
@@ -1408,9 +1410,6 @@
       "variantMissingForage": "Choose clover-rich, grass-rich or pure grass forage",
       "variantMissingWheat": "Choose the wheat quality (below / from 14 % CP)",
       "coverCrop": {
-        "label": "Cover crop before the main crop",
-        "help": "More than 60 % legumes add 10 kg N/ha (used) or 20 kg N/ha (worked in) to the predecessor credit.",
-        "unstated": "Not stated",
         "none": "Up to 60 % legumes (no effect)",
         "used_over_60": "Over 60 % legumes, used",
         "unused_over_60": "Over 60 % legumes, worked in / mulched"
@@ -1656,33 +1655,70 @@
       "fertilisation": {
         "application": "Application {n}",
         "columns": {
-          "yield": "Yield t/ha",
+          "kg": "KG no.",
+          "ackerzahl": "AZ",
+          "note": "Note",
           "applied": "N",
-          "appliedPlanned": "N + plan",
-          "balance": "Balance",
-          "balancePlanned": "Balance + plan",
-          "difference": "Δ",
-          "details": "Details"
+          "allowed": "allowed",
+          "predecessor": "Prev. crop",
+          "coverCrop": "Cover crop",
+          "carry": "Carry-over",
+          "yield": "Yield t/ha",
+          "level": "Yield level",
+          "reason": "Reason",
+          "variant": "Variant",
+          "legume": "Legume",
+          "cap": "Own cap",
+          "capSource": "Source",
+          "balance": "Balance"
         },
         "groups": {
-          "n": "Field balance, kg N/ha",
-          "details": "Plot"
+          "plot": "Plot",
+          "measures": "Operations",
+          "balance": "Field balance, kg N/ha",
+          "details": "Details"
         },
-        "hint": "“+” plans an application. “N” and “Balance” count what was recorded, “+ plan” the open applications too. Italics are assumed; hover for the derivation.",
-        "recordedYield": "Recorded harvest",
-        "expectedYield": "Expected yield t/ha",
+        "hints": {
+          "reason": "Why this yield level. Only needed if you choose the yield level yourself; without a reason the choice does not count.",
+          "variant": "Which NAPV crop applies, e.g. wheat quality or malting barley. Only needed if the crop plan does not tell.",
+          "legume": "Only for soy, pea and field bean. “Yes” if the seed was not inoculated, nodulation is poor or the crop is grown for the first time. The plants then fix little nitrogen, and the NAPV allows 60 kg N/ha (in Annex 5 areas: 50).",
+          "cap": "Your own cap in kg N/ha from the literature. Only needed if the NAPV has no value for the crop.",
+          "capSource": "Where your own cap comes from. Only needed if the NAPV has no value for the crop; without a source the value does not count."
+        },
+        "hint": "“+” plans an application. “N” and “Balance” read actual → plan. Italics are assumed or automatic, yellow is missing; hover for the derivation.",
+        "recordedYield": "Actual harvest",
         "noYield": "No yield known: none entered and no earlier harvests.",
         "yieldPlot": "Expected yield {y} t/ha (entered)",
         "yieldAverage": "Assumed: {y} t/ha, farm average {from}–{to} ({count} Plots)",
         "yieldMedium": "Assumed: {y} t/ha, middle of yield level “medium” ({low}–{high} t, NAPV Annex 3 Sect. I)",
         "qualityAverage": "Moisture {moisture} %, crude protein {protein} % from your earlier harvests",
         "qualityStandard": "Assumed: {moisture} % moisture, {protein} % crude protein (standard values)",
-        "part": "{name}: {n} kg N effective",
-        "allowed": "Allowed {n} kg N/ha",
+        "part": "{name}: {n} kg N effective (actual)",
+        "partPlanned": "{name}: {n} kg N effective (plan)",
+        "appliedTip": "Annually effective N, actual → plan",
+        "allowedSum": "Cap {cap} − previous crop {credit} − carry-over {carry} = {allowed} kg N/ha allowed",
+        "balanceTip": "Balance, actual → plan. Calculation for the plan:",
         "sum": "Previous crop {credit} + carry-over {carry} + applied {applied} − removal {removal} = {balance} kg N/ha",
-        "differenceTip": "Balance with the plan minus balance",
-        "missingCount": "{count} missing",
-        "detailsTitle": "Plot {plot} · {crop}"
+        "chosen": "Entered by you",
+        "automatic": "Automatic, from land use and harvest",
+        "coverUnstated": "Not stated. Only needed if a cover crop with more than 60 % legumes stood before the main crop.",
+        "coverIgnored": "Does not count because the previous crop class is chosen by hand.",
+        "coverShort": {
+          "none": "no effect",
+          "used_over_60": "+10 used",
+          "unused_over_60": "+20 mulched"
+        },
+        "needsReason": "The chosen yield level only counts with a reason.",
+        "needsSource": "Your own cap only counts with a source.",
+        "ackerzahlUnchecked": "High yield levels only apply from Ackerzahl 30; not checked without it.",
+        "open": "missing",
+        "openCount": "{count} missing",
+        "yes": "Yes",
+        "no": "No",
+        "clear": "Automatic / clear",
+        "earlier": "Used before",
+        "useText": "Use “{text}”",
+        "unknown": "One cell not recognised and skipped. | {count} cells not recognised and skipped."
       },
       "suggestions": {
         "open": "1 suggestion | {count} suggestions",
@@ -1712,8 +1748,8 @@
         "fromPlots": "Plots {plots}",
         "unplanned": "Not planned yet",
         "operations": "One Operation | {count} Operations",
-        "recorded": "Recorded",
-        "planned": "With plan",
+        "recorded": "Actual",
+        "planned": "Plan",
         "notAssessed": "Not assessable: {plots}",
         "balanceSource": "Area-weighted, by NAPV; the table shows the assumptions."
       }

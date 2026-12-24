@@ -1274,6 +1274,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/farms/{farm_id}/active-land-uses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Active Land Uses
+         * @description Every Land Use the Farm's Plots have had, in any Harvest Year.
+         */
+        get: operations["listActiveLandUses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/farms/{farm_id}/active-land-uses/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Active Land Use */
+        put: operations["setActiveLandUse"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1288,6 +1325,21 @@ export interface components {
          * @enum {string}
          */
         Action: "read" | "read_reports" | "read_farm_identity" | "manage_farm" | "manage_members" | "lock_harvest_year" | "upload_areas" | "edit_area_details" | "import_data" | "undo_import" | "manage_farm_inputs" | "edit_plan" | "manage_rotations" | "create_task" | "edit_task" | "complete_task" | "reopen_task" | "discard_task" | "restore_task" | "delete_task";
+        /** ActiveLandUseBody */
+        ActiveLandUseBody: {
+            /** Active */
+            active: boolean;
+        };
+        /** ActiveLandUseOut */
+        ActiveLandUseOut: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            category: components["schemas"]["LandUseCategory"];
+            /** Active */
+            active: boolean;
+        };
         /**
          * AmountOut
          * @description kg N on the whole farm; null when it cannot be assessed.
@@ -1506,6 +1558,8 @@ export interface components {
             land_use_category: components["schemas"]["LandUseCategory"];
             /** Declared Area Ha */
             declared_area_ha: number;
+            /** Active */
+            active: boolean;
             /** Kg Number */
             kg_number: number | null;
             /** Ackerzahl */
@@ -1534,6 +1588,8 @@ export interface components {
             /** Yield Level Unverified */
             yield_level_unverified: boolean;
             details: components["schemas"]["PlotFertilisationOut"];
+            /** Has Yield Levels */
+            has_yield_levels: boolean;
             /** Variant Options */
             variant_options: components["schemas"]["CropOut"][];
             /** Legume Condition Applies */
@@ -2510,6 +2566,10 @@ export interface components {
             rows: components["schemas"]["FertilisationRowOut"][];
             /** Predecessor Classes */
             predecessor_classes: components["schemas"]["PredecessorClassOut"][];
+            /** Yield Level Reasons */
+            yield_level_reasons: string[];
+            /** Cap Sources */
+            cap_sources: string[];
             /** Sources */
             sources: components["schemas"]["SourceOut"][];
         };
@@ -3322,6 +3382,8 @@ export interface components {
         };
         /** NoteSource */
         NoteSource: {
+            /** Short */
+            short: string;
             /** Citation */
             citation: string;
             /** Url */
@@ -3761,6 +3823,8 @@ export interface components {
             land_use_category: components["schemas"]["LandUseCategory"];
             /** Declared Area Ha */
             declared_area_ha: number;
+            /** Active */
+            active: boolean;
             field: components["schemas"]["FieldRef"];
             provenance: components["schemas"]["AreaProvenance"];
         };
@@ -4054,6 +4118,8 @@ export interface components {
         SourceOut: {
             /** Id */
             id: string;
+            /** Short */
+            short: string;
             /** Citation */
             citation: string;
             /** Url */
@@ -7292,6 +7358,71 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CropValuesOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listActiveLandUses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                farm_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActiveLandUseOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    setActiveLandUse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+                farm_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActiveLandUseBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

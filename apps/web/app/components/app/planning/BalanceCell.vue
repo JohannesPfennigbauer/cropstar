@@ -1,23 +1,23 @@
 <script setup lang="ts">
-import type { FertilisationRow } from '~/utils/fertilisation-plan'
+import type { FertilisationColumn, FertilisationRow } from '~/utils/fertilisation-plan'
 
-// A figure of the fertilisation mode: assumptions in italics, what cannot be assessed or goes
-// beyond what is allowed in the warning colour, the derivation on hover.
+// A cell of the fertilisation mode: assumptions in italics, what is missing or goes beyond what
+// is allowed in the warning colour, the derivation on hover.
 const props = defineProps<{ row: FertilisationRow, value: string | null, column: string }>()
 
-const cell = computed(() => props.row.figures[props.column])
+const cell = computed(() => props.row.figures[props.column as FertilisationColumn])
+const left = computed(() => ['note', 'reason', 'variant', 'capSource', 'legume', 'level', 'coverCrop'].includes(props.column))
+const stub = computed(() => props.column.endsWith('Stub'))
 </script>
 
 <template>
   <div
     v-if="cell"
-    class="flex h-full items-center justify-end tabular-nums"
-    :class="[cell.assumed && 'text-muted italic', cell.warn && 'text-warning']"
+    class="flex h-full items-center tabular-nums"
+    :class="[stub ? 'justify-center text-[0.5rem]' : left ? 'justify-start' : 'justify-end', cell.assumed && 'text-muted italic', cell.muted && 'text-muted', cell.warn && 'text-warning']"
     :data-tip="cell.tip || undefined"
-    :data-action="cell.details && row.editableDetails ? 'details' : undefined"
-    :data-row="row.id"
     :data-testid="`balance-${column}`"
   >
-    {{ cell.text }}
+    <span :class="!stub && 'truncate'">{{ cell.text }}</span>
   </div>
 </template>

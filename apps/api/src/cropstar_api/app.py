@@ -9,6 +9,7 @@ from cropstar_api.auth.mailer import Mailer, mailer_from_settings
 from cropstar_api.auth.provider import PasswordAuthProvider
 from cropstar_api.db import create_db_engine
 from cropstar_api.routes import (
+    active_land_uses,
     area_uploads,
     areas,
     auth,
@@ -67,4 +68,5 @@ def create_app(settings: Settings | None = None, mailer: Mailer | None = None) -
     app.include_router(planning_fertilisation.router, prefix="/api")
     app.include_router(standard_rotations.router, prefix="/api")
     app.include_router(crop_values.router, prefix="/api")
+    app.include_router(active_land_uses.router, prefix="/api")
     return app

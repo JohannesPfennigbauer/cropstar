@@ -84,5 +84,11 @@ const planned = computed(() => (operations.plan?.operations ?? [])
       :operations="operations"
       @closed="grid?.focus()"
     />
+    <Teleport
+      defer
+      to="#planning-sources"
+    >
+      <AppSourceList :sources="operations.sources" />
+    </Teleport>
   </div>
 </template>

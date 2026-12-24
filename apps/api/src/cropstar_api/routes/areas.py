@@ -13,6 +13,7 @@ from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session as DbSession
 
 from cropstar_api import plot_lineage
+from cropstar_api.active_land_uses import is_active
 from cropstar_api.db import Db
 from cropstar_api.farms import FarmMembership
 from cropstar_api.fertilisation_rules import (
@@ -24,7 +25,14 @@ from cropstar_api.fertilisation_rules import (
 from cropstar_api.field_balance import CoverCropCredit
 from cropstar_api.geometry import to_wgs84_geojson
 from cropstar_api.land_use import LandUseCategory, land_use_category
-from cropstar_api.models import AreaSource, Field, HarvestYearLock, Membership, Plot
+from cropstar_api.models import (
+    AreaSource,
+    Farm,
+    Field,
+    HarvestYearLock,
+    Membership,
+    Plot,
+)
 from cropstar_api.policy import Action, Actor, decide
 
 router = APIRouter(prefix="/farms/{farm_id}", tags=["areas"])
@@ -92,6 +100,8 @@ class PlotProperties(BaseModel):
     land_use_name: str
     land_use_category: LandUseCategory
     declared_area_ha: float
+    # Whether the Farm counts the Land Use as active.
+    active: bool
     field: FieldRef
     provenance: AreaProvenance
 
@@ -170,7 +180,7 @@ class PlotFertilisation(BaseModel):
     """What the fertiliser report needs about a Plot and cannot derive. Only the fields sent are
     changed; null clears one."""
 
-    # A chosen yield level instead of the one the yield gives; needs a reason.
+    # A chosen yield level instead of the one the yield gives; counts only with a reason.
     yield_level: YieldLevel | None = None
     yield_level_reason: Annotated[
         str | None, StringConstraints(strip_whitespace=True, max_length=500)
@@ -181,7 +191,7 @@ class PlotFertilisation(BaseModel):
     predecessor_class: str | None = None
     # Soy, pea, bean: footnote 1 applies (not inoculated, poor nodulation, first cultivation).
     legume_cap_condition: bool = False
-    # A cap for a crop the NAPV does not list, with its source.
+    # A cap for a crop the NAPV does not list; counts only with its source.
     cap_kg_n_per_ha: Decimal | None = PydanticField(
         default=None, ge=0, le=500, max_digits=4, decimal_places=1
     )
@@ -258,11 +268,8 @@ def plot_fertilisation_out(plot: Plot) -> PlotFertilisationOut:
 
 def _check_fertilisation(state: dict[str, Any], plot: Plot, field: Field) -> None:
     level = state["yield_level"]
-    if level is not None:
-        if not state["yield_level_reason"]:
-            _invalid("yield_level_reason_required")
-        if YieldLevel(level) in _HIGH and (field.ackerzahl or 100) < 30:
-            _invalid("high_yield_level_below_ackerzahl_30")
+    if level is not None and YieldLevel(level) in _HIGH and (field.ackerzahl or 100) < 30:
+        _invalid("high_yield_level_below_ackerzahl_30")
     variant = state["crop_variant"]
     if variant is not None:
         choice = land_use_variant(plot.land_use_code)
@@ -273,8 +280,6 @@ def _check_fertilisation(state: dict[str, Any], plot: Plot, field: Field) -> Non
         and state["predecessor_class"] not in known_predecessor_classes()
     ):
         _invalid("unknown_predecessor_class")
-    if state["cap_kg_n_per_ha"] is not None and not state["cap_source"]:
-        _invalid("cap_source_required")
 
 
 def _invalid(code: str) -> None:
@@ -310,7 +315,10 @@ def list_plots(membership: FarmMembership, db: Db, harvest_year: HarvestYear) ->
         .where(Field.harvest_year == harvest_year)
         .order_by(Field.number, Plot.number)
     ).all()
-    return PlotCollection(features=[_plot_feature(plot, field, geo) for plot, field, geo in rows])
+    activity = _activity(db, membership.farm_id)
+    return PlotCollection(
+        features=[_plot_feature(plot, field, geo, activity) for plot, field, geo in rows]
+    )
 
 
 @router.get("/plots/{plot_id}", operation_id="getPlot")
@@ -319,7 +327,7 @@ def read_plot(membership: FarmMembership, db: Db, plot_id: uuid.UUID) -> PlotFea
     if row is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="plot_not_found")
     plot, field, geometry = row
-    return _plot_feature(plot, field, geometry)
+    return _plot_feature(plot, field, geometry, _activity(db, membership.farm_id))
 
 
 class EarlierPlotOut(BaseModel):
@@ -369,7 +377,13 @@ def parse_geometry(geojson: str | None) -> MultiPolygon | None:
     return None if geojson is None else MultiPolygon.model_validate(json.loads(geojson))
 
 
-def _plot_feature(plot: Plot, field: Field, geometry: str | None) -> PlotFeature:
+def _activity(db: DbSession, farm_id: uuid.UUID) -> dict[str, bool]:
+    return db.get_one(Farm, farm_id).land_use_activity
+
+
+def _plot_feature(
+    plot: Plot, field: Field, geometry: str | None, activity: dict[str, bool]
+) -> PlotFeature:
     return PlotFeature(
         id=plot.id,
         geometry=parse_geometry(geometry),
@@ -382,6 +396,7 @@ def _plot_feature(plot: Plot, field: Field, geometry: str | None) -> PlotFeature
             land_use_name=plot.land_use_name,
             land_use_category=land_use_category(plot.land_use_code),
             declared_area_ha=float(plot.declared_area_ha),
+            active=is_active(plot.land_use_code, activity),
             field=_field_ref(field),
             provenance=_provenance(plot),
         ),

@@ -62,6 +62,21 @@ def test_open_applications_make_the_planned_balance_differ_and_never_reach_the_r
     assert (report["applied"]["value"], report["removal"]["value"]) == (22.75, None)
 
 
+def test_earlier_reasons_and_cap_sources_are_offered_again(
+    farm: Farm, areas: Areas, db: Session
+) -> None:
+    setup(farm, areas, db)
+    farm.admin.client.patch(
+        f"/api/farms/{farm.id}/plots/{areas.plot_2026}/fertilisation",
+        json={"yield_level_reason": "Trockenjahr", "cap_source": "LK Düngeempfehlung"},
+    )
+
+    body = farm.advisor.client.get(plan_url(farm)).json()
+
+    assert body["yield_level_reasons"] == ["Trockenjahr"]
+    assert body["cap_sources"] == ["LK Düngeempfehlung"]
+
+
 def test_the_expected_yield_comes_from_the_farm_average_else_from_level_medium(
     farm: Farm, areas: Areas, db: Session
 ) -> None:

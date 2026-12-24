@@ -16,6 +16,13 @@ export function figureText(figure: Figure, locale: string): string | null {
   return figure.value === null ? null : kgN(figure.value, locale)
 }
 
+/** "NAPV, Anlage 3 Abschn. I Tab. 2", with the rule's own remark if it has one; for tooltips. */
+export function citationShort(citation: Citation, sources: Source[]): string {
+  const source = sources.find(s => s.id === citation.source_id)
+  const head = source ? `${source.short}, ${citation.ref}` : citation.ref
+  return citation.note ? `${head} – ${citation.note}` : head
+}
+
 /** "NAPV …, Anlage 3 Abschn. I Tab. 2", with the rule's own remark if it has one. */
 export function citationText(citation: Citation, sources: Source[]): string {
   const source = sources.find(s => s.id === citation.source_id)

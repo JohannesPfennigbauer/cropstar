@@ -11,18 +11,24 @@ export interface PlotFilter {
   crops: string[]
 }
 
-interface FilterablePlot { land_use_name: string, land_use_category: LandUseCategory, land_use_code?: string }
+interface FilterablePlot {
+  land_use_name: string
+  land_use_category: LandUseCategory
+  land_use_code?: string
+  /** Whether the Farm counts the Land Use as active; by default all but fallow and other. */
+  active?: boolean
+}
 
 const INACTIVE: LandUseCategory[] = ['fallow', 'other']
-
 export function inGroup(category: LandUseCategory, group: PlotGroup | null): boolean {
   if (group === null) return true
   if (group === 'active') return !INACTIVE.includes(category)
   return category === group
 }
 
-/** A Plot not planned yet is ground to farm, so it counts as active. */
+/** "Active" is what the Farm farms; a Plot not planned yet counts too. */
 function plotInGroup(plot: FilterablePlot, group: PlotGroup | null): boolean {
+  if (group === 'active' && plot.active !== undefined) return plot.active
   return inGroup(plot.land_use_category, group) || (group === 'active' && plot.land_use_code === UNPLANNED_CODE)
 }
 

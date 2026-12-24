@@ -4317,6 +4317,109 @@
           }
         }
       }
+    },
+    "/api/farms/{farm_id}/active-land-uses": {
+      "get": {
+        "tags": [
+          "farms"
+        ],
+        "summary": "List Active Land Uses",
+        "description": "Every Land Use the Farm's Plots have had, in any Harvest Year.",
+        "operationId": "listActiveLandUses",
+        "parameters": [
+          {
+            "name": "farm_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Farm Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ActiveLandUseOut"
+                  },
+                  "title": "Response Listactivelanduses"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/farms/{farm_id}/active-land-uses/{code}": {
+      "put": {
+        "tags": [
+          "farms"
+        ],
+        "summary": "Set Active Land Use",
+        "operationId": "setActiveLandUse",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          },
+          {
+            "name": "farm_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Farm Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActiveLandUseBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4360,6 +4463,46 @@
           "delete_task"
         ],
         "title": "Action"
+      },
+      "ActiveLandUseBody": {
+        "properties": {
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          }
+        },
+        "type": "object",
+        "required": [
+          "active"
+        ],
+        "title": "ActiveLandUseBody"
+      },
+      "ActiveLandUseOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "category": {
+            "$ref": "#/components/schemas/LandUseCategory"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "category",
+          "active"
+        ],
+        "title": "ActiveLandUseOut"
       },
       "AmountOut": {
         "properties": {
@@ -4986,6 +5129,10 @@
             "type": "number",
             "title": "Declared Area Ha"
           },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          },
           "kg_number": {
             "anyOf": [
               {
@@ -5020,6 +5167,7 @@
           "land_use_name",
           "land_use_category",
           "declared_area_ha",
+          "active",
           "kg_number",
           "ackerzahl"
         ],
@@ -5150,6 +5298,10 @@
           },
           "details": {
             "$ref": "#/components/schemas/PlotFertilisationOut"
+          },
+          "has_yield_levels": {
+            "type": "boolean",
+            "title": "Has Yield Levels"
           },
           "variant_options": {
             "items": {
@@ -5303,6 +5455,7 @@
           "yield_level_basis",
           "yield_level_unverified",
           "details",
+          "has_yield_levels",
           "variant_options",
           "legume_condition_applies",
           "cap",
@@ -8831,6 +8984,20 @@
             "type": "array",
             "title": "Predecessor Classes"
           },
+          "yield_level_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Yield Level Reasons"
+          },
+          "cap_sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Cap Sources"
+          },
           "sources": {
             "items": {
               "$ref": "#/components/schemas/SourceOut"
@@ -8847,6 +9014,8 @@
           "can_edit_details",
           "rows",
           "predecessor_classes",
+          "yield_level_reasons",
+          "cap_sources",
           "sources"
         ],
         "title": "FertilisationPlanOut"
@@ -11029,6 +11198,10 @@
       },
       "NoteSource": {
         "properties": {
+          "short": {
+            "type": "string",
+            "title": "Short"
+          },
           "citation": {
             "type": "string",
             "title": "Citation"
@@ -11049,6 +11222,7 @@
         },
         "type": "object",
         "required": [
+          "short",
           "citation",
           "url",
           "ref"
@@ -12841,6 +13015,10 @@
             "type": "number",
             "title": "Declared Area Ha"
           },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          },
           "field": {
             "$ref": "#/components/schemas/FieldRef"
           },
@@ -12858,6 +13036,7 @@
           "land_use_name",
           "land_use_category",
           "declared_area_ha",
+          "active",
           "field",
           "provenance"
         ],
@@ -13671,6 +13850,10 @@
             "type": "string",
             "title": "Id"
           },
+          "short": {
+            "type": "string",
+            "title": "Short"
+          },
           "citation": {
             "type": "string",
             "title": "Citation"
@@ -13691,6 +13874,7 @@
         "type": "object",
         "required": [
           "id",
+          "short",
           "citation",
           "url",
           "retrieved_on",

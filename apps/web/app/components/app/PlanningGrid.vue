@@ -2,7 +2,7 @@
 import { VGrid, VGridVueTemplate } from '@revolist/vue3-datagrid'
 import type { BeforeRangeSaveDataDetails, BeforeSaveDataDetails, ColumnDataSchemaModel, ColumnGrouping, ColumnRegular, RevoGridCustomEvent } from '@revolist/vue3-datagrid'
 import type { GridChange, GridColumn, GridGroup, GridPick } from '~/utils/planning-grid'
-import { pasteCells, visibleColumns } from '~/utils/planning-grid'
+import { foldColumn, pasteCells, visibleColumns } from '~/utils/planning-grid'
 import PlanningGridCell from './PlanningGridCell.vue'
 
 // The one place that knows the grid library. The page passes rows and columns; every change
@@ -40,12 +40,17 @@ const source = computed(() => props.rows.map((row) => {
 }))
 
 function regular(column: GridColumn<Row>): ColumnRegular {
-  const group = props.groups.find(g => g.key === column.group && g.summary === column.key)
+  const group = props.groups.find(g => g.key === column.group && foldColumn(props.columns, g, new Set(folded.value)) === column.key)
+  // The stand-in of a folded group: only an arrow, the group named on hover.
+  const stub = Boolean(group?.stub) && group?.summary === column.key
+  const foldTitle = group ? t(folded.value.includes(group.key) ? 'app.planning.grid.unfold' : 'app.planning.grid.fold') : ''
   return {
     prop: column.key,
     name: column.title,
     size: column.width,
-    pin: column.pinned ? 'colPinStart' : undefined,
+    minSize: stub ? column.width : undefined,
+    columnProperties: stub ? () => ({ class: 'cs-narrow' }) : undefined,
+    pin: column.pinned ? (column.pinned === 'end' ? 'colPinEnd' : 'colPinStart') : undefined,
     readonly: props.readonly || ((schema) => {
       const row = schema.model?.[ROW] as Row | undefined
       if (!row) return true
@@ -53,8 +58,8 @@ function regular(column: GridColumn<Row>): ColumnRegular {
     }),
     cellProperties: (schema) => {
       const row = schema.model?.[ROW] as Row | undefined
-      const locked = !props.readonly && row !== undefined && typeof column.readonly === 'function' && column.readonly(row)
-      return { class: { 'cs-right': column.align === 'right', 'cs-locked': locked } }
+      const hatched = column.hatched ?? (typeof column.readonly === 'function' ? column.readonly : undefined)
+      return { class: { 'cs-right': column.align === 'right', 'cs-narrow': stub, 'cs-locked': !props.readonly && row !== undefined && Boolean(hatched?.(row)) } }
     },
     // The library reuses a cell's Vue instance and does not reliably re-render it; a key
     // from row and value gives every changed cell a fresh one.
@@ -66,21 +71,24 @@ function regular(column: GridColumn<Row>): ColumnRegular {
           }
         })
       : undefined,
-    // A group folds and unfolds from the header of the column it keeps.
-    columnTemplate: group
-      ? (h, { name }) => h('span', { class: 'cs-head' }, [
-          h('span', {}, name),
-          h('button', {
-            'type': 'button',
-            'class': 'cs-fold',
-            'title': t(folded.value.includes(group.key) ? 'app.planning.grid.unfold' : 'app.planning.grid.fold'),
-            'aria-expanded': String(!folded.value.includes(group.key)),
-            'data-testid': `fold-${group.key}`,
-            'onClick': (event: MouseEvent) => {
-              event.stopPropagation()
-              toggle(group.key)
-            }
-          }, folded.value.includes(group.key) ? '⟷' : '⟵⟶')
+    // A group folds and unfolds from the header of one of its columns.
+    columnTemplate: group || column.hint
+      ? (h, { name }) => h('span', { 'class': 'cs-head', 'data-tip': stub ? `${group!.title} · ${foldTitle}` : column.hint }, [
+          stub ? null : h('span', {}, [name, column.hint ? h('span', { 'class': 'cs-hint', 'aria-hidden': 'true' }, '?') : null]),
+          group
+            ? h('button', {
+                'type': 'button',
+                'class': 'cs-fold',
+                'title': stub ? undefined : foldTitle,
+                'aria-label': `${group.title} · ${foldTitle}`,
+                'aria-expanded': String(!folded.value.includes(group.key)),
+                'data-testid': `fold-${group.key}`,
+                'onClick': (event: MouseEvent) => {
+                  event.stopPropagation()
+                  toggle(group.key)
+                }
+              }, stub ? '▸' : folded.value.includes(group.key) ? '⟷' : '⟵⟶')
+            : null
         ])
       : undefined
   }
@@ -89,15 +97,19 @@ function regular(column: GridColumn<Row>): ColumnRegular {
 const gridColumns = computed<(ColumnRegular | ColumnGrouping)[]>(() => {
   const shown = visibleColumns(props.columns, props.groups, new Set(folded.value))
   const result: (ColumnRegular | ColumnGrouping)[] = []
+  let lastKey: string | undefined
   for (const column of shown) {
     const group = props.groups.find(g => g.key === column.group)
     if (!group) {
       result.push(regular(column))
+      lastKey = undefined
       continue
     }
     const last = result.at(-1)
-    if (last && 'children' in last && last.name === group.title) last.children.push(regular(column))
-    else result.push({ name: group.title, children: [regular(column)] })
+    if (last && 'children' in last && lastKey === group.key) last.children.push(regular(column))
+    // A folded stand-in is too narrow for a title above it.
+    else result.push({ name: group.stub && folded.value.includes(group.key) ? '' : group.title, children: [regular(column)] })
+    lastKey = group.key
   }
   return result
 })
@@ -150,6 +162,11 @@ function onBeforeEditStart(event: RevoGridCustomEvent<BeforeSaveDataDetails>) {
 }
 
 function onKeydown(event: KeyboardEvent) {
+  // What goes into a cell's text field, or what a confirmed entry ends, opens no picker.
+  if ((event.target as HTMLElement).closest('input, textarea') || event.key === 'Enter' || event.key === 'Tab') {
+    typed = null
+    return
+  }
   if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return
   if (opening) {
     opening.search += event.key
@@ -187,12 +204,24 @@ function focus() {
   gridRef.value?.$el.querySelector<HTMLElement>('revogr-data[col-type="rgCol"]')?.focus()
 }
 
+/** Scrolls to a cell and focuses it, e.g. one another page points to. */
+async function focusCell(rowId: string, column: string) {
+  const grid = gridRef.value?.$el
+  const y = props.rows.findIndex(row => row.id === rowId)
+  const x = shownKeys.value.rgCol.indexOf(column)
+  if (!grid || y < 0 || x < 0) return
+  grid.scrollIntoView({ block: 'nearest' })
+  await grid.scrollToColumnProp(column)
+  await grid.scrollToRow(y)
+  await grid.setCellsFocus({ x, y }, { x, y }, 'rgCol', 'rgRow')
+}
+
 /** The cells of the selected range, or the focused cell; for page actions on a selection. */
 async function selectedCells(): Promise<{ rowId: string, column: string }[]> {
   const grid = gridRef.value?.$el
   const range = grid ? await grid.getSelectedRange() ?? await focusedRange(grid) : null
   if (!range) return []
-  const keys = shownKeys.value[range.colType === 'colPinStart' ? 'pinned' : 'main']
+  const keys = keysOf(range.colType)
   const cells: { rowId: string, column: string }[] = []
   for (let y = range.y; y <= range.y1; y++) {
     for (let x = range.x; x <= range.x1; x++) {
@@ -204,7 +233,7 @@ async function selectedCells(): Promise<{ rowId: string, column: string }[]> {
   return cells
 }
 
-defineExpose({ focus, selectedCells })
+defineExpose({ focus, focusCell, selectedCells })
 
 // Typing or deleting in one cell.
 function onBeforeEdit(event: RevoGridCustomEvent<BeforeSaveDataDetails>) {
@@ -229,7 +258,7 @@ async function onBeforePasteApply(event: CustomEvent<{ parsed: string[][] }>) {
   if (!grid) return
   const range = await grid.getSelectedRange() ?? await focusedRange(grid)
   if (!range) return
-  const keys = shownKeys.value[range.colType === 'colPinStart' ? 'pinned' : 'main']
+  const keys = keysOf(range.colType)
   const changes: GridChange[] = []
   for (const cell of pasteCells(event.detail.parsed, range)) {
     const row = props.rows[cell.row]
@@ -246,13 +275,19 @@ async function focusedRange(grid: HTMLRevoGridElement) {
   return { x, y, x1: x, y1: y, colType: focused.colType }
 }
 
+/** The column keys of each section of the grid, in the order shown. */
 const shownKeys = computed(() => {
   const shown = visibleColumns(props.columns, props.groups, new Set(folded.value))
   return {
-    pinned: shown.filter(c => c.pinned).map(c => c.key),
-    main: shown.filter(c => !c.pinned).map(c => c.key)
+    colPinStart: shown.filter(c => c.pinned === true).map(c => c.key),
+    rgCol: shown.filter(c => !c.pinned).map(c => c.key),
+    colPinEnd: shown.filter(c => c.pinned === 'end').map(c => c.key)
   }
 })
+
+function keysOf(colType: string): string[] {
+  return shownKeys.value[colType as keyof typeof shownKeys.value] ?? shownKeys.value.rgCol
+}
 
 // Filling or deleting over a range.
 function onBeforeRangeEdit(event: RevoGridCustomEvent<BeforeRangeSaveDataDetails>) {
@@ -281,6 +316,7 @@ function onBeforeRangeEdit(event: RevoGridCustomEvent<BeforeRangeSaveDataDetails
     @pointerover="onPointerOver"
     @pointerleave="tip = null"
     @keydown.capture="onKeydown"
+    @pointerdown.capture="typed = null"
   >
     <VGrid
       ref="gridRef"
@@ -374,8 +410,17 @@ function onBeforeRangeEdit(event: RevoGridCustomEvent<BeforeRangeSaveDataDetails
   background-color: transparent;
 }
 
-.planning-grid :deep(revogr-data[col-type="colPinStart"] .rgCell) {
+/* On the row, not the cell: the row draws the line below it, which a cell would cover. */
+.planning-grid :deep(revogr-data[col-type="colPinStart"] .rgRow),
+.planning-grid :deep(revogr-data[col-type="colPinEnd"] .rgRow) {
   background-color: var(--ui-bg);
+}
+
+/* A folded group's stand-in is just wide enough for its arrow. */
+.planning-grid :deep(.rgCell.cs-narrow),
+.planning-grid :deep(.rgHeaderCell.cs-narrow) {
+  padding-inline: 0;
+  text-align: center;
 }
 
 .planning-grid :deep(.rgCell.cs-locked) {
@@ -400,6 +445,38 @@ function onBeforeRangeEdit(event: RevoGridCustomEvent<BeforeRangeSaveDataDetails
   cursor: pointer;
   color: var(--ui-text-dimmed);
   font-size: 0.7rem;
+}
+
+.planning-grid :deep(.cs-hint) {
+  margin-left: 0.2rem;
+  font-size: 0.625rem;
+  color: var(--ui-text-dimmed);
+  vertical-align: super;
+}
+
+/* What is planned and what is done are told apart by frame and fill (see OperationCell). */
+.planning-grid :deep(.cs-suggested),
+.planning-grid :deep(.cs-planned),
+.planning-grid :deep(.cs-done) {
+  border: 1px solid transparent;
+  border-radius: 0.25rem;
+}
+
+.planning-grid :deep(.cs-suggested) {
+  border-style: dashed;
+  border-color: var(--ui-border-accented);
+  color: var(--ui-text-muted);
+  font-style: italic;
+}
+
+.planning-grid :deep(.cs-planned) {
+  border-color: var(--ui-border-accented);
+  background-color: color-mix(in oklab, var(--ui-bg) 40%, white);
+}
+
+.planning-grid :deep(.cs-done) {
+  border-color: var(--ui-primary);
+  background-color: color-mix(in oklab, var(--ui-primary) 18%, var(--ui-bg));
 }
 
 .planning-grid :deep(.cs-fold:hover) {

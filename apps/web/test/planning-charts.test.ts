@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ChartPlot } from '../app/utils/planning-charts'
-import { areaByYear, balanceByCrop, hectaresByWeek } from '../app/utils/planning-charts'
+import { areaByYear, balanceByCrop, hectaresByWeek, shortCrop } from '../app/utils/planning-charts'
 
 const plot = (id: string, area: number, crop = 'Roggen'): ChartPlot => ({ id, number: id, area, crop, category: 'cereals' })
 const plots = [plot('1.1', 4), plot('1.2', 1), plot('2.1', 2, 'Soja')]
@@ -34,5 +34,10 @@ describe('planning charts', () => {
     ]))
 
     expect(rye).toEqual({ crop: 'Roggen', recorded: 10, planned: 20, plots: ['1.1'], notAssessed: ['1.2'] })
+  })
+
+  it('shortens crop names for the axis', () => {
+    expect(['Winterroggen', 'Sommergerste', 'Winterweichweizen', 'Sonnenblumen', 'Sojabohnen'].map(shortCrop))
+      .toEqual(['W.Roggen', 'S.Gerste', 'W.Weizen', 'Sonnenbl.', 'Sojabohnen'])
   })
 })

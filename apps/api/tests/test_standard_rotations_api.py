@@ -169,7 +169,9 @@ def test_assigning_a_rotation_is_checked_like_every_planning_edit(farm: Farm, ar
 def test_planned_and_suggested_years_carry_rotation_breaks_and_notes_with_their_source(
     farm: Farm, areas: Areas, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    source = Source("lit", "Fruchtfolge-Merkblatt", "https://example.at/ff.pdf", "2026-12-22")
+    source = Source(
+        "lit", "Merkblatt", "Fruchtfolge-Merkblatt", "https://example.at/ff.pdf", "2026-12-22"
+    )
     known = Knowledge(
         crop_of={SUNFLOWER: "sunflower", RYE: "rye"},
         breaks={"sunflower": Break("sunflower", "Sonnenblume", "Sunflower", 3, 3, "lit", "S. 4")},
@@ -207,6 +209,7 @@ def test_planned_and_suggested_years_carry_rotation_breaks_and_notes_with_their_
     assert notes[1]["last_year"] == 2026
     assert notes[1]["min_years_between"] == 3
     assert notes[1]["source"] == {
+        "short": "Merkblatt",
         "citation": "Fruchtfolge-Merkblatt",
         "url": "https://example.at/ff.pdf",
         "ref": "S. 4",

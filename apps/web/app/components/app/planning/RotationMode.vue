@@ -10,6 +10,7 @@ import type { PlanningRow } from '~/utils/planning'
 import { chartPlots } from '~/utils/planning'
 import { areaByCrop, areaByYear, hectaresByWeek } from '~/utils/planning-charts'
 import { shownWeek } from '~/utils/operations-plan'
+import { shortSource } from '~/utils/sources'
 import CropPlanCell from '~/components/app/planning/CropPlanCell.vue'
 import RotationCell from '~/components/app/planning/RotationCell.vue'
 
@@ -100,7 +101,7 @@ function origin(suggestion: Suggestion): string {
 /** A note in one line, with where it comes from. */
 function noteText(note: Note): string {
   const en = locale.value === 'en'
-  const source = note.source.own ? t('app.rotations.editor.own') : [note.source.citation, note.source.ref].filter(Boolean).join(', ')
+  const source = note.source.own ? t('app.rotations.editor.own') : shortSource(note.source)
   const text = note.kind === 'rotation_break'
     ? t('app.planning.rotation.breakNote', {
         name: (en && note.name_en) || note.name_de,
@@ -446,5 +447,11 @@ const pickerGroups = computed(() => {
       :placeholder="picking.column === ROTATION ? t('app.planning.rotation.pickRotation') : t('app.planning.rotation.pickCrop')"
       @close="closePicker"
     />
+    <Teleport
+      defer
+      to="#planning-sources"
+    >
+      <AppSourceList :sources="(plan?.notes ?? []).map(n => n.source)" />
+    </Teleport>
   </div>
 </template>
