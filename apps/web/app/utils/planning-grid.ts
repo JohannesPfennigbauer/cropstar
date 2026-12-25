@@ -13,7 +13,7 @@ export interface GridColumn<Row> {
   /** Stays in place while scrolling sideways: at the start, or at the end. */
   pinned?: boolean | 'end'
   align?: 'left' | 'right'
-  /** The group the column belongs to; groups with a summary fold to it. */
+  /** The group the column belongs to. */
   group?: string
   /** The plain value: what is shown without a renderer, copied and compared. */
   value: (row: Row) => string | number | null
@@ -34,10 +34,11 @@ export interface GridColumn<Row> {
 export interface GridGroup {
   key: string
   title: string
-  /** The column a folded group still shows; without one the group cannot fold. */
-  summary?: string
-  /** The summary column only stands in for the folded group and is hidden while it is open. */
-  stub?: boolean
+  /**
+   * A narrow column in front of the group that folds it away and opens it again; without one
+   * the group cannot fold.
+   */
+  handle?: string
 }
 
 /** One cell the farmer changed, by typing, pasting, filling or deleting. */
@@ -56,21 +57,13 @@ export interface GridPick {
   search: string
 }
 
-/** The columns shown: a folded group only with its summary, a stub only while folded. */
+/** The columns shown: of a folded group only its handle. */
 export function visibleColumns<Row>(columns: GridColumn<Row>[], groups: GridGroup[], folded: Set<string>): GridColumn<Row>[] {
   const byKey = new Map(groups.map(group => [group.key, group]))
   return columns.filter((column) => {
     const group = column.group ? byKey.get(column.group) : undefined
-    if (!group?.summary) return true
-    if (folded.has(group.key)) return column.key === group.summary
-    return !(group.stub && column.key === group.summary)
+    return !group || !folded.has(group.key) || column.key === group.handle
   })
-}
-
-/** The column whose header folds and unfolds the group. */
-export function foldColumn<Row>(columns: GridColumn<Row>[], group: GridGroup, folded: Set<string>): string | undefined {
-  if (!group.summary || folded.has(group.key) || !group.stub) return group.summary
-  return columns.find(c => c.group === group.key && c.key !== group.summary)?.key
 }
 
 /** A rectangle of cells by index, inclusive: columns x..x1, rows y..y1. */

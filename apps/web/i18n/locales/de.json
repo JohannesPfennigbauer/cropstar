@@ -344,8 +344,16 @@
       "locked": "Erntejahr {year} ist gesperrt",
       "lockedBy": "Gesperrt von {person} am {date}.",
       "lockedHint": "Alles, was sich auf dieses Erntejahr bezieht – Feldstücke, Schläge, Aufgaben und Maßnahmen –, ist nur noch lesbar.",
-      "unlockHintAdmin": "Du kannst es unter Betrieb wieder entsperren.",
-      "unlockHint": "Ein Admin kann es unter Betrieb wieder entsperren.",
+      "unlockHintAdmin": "Du kannst es oben neben dem Jahr wieder entsperren.",
+      "unlockHint": "Ein Admin kann es oben neben dem Jahr wieder entsperren.",
+      "lock": "Erntejahr {year} sperren",
+      "unlock": "Erntejahr {year} entsperren",
+      "lockShort": "Sperren",
+      "unlockShort": "Entsperren",
+      "confirmLock": "Alles, was sich auf dieses Erntejahr bezieht, wird nur noch lesbar. Entsperren geht jederzeit.",
+      "confirmUnlock": "Danach kann wieder alles geändert werden.",
+      "didLock": "Erntejahr {year} gesperrt.",
+      "didUnlock": "Erntejahr {year} entsperrt.",
       "lockedAreas": "Erntejahr {year} ist gesperrt. Neue Aufgaben können sich nicht mehr auf seine Feldstücke und Schläge beziehen."
     },
     "map": {
@@ -413,7 +421,7 @@
         "plots": "Schläge"
       },
       "blockers": {
-        "harvest_year_locked": "Erntejahr {year} ist gesperrt. Entsperre es zuerst unter Betrieb.",
+        "harvest_year_locked": "Erntejahr {year} ist gesperrt. Entsperre es zuerst oben neben dem Jahr.",
         "undecided_areas": "Noch offen: {n}. Entscheide für jede Fläche, ob sie dasselbe Stück Land wie eine bestehende ist oder neu.",
         "removes_referenced_areas": "Flächen mit Aufgaben würden entfernt"
       },
@@ -701,8 +709,10 @@
       "removeTitle": "Mitglied entfernen?",
       "removeLead": "{name} verliert sofort den Zugriff. Ihre Aufgaben bleiben, sind aber niemandem mehr zugewiesen.",
       "left": "Du hast den Betrieb verlassen.",
-      "invitations": "Einladungen",
       "invitationsLead": "Ein Einladungslink gilt für eine Person und läuft ab. Wer den Link hat, kann damit beitreten – gib ihn nur der richtigen Person.",
+      "invite": "Einladen",
+      "invited": "eingeladen",
+      "invitationFor": "Einladung als {role}",
       "validity": "Gültig",
       "validDays": "{n} Tag | {n} Tage",
       "createInvite": "Link erstellen",
@@ -743,16 +753,10 @@
         "import_batch_not_found": "Diesen Import gibt es nicht mehr.",
         "import_edited": "Importierte Aufgaben wurden seither geändert. Rückgängig machen würde diese Änderungen verwerfen."
       },
-      "harvestYears": {
-        "title": "Erntejahre",
-        "lead": "Sperre ein Erntejahr, wenn die Saison abgeschlossen ist: Dann bleibt alles, was sich darauf bezieht, unverändert. Entsperren geht jederzeit.",
-        "open": "Offen",
-        "lock": "Sperren",
-        "unlock": "Entsperren",
-        "lockedBy": "Gesperrt von {person} · {date}",
-        "didLock": "Erntejahr {year} gesperrt.",
-        "didUnlock": "Erntejahr {year} entsperrt.",
-        "empty": "Noch keine Erntejahre – sie entstehen mit dem Import der Feldstücke."
+      "columns": {
+        "documents": "Unterlagen & Daten",
+        "planning": "Planungsgrundlagen",
+        "team": "Betrieb & Team"
       },
       "identity": "Betriebsidentität",
       "identityHelp": "Betriebsnummer, Bewirtschafter und Adresse sehen nur Admins. Sie stehen im Kopf der Berichte.",
@@ -765,7 +769,6 @@
     "farmInputs": {
       "title": "Betriebsmittel",
       "lead": "Dünger, Saatgut und weitere Betriebsmittel deines Betriebs. Maßnahmen verweisen darauf, und aus den Gehalten folgen die ausgebrachten Nährstoffe – immer mit ihrer Quelle.",
-      "cardLead": "Dünger mit Nährstoffgehalten und Quelle, Saatgut und weitere Betriebsmittel.",
       "open": "Betriebsmittel öffnen",
       "new": "Neues Betriebsmittel",
       "newTitle": "Neues Betriebsmittel",
@@ -801,7 +804,6 @@
       },
       "empty": {
         "fertiliser": "Noch keine Dünger. Starte z. B. mit Gülle oder Mist aus dem Katalog.",
-        "seed": "Noch kein Saatgut.",
         "other": "Noch keine sonstigen Betriebsmittel."
       },
       "units": {
@@ -906,9 +908,8 @@
       "showAll": "Alle Betriebsmittel zeigen"
     },
     "farmdokImport": {
-      "cardTitle": "Import aus farmdok",
-      "cardLead": "Ältere Erntejahre ohne eAMA-Export: Feldstücke und Schläge aus der farmdok-Feldstücksliste, mit vorläufiger Geometrie.",
-      "start": "Feldstücksliste importieren",
+      "cardTitle": "Importe",
+      "start": "Feldstücksliste",
       "title": "Feldstücksliste aus farmdok importieren",
       "lead": "Für ein Erntejahr ohne eAMA-Export. Die Geometrie wird vorläufig aus einem Erntejahr mit eAMA-Export übernommen – über Feldstück- und Schlagnummer.",
       "file": "Feldstücksliste (.xls) hier ablegen",
@@ -963,7 +964,7 @@
       "back": "Andere Datei"
     },
     "farmdokLog": {
-      "start": "Pflanzenbaujournal importieren",
+      "start": "Pflanzenbaujournal",
       "title": "Pflanzenbaujournal aus farmdok importieren",
       "lead": "Jeder Eintrag wird eine erledigte Aufgabe mit einer Maßnahme pro Schlag – zugeordnet über Feldstücknummer und Kultur. Lege vorher die Flächen des Erntejahres an.",
       "file": "Pflanzenbaujournal (.xls) hier ablegen",
@@ -1169,7 +1170,7 @@
       "noFarm": "Wähle zuerst einen Betrieb.",
       "noYear": "Noch kein Erntejahr mit Schlägen. Lade unter Schläge den eAMA-Export hoch.",
       "empty": "In Erntejahr {year} ist noch keine Maßnahme erledigt.",
-      "open": "Erntejahr {year} ist offen: Das Journal kann sich noch ändern. Sperre das Erntejahr unter Betrieb, wenn es fertig ist.",
+      "open": "Erntejahr {year} ist offen: Das Journal kann sich noch ändern. Sperre das Erntejahr oben neben dem Jahr, wenn es fertig ist.",
       "locked": "Erntejahr {year} ist gesperrt. Dieses Journal ist endgültig.",
       "columns": {
         "date": "Datum",
@@ -1523,7 +1524,6 @@
     },
     "reports": {
       "title": "Berichte",
-      "lead": "Die Aufzeichnungen für die Kontrolle, je Erntejahr zum Ansehen, Drucken oder als PDF.",
       "open": "Vorschau",
       "back": "Zurück zum Betrieb",
       "print": "Drucken / als PDF speichern",
@@ -1804,8 +1804,10 @@
       }
     },
     "cropValues": {
-      "title": "Kulturwerte",
+      "title": "Kulturen & Sorten",
       "lead": "Anbaupause, N-Wirkung und Deckungsbeitrag je Kultur, mit Quelle. Ein eigener Wert ersetzt die Quelle; Sorten ohne eigenen Wert übernehmen den der Kultur. Leeren stellt den geerbten Wert wieder her.",
+      "varieties": "1 Sorte | {n} Sorten",
+      "addVariety": "Sorte zu {crop} hinzufügen",
       "showAll": "Alle Kulturen",
       "crop": "Kultur / Sorte",
       "break": "Anbaupause (Jahre)",

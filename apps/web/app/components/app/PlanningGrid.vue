@@ -2,7 +2,7 @@
 import { VGrid, VGridVueTemplate } from '@revolist/vue3-datagrid'
 import type { BeforeRangeSaveDataDetails, BeforeSaveDataDetails, ColumnDataSchemaModel, ColumnGrouping, ColumnRegular, RevoGridCustomEvent } from '@revolist/vue3-datagrid'
 import type { GridChange, GridColumn, GridGroup, GridPick } from '~/utils/planning-grid'
-import { foldColumn, pasteCells, visibleColumns } from '~/utils/planning-grid'
+import { pasteCells, visibleColumns } from '~/utils/planning-grid'
 import PlanningGridCell from './PlanningGridCell.vue'
 
 // The one place that knows the grid library. The page passes rows and columns; every change
@@ -28,7 +28,25 @@ const { t } = useI18n()
 const folded = defineModel<string[]>('folded', { default: () => [] })
 
 function toggle(group: string) {
-  folded.value = folded.value.includes(group) ? folded.value.filter(g => g !== group) : [...folded.value, group]
+  const opening = folded.value.includes(group)
+  folded.value = opening ? folded.value.filter(g => g !== group) : [...folded.value, group]
+  // The hover hint of the clicked handle no longer fits.
+  tip.value = null
+  if (opening) nextTick(() => setTimeout(() => reveal(group), 50))
+}
+
+/** Scrolls what just opened into view: as far as needed, but never past its handle. */
+function reveal(group: string) {
+  const viewport = gridRef.value?.$el.querySelector<HTMLElement>('revogr-viewport-scroll.rgCol')
+  if (!viewport) return
+  const main = visibleColumns(props.columns, props.groups, new Set(folded.value)).filter(c => !c.pinned)
+  const first = main.findIndex(c => c.group === group)
+  if (first < 0) return
+  const width = (columns: GridColumn<Row>[]) => columns.reduce((sum, c) => sum + c.width, 0)
+  const start = width(main.slice(0, first))
+  const end = start + width(main.filter(c => c.group === group))
+  const x = Math.min(start, Math.max(viewport.scrollLeft, end - viewport.clientWidth))
+  if (x !== viewport.scrollLeft) gridRef.value?.$el.scrollToCoordinate({ x })
 }
 
 const ROW = '__row'
@@ -39,17 +57,19 @@ const source = computed(() => props.rows.map((row) => {
   return model
 }))
 
-function regular(column: GridColumn<Row>): ColumnRegular {
-  const group = props.groups.find(g => g.key === column.group && foldColumn(props.columns, g, new Set(folded.value)) === column.key)
-  // The stand-in of a folded group: only an arrow, the group named on hover.
-  const stub = Boolean(group?.stub) && group?.summary === column.key
-  const foldTitle = group ? t(folded.value.includes(group.key) ? 'app.planning.grid.unfold' : 'app.planning.grid.fold') : ''
+function regular(column: GridColumn<Row>, start: boolean): ColumnRegular {
+  // A group's handle: an arrow and the group's name written upwards, to fold and open it.
+  const group = props.groups.find(g => g.key === column.group && g.handle === column.key)
+  const stub = group !== undefined
+  const open = group ? !folded.value.includes(group.key) : false
+  const foldTitle = t(open ? 'app.planning.grid.fold' : 'app.planning.grid.unfold')
+  const marks = { 'cs-narrow': stub, 'cs-group-start': start }
   return {
     prop: column.key,
     name: column.title,
     size: column.width,
     minSize: stub ? column.width : undefined,
-    columnProperties: stub ? () => ({ class: 'cs-narrow' }) : undefined,
+    columnProperties: stub || start ? () => ({ class: marks }) : undefined,
     pin: column.pinned ? (column.pinned === 'end' ? 'colPinEnd' : 'colPinStart') : undefined,
     readonly: props.readonly || ((schema) => {
       const row = schema.model?.[ROW] as Row | undefined
@@ -59,7 +79,7 @@ function regular(column: GridColumn<Row>): ColumnRegular {
     cellProperties: (schema) => {
       const row = schema.model?.[ROW] as Row | undefined
       const hatched = column.hatched ?? (typeof column.readonly === 'function' ? column.readonly : undefined)
-      return { class: { 'cs-right': column.align === 'right', 'cs-narrow': stub, 'cs-locked': !props.readonly && row !== undefined && Boolean(hatched?.(row)) } }
+      return { class: { 'cs-right': column.align === 'right', ...marks, 'cs-locked': !props.readonly && row !== undefined && Boolean(hatched?.(row)) } }
     },
     // The library reuses a cell's Vue instance and does not reliably re-render it; a key
     // from row and value gives every changed cell a fresh one.
@@ -71,25 +91,26 @@ function regular(column: GridColumn<Row>): ColumnRegular {
           }
         })
       : undefined,
-    // A group folds and unfolds from the header of one of its columns.
-    columnTemplate: group || column.hint
-      ? (h, { name }) => h('span', { 'class': 'cs-head', 'data-tip': stub ? `${group!.title} · ${foldTitle}` : column.hint }, [
-          stub ? null : h('span', {}, [name, column.hint ? h('span', { 'class': 'cs-hint', 'aria-hidden': 'true' }, '?') : null]),
-          group
-            ? h('button', {
-                'type': 'button',
-                'class': 'cs-fold',
-                'title': stub ? undefined : foldTitle,
-                'aria-label': `${group.title} · ${foldTitle}`,
-                'aria-expanded': String(!folded.value.includes(group.key)),
-                'data-testid': `fold-${group.key}`,
-                'onClick': (event: MouseEvent) => {
-                  event.stopPropagation()
-                  toggle(group.key)
-                }
-              }, stub ? '▸' : folded.value.includes(group.key) ? '⟷' : '⟵⟶')
-            : null
-        ])
+    columnTemplate: stub || column.hint
+      ? (h, { name }) => {
+          if (group) {
+            return h('button', {
+              'type': 'button',
+              'class': 'cs-stub',
+              'aria-label': `${group.title} · ${foldTitle}`,
+              'aria-expanded': String(open),
+              'data-tip': `${group.title} · ${foldTitle}`,
+              'data-testid': `fold-${group.key}`,
+              'onClick': (event: MouseEvent) => {
+                event.stopPropagation()
+                toggle(group.key)
+              }
+            }, [h('span', { 'aria-hidden': 'true' }, open ? '◂' : '▸'), h('span', { class: 'cs-vertical' }, group.title)])
+          }
+          return h('span', { 'class': 'cs-head', 'data-tip': column.hint }, [
+            h('span', {}, [name, h('span', { 'class': 'cs-hint', 'aria-hidden': 'true' }, '?')])
+          ])
+        }
       : undefined
   }
 }
@@ -98,18 +119,30 @@ const gridColumns = computed<(ColumnRegular | ColumnGrouping)[]>(() => {
   const shown = visibleColumns(props.columns, props.groups, new Set(folded.value))
   const result: (ColumnRegular | ColumnGrouping)[] = []
   let lastKey: string | undefined
-  for (const column of shown) {
+  for (const [index, column] of shown.entries()) {
     const group = props.groups.find(g => g.key === column.group)
+    // A heavier line sets each group, and the column pinned at the end, apart.
+    const start = index > 0 && (column.group !== shown[index - 1]!.group || (column.pinned === 'end' && shown[index - 1]!.pinned !== 'end'))
     if (!group) {
-      result.push(regular(column))
+      result.push(regular(column, start))
       lastKey = undefined
       continue
     }
     const last = result.at(-1)
-    if (last && 'children' in last && lastKey === group.key) last.children.push(regular(column))
-    // A folded stand-in is too narrow for a title above it.
-    else result.push({ name: group.stub && folded.value.includes(group.key) ? '' : group.title, children: [regular(column)] })
-    lastKey = group.key
+    if (group.handle === column.key) {
+      // The handle stands alone, too narrow for a title above it.
+      const own = { name: '', children: [regular(column, start)] }
+      result.push(start ? { ...own, columnProperties: () => ({ class: 'cs-group-start' }) } : own)
+      lastKey = undefined
+    }
+    else if (last && 'children' in last && lastKey === group.key) {
+      last.children.push(regular(column, start))
+    }
+    else {
+      const grouping = { name: group.title, children: [regular(column, start)] }
+      result.push(start ? { ...grouping, columnProperties: () => ({ class: 'cs-group-start' }) } : grouping)
+      lastKey = group.key
+    }
   }
   return result
 })
@@ -416,11 +449,55 @@ function onBeforeRangeEdit(event: RevoGridCustomEvent<BeforeRangeSaveDataDetails
   background-color: var(--ui-bg);
 }
 
-/* A folded group's stand-in is just wide enough for its arrow. */
+/* A folded group's stand-in: a narrow tinted column, its name written upwards over the header. */
 .planning-grid :deep(.rgCell.cs-narrow),
 .planning-grid :deep(.rgHeaderCell.cs-narrow) {
   padding-inline: 0;
   text-align: center;
+}
+
+.planning-grid :deep(.rgCell.cs-narrow) {
+  background-color: color-mix(in oklab, var(--ui-primary) 7%, var(--ui-bg));
+}
+
+.planning-grid :deep(.rgHeaderCell.cs-narrow),
+.planning-grid :deep(.rgHeaderCell.cs-narrow .header-content) {
+  overflow: visible;
+}
+
+.planning-grid :deep(.cs-stub) {
+  position: absolute;
+  bottom: 2px;
+  left: 1px;
+  right: 1px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  height: calc(2 * var(--revo-grid-header-height) - 4px);
+  border-radius: 0.25rem;
+  background: color-mix(in oklab, var(--ui-primary) 18%, var(--ui-bg));
+  color: var(--ui-primary);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.planning-grid :deep(.cs-stub:hover) {
+  background: color-mix(in oklab, var(--ui-primary) 32%, var(--ui-bg));
+}
+
+.planning-grid :deep(.cs-vertical) {
+  font-size: 0.625rem;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.planning-grid :deep(.rgCell.cs-group-start),
+.planning-grid :deep(.rgHeaderCell.cs-group-start) {
+  box-shadow: inset 2px 0 0 0 var(--ui-border-accented);
 }
 
 .planning-grid :deep(.rgCell.cs-locked) {
@@ -439,12 +516,6 @@ function onBeforeRangeEdit(event: RevoGridCustomEvent<BeforeRangeSaveDataDetails
   justify-content: space-between;
   gap: 0.25rem;
   width: 100%;
-}
-
-.planning-grid :deep(.cs-fold) {
-  cursor: pointer;
-  color: var(--ui-text-dimmed);
-  font-size: 0.7rem;
 }
 
 .planning-grid :deep(.cs-hint) {
@@ -477,9 +548,5 @@ function onBeforeRangeEdit(event: RevoGridCustomEvent<BeforeRangeSaveDataDetails
 .planning-grid :deep(.cs-done) {
   border-color: var(--ui-primary);
   background-color: color-mix(in oklab, var(--ui-primary) 18%, var(--ui-bg));
-}
-
-.planning-grid :deep(.cs-fold:hover) {
-  color: var(--ui-primary);
 }
 </style>

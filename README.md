@@ -69,13 +69,15 @@ The full-stack compose file additionally reads `CROPSTAR_DB_PASSWORD` and
 
 ```bash
 just install       # pnpm install + uv sync
-just db-up         # PostGIS on localhost:5432
-just api-dev       # migrate, then the API on http://localhost:8000 (docs at /api/docs)
+just up            # database, migrations, API and web together; Ctrl+C stops API and web
 just seed          # demo Farm with real INVEKOS plots; demo@cropstar.local / cropstar-demo
-just dev           # web app on http://localhost:3000; the farm app lives under /app
 just quick         # while developing: lint, types, web unit tests (about 20 s)
 just check         # before a commit: lint, typecheck, test, API client check, build — same as CI
 ```
+
+`just up` serves the web app on http://localhost:3000 (the farm app lives under /app) and the
+API on http://localhost:8000 (docs at /api/docs). `just db-up`, `just api-dev` and `just dev`
+start the parts on their own.
 
 While developing, run `just quick` plus the API tests you touched
 (`uv run pytest apps/api/tests/test_tasks_api.py`) and the browser test of the feature

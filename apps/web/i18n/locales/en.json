@@ -344,8 +344,16 @@
       "locked": "Harvest year {year} is locked",
       "lockedBy": "Locked by {person} on {date}.",
       "lockedHint": "Everything that refers to this harvest year – fields, plots, tasks and operations – is read-only.",
-      "unlockHintAdmin": "You can unlock it again under Farm.",
-      "unlockHint": "An admin can unlock it again under Farm.",
+      "unlockHintAdmin": "You can unlock it again beside the year at the top.",
+      "unlockHint": "An admin can unlock it again beside the year at the top.",
+      "lock": "Lock harvest year {year}",
+      "unlock": "Unlock harvest year {year}",
+      "lockShort": "Lock",
+      "unlockShort": "Unlock",
+      "confirmLock": "Everything that refers to this harvest year becomes read-only. You can unlock it at any time.",
+      "confirmUnlock": "Everything can be changed again afterwards.",
+      "didLock": "Harvest year {year} locked.",
+      "didUnlock": "Harvest year {year} unlocked.",
       "lockedAreas": "Harvest year {year} is locked. New tasks can no longer refer to its fields and plots."
     },
     "map": {
@@ -413,7 +421,7 @@
         "plots": "plots"
       },
       "blockers": {
-        "harvest_year_locked": "Harvest year {year} is locked. Unlock it under Farm first.",
+        "harvest_year_locked": "Harvest year {year} is locked. Unlock it beside the year at the top first.",
         "undecided_areas": "Still open: {n}. Decide for every area whether it is the same piece of land as an existing one or new.",
         "removes_referenced_areas": "Areas with tasks would be removed"
       },
@@ -701,8 +709,10 @@
       "removeTitle": "Remove member?",
       "removeLead": "{name} loses access immediately. Their tasks stay, but are no longer assigned to anyone.",
       "left": "You left the farm.",
-      "invitations": "Invitations",
       "invitationsLead": "An invitation link works for one person and expires. Whoever has the link can join with it – only give it to the right person.",
+      "invite": "Invite",
+      "invited": "invited",
+      "invitationFor": "Invitation as {role}",
       "validity": "Valid for",
       "validDays": "{n} day | {n} days",
       "createInvite": "Create link",
@@ -743,16 +753,10 @@
         "import_batch_not_found": "This import no longer exists.",
         "import_edited": "Imported tasks were changed since. Undoing would discard those changes."
       },
-      "harvestYears": {
-        "title": "Harvest years",
-        "lead": "Lock a harvest year once the season is closed: everything that refers to it then stays unchanged. You can unlock it any time.",
-        "open": "Open",
-        "lock": "Lock",
-        "unlock": "Unlock",
-        "lockedBy": "Locked by {person} · {date}",
-        "didLock": "Harvest year {year} locked.",
-        "didUnlock": "Harvest year {year} unlocked.",
-        "empty": "No harvest years yet – they arrive with the field import."
+      "columns": {
+        "documents": "Documents & data",
+        "planning": "Planning basics",
+        "team": "Farm & team"
       },
       "identity": "Farm identity",
       "identityHelp": "Only admins see the farm number, holder and address. They head the reports.",
@@ -765,7 +769,6 @@
     "farmInputs": {
       "title": "Farm inputs",
       "lead": "Your farm's fertilisers, seed and other inputs. Operations refer to them, and nutrients applied follow from their contents – always with their source.",
-      "cardLead": "Fertilisers with nutrient contents and their source, seed and other inputs.",
       "open": "Open farm inputs",
       "new": "New input",
       "newTitle": "New farm input",
@@ -801,7 +804,6 @@
       },
       "empty": {
         "fertiliser": "No fertilisers yet. Start e.g. with slurry or manure from the catalogue.",
-        "seed": "No seed yet.",
         "other": "No other inputs yet."
       },
       "units": {
@@ -906,9 +908,8 @@
       "showAll": "Show all inputs"
     },
     "farmdokImport": {
-      "cardTitle": "Import from farmdok",
-      "cardLead": "Older harvest years without eAMA export: fields and plots from the farmdok field list, with provisional geometry.",
-      "start": "Import field list",
+      "cardTitle": "Imports",
+      "start": "Field list",
       "title": "Import a field list from farmdok",
       "lead": "For a harvest year without eAMA export. Geometry is borrowed provisionally from a year with an eAMA export – by field and plot number.",
       "file": "Drop the field list (.xls) here",
@@ -963,7 +964,7 @@
       "back": "Another file"
     },
     "farmdokLog": {
-      "start": "Import crop production log",
+      "start": "Crop production log",
       "title": "Import a crop production log from farmdok",
       "lead": "Every entry becomes a done task with one operation per plot – matched by field number and crop. Create the harvest year's areas first.",
       "file": "Drop the crop production log (.xls) here",
@@ -1523,7 +1524,6 @@
     },
     "reports": {
       "title": "Reports",
-      "lead": "The records for inspection, per Harvest Year to view, print or save as PDF.",
       "open": "Preview",
       "back": "Back to the farm",
       "print": "Print / save as PDF",
@@ -1804,8 +1804,10 @@
       }
     },
     "cropValues": {
-      "title": "Crop values",
+      "title": "Crops & varieties",
       "lead": "Rotation break, N effect and gross margin per crop, with source. Your own value replaces the source; varieties without their own take the crop’s. Clearing restores the inherited value.",
+      "varieties": "1 variety | {n} varieties",
+      "addVariety": "Add a variety of {crop}",
       "showAll": "All crops",
       "crop": "Crop / variety",
       "break": "Rotation break (years)",

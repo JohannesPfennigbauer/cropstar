@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { applies, figureCells, parseInput, statedText, type BalancePlan, type Words } from '../app/utils/fertilisation-plan'
-import { foldColumn, visibleColumns, type GridColumn, type GridGroup } from '../app/utils/planning-grid'
+import { visibleColumns, type GridColumn, type GridGroup } from '../app/utils/planning-grid'
 
 const words: Words = {
   t: key => key.split('.').pop()!,
@@ -87,16 +87,14 @@ describe('the fertilisation cells', () => {
   })
 })
 
-describe('a group with a stand-in column', () => {
+describe('a group with a handle', () => {
   const column = (key: string, group?: string): GridColumn<unknown> => ({ key, title: key, width: 50, group, value: () => '' })
-  const columns = [column('plot'), column('stub', 'details'), column('a', 'details'), column('b', 'details')]
-  const groups: GridGroup[] = [{ key: 'details', title: 'Details', summary: 'stub', stub: true }]
+  const columns = [column('plot'), column('handle', 'details'), column('a', 'details'), column('b', 'details')]
+  const groups: GridGroup[] = [{ key: 'details', title: 'Details', handle: 'handle' }]
   const keys = (folded: string[]) => visibleColumns(columns, groups, new Set(folded)).map(c => c.key)
 
-  it('shows the stand-in only while folded and folds from its first column', () => {
-    expect(keys(['details'])).toEqual(['plot', 'stub'])
-    expect(keys([])).toEqual(['plot', 'a', 'b'])
-    expect(foldColumn(columns, groups[0]!, new Set(['details']))).toBe('stub')
-    expect(foldColumn(columns, groups[0]!, new Set())).toBe('a')
+  it('keeps the handle when folded and when open', () => {
+    expect(keys(['details'])).toEqual(['plot', 'handle'])
+    expect(keys([])).toEqual(['plot', 'handle', 'a', 'b'])
   })
 })

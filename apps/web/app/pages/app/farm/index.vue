@@ -3,7 +3,7 @@ import { z } from 'zod'
 import type { FormSubmitEvent } from '@nuxt/ui'
 import type { Schemas } from '@cropstar/api-client'
 
-definePageMeta({ layout: 'app' })
+definePageMeta({ layout: 'app', wide: true })
 
 type Role = Schemas['Role']
 const ROLES: Role[] = ['admin', 'worker', 'advisor']
@@ -120,6 +120,7 @@ async function removeMember() {
 
 // ── Invitations ──────────────────────────────────────────────────────────
 const invite = reactive({ role: 'worker' as Role, valid_days: 7 as 1 | 7 | 30, email: '' })
+const inviting = ref(false)
 const validityItems = computed(() => ([1, 7, 30] as const).map(days => ({ label: t('app.farm.validDays', days), value: days })))
 const creatingInvite = ref(false)
 const createdLink = ref<string | null>(null)
@@ -157,27 +158,8 @@ async function revoke(id: string) {
   await refreshInvitations()
 }
 
-// ── Harvest Years ────────────────────────────────────────────────────────
-const { entries: harvestYears, load: loadHarvestYears } = useHarvestYear()
-const lockBusy = ref<number | null>(null)
-
-async function setLock(year: number, lock: boolean) {
-  lockBusy.value = year
-  const params = { params: { path: { ...path.value, year } } }
-  const { data, error } = lock
-    ? await api.PUT('/api/farms/{farm_id}/harvest-years/{year}/lock', params)
-    : await api.DELETE('/api/farms/{farm_id}/harvest-years/{year}/lock', params)
-  lockBusy.value = null
-  if (!data) return failed(error)
-  await loadHarvestYears()
-  toast.add({
-    title: t(lock ? 'app.farm.harvestYears.didLock' : 'app.farm.harvestYears.didUnlock', { year }),
-    color: 'success',
-    icon: lock ? 'i-lucide-lock' : 'i-lucide-lock-open'
-  })
-}
-
 // ── Imports ──────────────────────────────────────────────────────────────
+const { load: loadHarvestYears } = useHarvestYear()
 const importOpen = ref(false)
 const logImportOpen = ref(false)
 const undoing = ref<string | null>(null)
@@ -219,11 +201,13 @@ const reports = [
   { key: 'fieldBalance', to: '/app/reports/field-balance', icon: 'i-lucide-scale' },
   { key: 'wholeFarm', to: '/app/reports/whole-farm', icon: 'i-lucide-tractor' }
 ] as const
+
+const columnTitle = 'text-xs font-semibold tracking-wide text-muted uppercase'
 </script>
 
 <template>
-  <div class="mx-auto max-w-3xl space-y-8">
-    <h1 class="text-3xl font-semibold text-highlighted">
+  <div class="space-y-4">
+    <h1 class="text-2xl font-semibold text-highlighted">
       {{ t('app.farm.title') }}
     </h1>
 
@@ -235,318 +219,69 @@ const reports = [
       :description="t('app.farm.noneLead')"
     />
 
-    <template v-else-if="details">
-      <UCard>
-        <h2 class="text-lg font-semibold text-highlighted">
-          {{ t('app.farm.masterData') }}
+    <div
+      v-else-if="details"
+      class="grid items-start gap-4 lg:grid-cols-[1fr_1.15fr_1fr]"
+    >
+      <!-- Documents and data -->
+      <div class="space-y-3">
+        <h2 :class="columnTitle">
+          {{ t('app.farm.columns.documents') }}
         </h2>
-        <UForm
-          :schema="masterSchema"
-          :state="master"
-          :disabled="!isAdmin"
-          class="mt-4 space-y-4"
-          @submit="saveMaster"
-        >
-          <UFormField
-            :label="t('app.fields.farmName')"
-            name="name"
-          >
-            <UInput
-              v-model="master.name"
-              class="w-full"
-            />
-          </UFormField>
-          <fieldset
-            v-if="isAdmin"
-            class="space-y-4 rounded-md border border-default p-4"
-            data-testid="farm-identity"
-          >
-            <legend class="px-1 text-sm font-medium text-highlighted">
-              {{ t('app.farm.identity') }}
-            </legend>
-            <p class="-mt-2 text-xs text-muted">
-              {{ t('app.farm.identityHelp') }}
-            </p>
-            <UFormField
-              :label="t('app.farm.amaNumber')"
-              :help="t('app.farm.amaNumberHelp')"
-              name="ama_farm_number"
-            >
-              <UInput
-                v-model="master.ama_farm_number"
-                inputmode="numeric"
-                class="w-full sm:w-48"
-              />
-            </UFormField>
-            <UFormField
-              :label="t('app.farm.holderName')"
-              :help="t('app.farm.holderNameHelp')"
-              name="holder_name"
-            >
-              <UInput
-                v-model="master.holder_name"
-                autocomplete="name"
-                class="w-full"
-              />
-            </UFormField>
-            <UFormField
-              :label="t('app.farm.street')"
-              name="street"
-            >
-              <UInput
-                v-model="master.street"
-                autocomplete="street-address"
-                class="w-full"
-              />
-            </UFormField>
-            <div class="grid gap-4 sm:grid-cols-[8rem_1fr]">
-              <UFormField
-                :label="t('app.farm.postcode')"
-                name="postcode"
-              >
-                <UInput
-                  v-model="master.postcode"
-                  autocomplete="postal-code"
-                  class="w-full"
-                />
-              </UFormField>
-              <UFormField
-                :label="t('app.farm.town')"
-                name="town"
-              >
-                <UInput
-                  v-model="master.town"
-                  autocomplete="address-level2"
-                  class="w-full"
-                />
-              </UFormField>
-            </div>
-          </fieldset>
-          <UButton
-            v-if="isAdmin"
-            type="submit"
-            :loading="savingMaster"
-            :label="t('app.tasks.save')"
-          />
-        </UForm>
-      </UCard>
 
-      <UCard data-testid="reports">
-        <h2 class="text-lg font-semibold text-highlighted">
-          {{ t('app.reports.title') }}
-        </h2>
-        <p class="mt-1 text-sm text-muted">
-          {{ t('app.reports.lead') }}
-        </p>
-        <ul class="mt-4 divide-y divide-default">
-          <li
-            v-for="report in reports"
-            :key="report.key"
-            class="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
-          >
-            <div class="flex min-w-0 items-start gap-3">
+        <UCard data-testid="reports">
+          <AppCardHeader :title="t('app.reports.title')" />
+          <ul class="divide-y divide-default">
+            <li
+              v-for="report in reports"
+              :key="report.key"
+              class="flex items-center gap-2 py-1.5 first:pt-0 last:pb-0"
+            >
               <UIcon
                 :name="report.icon"
-                class="mt-0.5 size-5 shrink-0 text-primary"
+                class="size-4 shrink-0 text-primary"
               />
-              <div>
-                <p class="font-medium text-highlighted">
-                  {{ t(`app.reports.${report.key}.title`) }}
-                </p>
-                <p class="text-sm text-muted">
-                  {{ t(`app.reports.${report.key}.cardLead`) }}
-                </p>
-              </div>
-            </div>
+              <span class="min-w-0 flex-1 text-sm text-highlighted">
+                <UTooltip
+                  :text="t(`app.reports.${report.key}.cardLead`)"
+                  :ui="{ content: 'max-w-xs h-auto py-1.5', text: 'whitespace-normal' }"
+                >
+                  <span class="block truncate">{{ t(`app.reports.${report.key}.title`) }}</span>
+                </UTooltip>
+              </span>
+              <UButton
+                :to="localePath(report.to)"
+                size="sm"
+                color="neutral"
+                variant="ghost"
+                icon="i-lucide-eye"
+                :aria-label="`${t('app.reports.open')}: ${t(`app.reports.${report.key}.title`)}`"
+                :title="t('app.reports.open')"
+                :data-testid="`open-${report.key}`"
+              />
+            </li>
+          </ul>
+        </UCard>
+
+        <UCard>
+          <AppCardHeader :title="t('app.farmInputs.title')">
             <UButton
-              :to="localePath(report.to)"
+              :to="localePath('/app/farm/inputs')"
+              size="sm"
               color="neutral"
               variant="outline"
-              icon="i-lucide-eye"
-              :label="t('app.reports.open')"
-              :data-testid="`open-${report.key}`"
+              trailing-icon="i-lucide-arrow-right"
+              :label="t('app.farmInputs.open')"
+              data-testid="open-farm-inputs"
             />
-          </li>
-        </ul>
-      </UCard>
+          </AppCardHeader>
+        </UCard>
 
-      <UCard>
-        <h2 class="text-lg font-semibold text-highlighted">
-          {{ t('app.rotations.title') }}
-        </h2>
-        <p class="mt-1 mb-4 text-sm text-muted">
-          {{ t('app.rotations.lead') }}
-        </p>
-        <AppStandardRotations
-          :farm-id="details.id"
-          :can-edit="isAdmin"
-        />
-      </UCard>
-
-      <AppFarmYearSettings
-        :farm-id="details.id"
-        :can-edit="isAdmin"
-      />
-
-      <AppActiveLandUses
-        :farm-id="details.id"
-        :can-edit="isAdmin"
-      />
-
-      <UCard>
-        <h2 class="text-lg font-semibold text-highlighted">
-          {{ t('app.tasks.stages.title') }}
-        </h2>
-        <p class="mt-1 mb-4 text-sm text-muted">
-          {{ t('app.tasks.stages.lead') }}
-        </p>
-        <AppTaskStagesSettings
-          :farm-id="details.id"
-          :can-edit="isAdmin"
-        />
-      </UCard>
-
-      <UCard>
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-lg font-semibold text-highlighted">
-              {{ t('app.farmInputs.title') }}
-            </h2>
-            <p class="mt-1 text-sm text-muted">
-              {{ t('app.farmInputs.cardLead') }}
-            </p>
-          </div>
-          <UButton
-            :to="localePath('/app/farm/inputs')"
-            color="neutral"
-            variant="outline"
-            trailing-icon="i-lucide-arrow-right"
-            :label="t('app.farmInputs.open')"
-            data-testid="open-farm-inputs"
-          />
-        </div>
-      </UCard>
-
-      <UCard>
-        <h2 class="text-lg font-semibold text-highlighted">
-          {{ t('app.farm.members') }}
-        </h2>
-        <p class="mt-1 text-sm text-muted">
-          {{ t('app.farm.rolesLead') }}
-        </p>
-        <ul class="mt-4 divide-y divide-default">
-          <li
-            v-for="member in members"
-            :key="member.user.id"
-            class="flex flex-wrap items-center gap-3 py-3"
-            data-testid="member-row"
-          >
-            <span class="min-w-0 flex-1">
-              <span class="block truncate text-sm font-medium text-highlighted">
-                {{ member.user.name }}
-                <span
-                  v-if="member.user.id === me?.user.id"
-                  class="font-normal text-muted"
-                >({{ t('app.farm.you') }})</span>
-              </span>
-              <span class="text-xs text-muted">{{ t('app.farm.joined', { date: day(member.joined_at.slice(0, 10)) }) }}</span>
-            </span>
-            <USelect
-              v-if="isAdmin"
-              :model-value="member.role"
-              :items="roleItems"
-              size="sm"
-              class="w-36"
-              :aria-label="t('app.farm.role')"
-              @update:model-value="(role: Role) => changeRole(member.user.id, role)"
-            />
-            <UBadge
-              v-else
-              color="neutral"
-              variant="subtle"
-              :label="t(`app.roles.${member.role}`)"
-            />
-            <UButton
-              v-if="(isAdmin || member.user.id === me?.user.id) && (members?.length ?? 0) > 1"
-              color="neutral"
-              variant="ghost"
-              size="sm"
-              :icon="member.user.id === me?.user.id ? 'i-lucide-log-out' : 'i-lucide-user-minus'"
-              :aria-label="member.user.id === me?.user.id ? t('app.farm.leave') : t('app.farm.remove')"
-              @click="removing = member"
-            />
-          </li>
-        </ul>
-      </UCard>
-
-      <UCard>
-        <h2 class="text-lg font-semibold text-highlighted">
-          {{ t('app.farm.harvestYears.title') }}
-        </h2>
-        <p class="mt-1 text-sm text-muted">
-          {{ t('app.farm.harvestYears.lead') }}
-        </p>
-        <ul
-          v-if="harvestYears.length"
-          class="mt-4 divide-y divide-default"
-        >
-          <li
-            v-for="entry in harvestYears"
-            :key="entry.year"
-            class="flex flex-wrap items-center gap-3 py-3"
-            data-testid="harvest-year-row"
-          >
-            <UIcon
-              :name="entry.lock ? 'i-lucide-lock' : 'i-lucide-wheat'"
-              class="size-4 shrink-0"
-              :class="entry.lock ? 'text-highlighted' : 'text-dimmed'"
-            />
-            <span class="min-w-0 flex-1">
-              <span class="block text-sm font-medium text-highlighted">
-                {{ t('app.harvestYear.option', { year: entry.year }) }}
-              </span>
-              <span class="text-xs text-muted">
-                {{ entry.lock
-                  ? t('app.farm.harvestYears.lockedBy', {
-                    person: entry.lock.locked_by?.name ?? t('app.tasks.formerMember'),
-                    date: moment(entry.lock.locked_at)
-                  })
-                  : t('app.farm.harvestYears.open') }}
-              </span>
-            </span>
-            <UButton
-              v-if="isAdmin"
-              size="sm"
-              color="neutral"
-              :variant="entry.lock ? 'outline' : 'soft'"
-              :icon="entry.lock ? 'i-lucide-lock-open' : 'i-lucide-lock'"
-              :label="entry.lock ? t('app.farm.harvestYears.unlock') : t('app.farm.harvestYears.lock')"
-              :loading="lockBusy === entry.year"
-              :data-testid="entry.lock ? 'unlock-year' : 'lock-year'"
-              @click="setLock(entry.year, !entry.lock)"
-            />
-          </li>
-        </ul>
-        <p
-          v-else
-          class="mt-4 text-sm text-muted"
-        >
-          {{ t('app.farm.harvestYears.empty') }}
-        </p>
-      </UCard>
-
-      <UCard v-if="isAdmin">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-lg font-semibold text-highlighted">
-              {{ t('app.farmdokImport.cardTitle') }}
-            </h2>
-            <p class="mt-1 text-sm text-muted">
-              {{ t('app.farmdokImport.cardLead') }}
-            </p>
-          </div>
+        <UCard v-if="isAdmin">
+          <AppCardHeader :title="t('app.farmdokImport.cardTitle')" />
           <div class="flex flex-wrap gap-2">
             <UButton
+              size="sm"
               color="neutral"
               variant="outline"
               icon="i-lucide-file-spreadsheet"
@@ -555,6 +290,7 @@ const reports = [
               @click="importOpen = true"
             />
             <UButton
+              size="sm"
               color="neutral"
               variant="outline"
               icon="i-lucide-notebook-pen"
@@ -563,173 +299,414 @@ const reports = [
               @click="logImportOpen = true"
             />
           </div>
-        </div>
-        <ul
-          v-if="batches?.length"
-          class="mt-4 divide-y divide-default"
-        >
-          <li
-            v-for="batch in batches"
-            :key="batch.id"
-            class="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
-            data-testid="import-batch-row"
+          <ul
+            v-if="batches?.length"
+            class="mt-3 divide-y divide-default"
           >
-            <span class="min-w-0">
-              <span class="font-medium text-highlighted">
-                {{ t(`app.farmdokImport.kinds.${batch.kind}`) }} · {{ batch.harvest_year }}
+            <li
+              v-for="batch in batches"
+              :key="batch.id"
+              class="flex items-center justify-between gap-2 py-1.5 text-sm"
+              data-testid="import-batch-row"
+            >
+              <span class="min-w-0">
+                <span class="font-medium text-highlighted">
+                  {{ t(`app.farmdokImport.kinds.${batch.kind}`) }} · {{ batch.harvest_year }}
+                </span>
+                <span class="block text-xs text-muted">
+                  {{ batch.kind === 'farmdok_crop_log'
+                    ? t('app.farmdokLog.batchDetail', { tasks: batch.task_count, file: batch.source_name })
+                    : t('app.farmdokImport.batchDetail', { fields: batch.field_count, plots: batch.plot_count, file: batch.source_name }) }}
+                  · {{ batch.created_by ?? t('app.tasks.formerMember') }} · {{ moment(batch.created_at) }}
+                </span>
               </span>
-              <span class="block text-xs text-muted">
-                {{ batch.kind === 'farmdok_crop_log'
-                  ? t('app.farmdokLog.batchDetail', { tasks: batch.task_count, file: batch.source_name })
-                  : t('app.farmdokImport.batchDetail', { fields: batch.field_count, plots: batch.plot_count, file: batch.source_name }) }}
-                · {{ batch.created_by ?? t('app.tasks.formerMember') }} · {{ moment(batch.created_at) }}
-              </span>
-            </span>
-            <UButton
-              size="xs"
-              color="neutral"
-              variant="ghost"
-              icon="i-lucide-undo-2"
-              :label="t('app.farmdokImport.undo')"
-              :loading="undoing === batch.id"
-              data-testid="undo-import"
-              @click="undoImport(batch.id)"
-            />
-          </li>
-        </ul>
-      </UCard>
+              <UButton
+                size="xs"
+                color="neutral"
+                variant="ghost"
+                icon="i-lucide-undo-2"
+                :aria-label="t('app.farmdokImport.undo')"
+                :title="t('app.farmdokImport.undo')"
+                :loading="undoing === batch.id"
+                data-testid="undo-import"
+                @click="undoImport(batch.id)"
+              />
+            </li>
+          </ul>
+        </UCard>
+      </div>
 
-      <UCard v-if="isAdmin">
-        <h2 class="text-lg font-semibold text-highlighted">
-          {{ t('app.farm.invitations') }}
+      <!-- Planning basics -->
+      <div class="space-y-3">
+        <h2 :class="columnTitle">
+          {{ t('app.farm.columns.planning') }}
         </h2>
-        <p class="mt-1 text-sm text-muted">
-          {{ t('app.farm.invitationsLead') }}
-        </p>
-        <div class="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-          <UFormField :label="t('app.farm.role')">
-            <USelect
-              v-model="invite.role"
-              :items="roleItems"
-              class="w-full"
-            />
-          </UFormField>
-          <UFormField :label="t('app.farm.validity')">
-            <USelect
-              v-model="invite.valid_days"
-              :items="validityItems"
-              class="w-full"
-            />
-          </UFormField>
-          <UButton
-            icon="i-lucide-link"
-            :loading="creatingInvite"
-            :label="t('app.farm.createInvite')"
-            data-testid="create-invitation"
-            @click="createInvitation"
-          />
-        </div>
-        <UFormField
-          v-if="config?.password_reset_by_email"
-          class="mt-3"
-          :label="t('app.farm.inviteEmail')"
-          :help="t('app.farm.inviteEmailHelp')"
-        >
-          <UInput
-            v-model="invite.email"
-            type="email"
-            class="w-full"
-          />
-        </UFormField>
 
-        <UAlert
-          v-if="createdLink"
-          class="mt-4"
-          color="success"
-          variant="subtle"
-          icon="i-lucide-link"
-          :title="t('app.farm.linkTitle')"
-          :description="t('app.farm.linkOnce')"
-        >
-          <template #actions>
-            <div class="flex w-full flex-col gap-2 sm:flex-row">
+        <AppFarmYearSettings
+          :farm-id="details.id"
+          :can-edit="isAdmin"
+        />
+
+        <UCard>
+          <AppCardHeader
+            :title="t('app.rotations.title')"
+            :hint="t('app.rotations.lead')"
+          />
+          <AppStandardRotations
+            :farm-id="details.id"
+            :can-edit="isAdmin"
+          />
+        </UCard>
+
+        <AppActiveLandUses
+          :farm-id="details.id"
+          :can-edit="isAdmin"
+        />
+
+        <UCard>
+          <details class="group">
+            <summary class="flex cursor-pointer list-none items-center gap-1 font-semibold text-highlighted">
+              <UIcon
+                name="i-lucide-chevron-right"
+                class="size-4 transition-transform group-open:rotate-90"
+              />
+              {{ t('app.tasks.stages.title') }}
+              <AppInfoHint :text="t('app.tasks.stages.lead')" />
+            </summary>
+            <AppTaskStagesSettings
+              class="mt-3"
+              :farm-id="details.id"
+              :can-edit="isAdmin"
+            />
+          </details>
+        </UCard>
+      </div>
+
+      <!-- Farm and team -->
+      <div class="space-y-3">
+        <h2 :class="columnTitle">
+          {{ t('app.farm.columns.team') }}
+        </h2>
+
+        <UCard>
+          <AppCardHeader :title="t('app.farm.masterData')" />
+          <UForm
+            :schema="masterSchema"
+            :state="master"
+            :disabled="!isAdmin"
+            class="space-y-3"
+            @submit="saveMaster"
+          >
+            <UFormField
+              :label="t('app.fields.farmName')"
+              name="name"
+              size="sm"
+            >
               <UInput
-                :model-value="createdLink"
-                readonly
+                v-model="master.name"
                 class="w-full"
-                data-testid="invitation-link"
-                @focus="($event.target as HTMLInputElement).select()"
+              />
+            </UFormField>
+            <fieldset
+              v-if="isAdmin"
+              class="space-y-3"
+              data-testid="farm-identity"
+            >
+              <legend class="mb-2 flex items-center gap-1 text-sm font-medium text-highlighted">
+                {{ t('app.farm.identity') }}
+                <AppInfoHint :text="t('app.farm.identityHelp')" />
+              </legend>
+              <UFormField
+                :label="t('app.farm.amaNumber')"
+                name="ama_farm_number"
+                size="sm"
+              >
+                <template #hint>
+                  <AppInfoHint :text="t('app.farm.amaNumberHelp')" />
+                </template>
+                <UInput
+                  v-model="master.ama_farm_number"
+                  inputmode="numeric"
+                  class="w-full"
+                />
+              </UFormField>
+              <UFormField
+                :label="t('app.farm.holderName')"
+                name="holder_name"
+                size="sm"
+              >
+                <template #hint>
+                  <AppInfoHint :text="t('app.farm.holderNameHelp')" />
+                </template>
+                <UInput
+                  v-model="master.holder_name"
+                  autocomplete="name"
+                  class="w-full"
+                />
+              </UFormField>
+              <UFormField
+                :label="t('app.farm.street')"
+                name="street"
+                size="sm"
+              >
+                <UInput
+                  v-model="master.street"
+                  autocomplete="street-address"
+                  class="w-full"
+                />
+              </UFormField>
+              <div class="grid grid-cols-[6rem_1fr] gap-3">
+                <UFormField
+                  :label="t('app.farm.postcode')"
+                  name="postcode"
+                  size="sm"
+                >
+                  <UInput
+                    v-model="master.postcode"
+                    autocomplete="postal-code"
+                    class="w-full"
+                  />
+                </UFormField>
+                <UFormField
+                  :label="t('app.farm.town')"
+                  name="town"
+                  size="sm"
+                >
+                  <UInput
+                    v-model="master.town"
+                    autocomplete="address-level2"
+                    class="w-full"
+                  />
+                </UFormField>
+              </div>
+            </fieldset>
+            <UButton
+              v-if="isAdmin"
+              type="submit"
+              size="sm"
+              :loading="savingMaster"
+              :label="t('app.tasks.save')"
+            />
+          </UForm>
+        </UCard>
+
+        <UCard data-testid="members">
+          <AppCardHeader
+            :title="t('app.farm.members')"
+            :hint="t('app.farm.rolesLead')"
+          >
+            <UButton
+              v-if="isAdmin"
+              size="sm"
+              color="neutral"
+              :variant="inviting ? 'soft' : 'outline'"
+              icon="i-lucide-user-plus"
+              :label="t('app.farm.invite')"
+              :aria-expanded="inviting"
+              data-testid="invite-member"
+              @click="inviting = !inviting"
+            />
+          </AppCardHeader>
+
+          <div
+            v-if="inviting && isAdmin"
+            class="mb-3 space-y-2 rounded-md border border-default bg-elevated/40 p-3"
+            data-testid="invite-form"
+          >
+            <p class="text-xs text-muted">
+              {{ t('app.farm.invitationsLead') }}
+            </p>
+            <div class="grid grid-cols-2 gap-2">
+              <UFormField
+                :label="t('app.farm.role')"
+                size="sm"
+              >
+                <USelect
+                  v-model="invite.role"
+                  :items="roleItems"
+                  class="w-full"
+                />
+              </UFormField>
+              <UFormField
+                :label="t('app.farm.validity')"
+                size="sm"
+              >
+                <USelect
+                  v-model="invite.valid_days"
+                  :items="validityItems"
+                  class="w-full"
+                />
+              </UFormField>
+            </div>
+            <UFormField
+              v-if="config?.password_reset_by_email"
+              :label="t('app.farm.inviteEmail')"
+              size="sm"
+            >
+              <template #hint>
+                <AppInfoHint :text="t('app.farm.inviteEmailHelp')" />
+              </template>
+              <UInput
+                v-model="invite.email"
+                type="email"
+                class="w-full"
+              />
+            </UFormField>
+            <UButton
+              size="sm"
+              icon="i-lucide-link"
+              :loading="creatingInvite"
+              :label="t('app.farm.createInvite')"
+              data-testid="create-invitation"
+              @click="createInvitation"
+            />
+          </div>
+
+          <UAlert
+            v-if="createdLink"
+            class="mb-3"
+            color="success"
+            variant="subtle"
+            icon="i-lucide-link"
+            :title="t('app.farm.linkTitle')"
+            :description="t('app.farm.linkOnce')"
+          >
+            <template #actions>
+              <div class="flex w-full gap-2">
+                <UInput
+                  :model-value="createdLink"
+                  readonly
+                  size="sm"
+                  class="w-full"
+                  data-testid="invitation-link"
+                  @focus="($event.target as HTMLInputElement).select()"
+                />
+                <UButton
+                  size="sm"
+                  icon="i-lucide-clipboard"
+                  :aria-label="t('app.farm.copy')"
+                  :title="t('app.farm.copy')"
+                  @click="copyLink"
+                />
+              </div>
+            </template>
+          </UAlert>
+
+          <ul class="divide-y divide-default">
+            <li
+              v-for="member in members"
+              :key="member.user.id"
+              class="flex items-center gap-2 py-1.5"
+              data-testid="member-row"
+            >
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-sm font-medium text-highlighted">
+                  {{ member.user.name }}
+                  <span
+                    v-if="member.user.id === me?.user.id"
+                    class="font-normal text-muted"
+                  >({{ t('app.farm.you') }})</span>
+                </span>
+                <span class="text-xs text-muted">{{ t('app.farm.joined', { date: day(member.joined_at.slice(0, 10)) }) }}</span>
+              </span>
+              <USelect
+                v-if="isAdmin"
+                :model-value="member.role"
+                :items="roleItems"
+                size="sm"
+                class="w-32"
+                :aria-label="t('app.farm.role')"
+                @update:model-value="(role: Role) => changeRole(member.user.id, role)"
+              />
+              <UBadge
+                v-else
+                color="neutral"
+                variant="subtle"
+                :label="t(`app.roles.${member.role}`)"
               />
               <UButton
-                icon="i-lucide-clipboard"
-                :label="t('app.farm.copy')"
-                @click="copyLink"
+                v-if="(isAdmin || member.user.id === me?.user.id) && (members?.length ?? 0) > 1"
+                color="neutral"
+                variant="ghost"
+                size="sm"
+                :icon="member.user.id === me?.user.id ? 'i-lucide-log-out' : 'i-lucide-user-minus'"
+                :aria-label="member.user.id === me?.user.id ? t('app.farm.leave') : t('app.farm.remove')"
+                @click="removing = member"
+              />
+            </li>
+            <li
+              v-for="invitation in isAdmin ? invitations : []"
+              :key="invitation.id"
+              class="flex items-center gap-2 py-1.5"
+              data-testid="invitation-row"
+            >
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-sm text-muted">
+                  {{ invitation.email || t('app.farm.invitationFor', { role: t(`app.roles.${invitation.role}`) }) }}
+                </span>
+                <span
+                  class="text-xs"
+                  :class="invitation.state === 'expired' ? 'text-error' : 'text-muted'"
+                >
+                  {{ invitation.state === 'expired'
+                    ? t('app.farm.expired')
+                    : t('app.farm.validUntil', { date: moment(invitation.expires_at) }) }}
+                </span>
+              </span>
+              <UBadge
+                color="neutral"
+                variant="outline"
+                size="sm"
+                :label="t('app.farm.invited')"
+              />
+              <UButton
+                color="neutral"
+                variant="ghost"
+                size="sm"
+                icon="i-lucide-x"
+                :aria-label="t('app.farm.revoke')"
+                :title="t('app.farm.revoke')"
+                @click="revoke(invitation.id)"
+              />
+            </li>
+          </ul>
+        </UCard>
+
+        <UCard
+          v-if="isAdmin"
+          class="ring-error/40"
+        >
+          <details class="group">
+            <summary class="flex cursor-pointer list-none items-center gap-1 font-semibold text-error">
+              <UIcon
+                name="i-lucide-chevron-right"
+                class="size-4 transition-transform group-open:rotate-90"
+              />
+              {{ t('app.farm.dangerZone') }}
+            </summary>
+            <p class="mt-2 text-sm text-muted">
+              {{ t('app.farm.deleteLead') }}
+            </p>
+            <div class="mt-3 flex flex-col gap-2">
+              <UInput
+                v-model="confirmName"
+                :placeholder="details.name"
+                :aria-label="t('app.farm.typeName')"
+                class="w-full"
+              />
+              <UButton
+                color="error"
+                icon="i-lucide-trash-2"
+                class="self-start"
+                :disabled="confirmName.trim() !== details.name"
+                :label="t('app.farm.delete')"
+                @click="deleteFarm"
               />
             </div>
-          </template>
-        </UAlert>
-
-        <ul
-          v-if="invitations?.length"
-          class="mt-4 divide-y divide-default border-t border-default"
-        >
-          <li
-            v-for="invitation in invitations"
-            :key="invitation.id"
-            class="flex items-center gap-3 py-2.5 text-sm"
-          >
-            <UBadge
-              color="neutral"
-              variant="subtle"
-              :label="t(`app.roles.${invitation.role}`)"
-            />
-            <span class="min-w-0 flex-1 truncate text-muted">
-              <template v-if="invitation.email">{{ invitation.email }} · </template>
-              <span :class="{ 'text-error': invitation.state === 'expired' }">
-                {{ invitation.state === 'expired'
-                  ? t('app.farm.expired')
-                  : t('app.farm.validUntil', { date: moment(invitation.expires_at) }) }}
-              </span>
-            </span>
-            <UButton
-              color="neutral"
-              variant="ghost"
-              size="sm"
-              icon="i-lucide-x"
-              :label="t('app.farm.revoke')"
-              @click="revoke(invitation.id)"
-            />
-          </li>
-        </ul>
-      </UCard>
-
-      <UCard
-        v-if="isAdmin"
-        class="ring-error/40"
-      >
-        <h2 class="text-lg font-semibold text-error">
-          {{ t('app.farm.dangerZone') }}
-        </h2>
-        <p class="mt-1 text-sm text-muted">
-          {{ t('app.farm.deleteLead') }}
-        </p>
-        <div class="mt-4 flex flex-col gap-2 sm:flex-row">
-          <UInput
-            v-model="confirmName"
-            :placeholder="details.name"
-            :aria-label="t('app.farm.typeName')"
-            class="w-full sm:w-72"
-          />
-          <UButton
-            color="error"
-            icon="i-lucide-trash-2"
-            :disabled="confirmName.trim() !== details.name"
-            :label="t('app.farm.delete')"
-            @click="deleteFarm"
-          />
-        </div>
-      </UCard>
-    </template>
+          </details>
+        </UCard>
+      </div>
+    </div>
 
     <UModal
       :open="removing !== null"

@@ -28,33 +28,37 @@ async function set(landUse: Schemas['ActiveLandUseOut'], active: boolean) {
 
 <template>
   <UCard data-testid="active-land-uses">
-    <h2 class="text-lg font-semibold text-highlighted">
-      {{ t('app.farm.activeLandUses.title') }}
-    </h2>
-    <p class="mt-1 mb-4 text-sm text-muted">
-      {{ t('app.farm.activeLandUses.lead') }}
-    </p>
-    <p
-      v-if="!landUses?.length"
-      class="text-sm text-muted"
-    >
-      {{ t('app.farm.activeLandUses.empty') }}
-    </p>
-    <ul
-      v-else
-      class="grid gap-x-4 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-3"
-    >
-      <li
-        v-for="landUse in landUses"
-        :key="landUse.code"
-      >
-        <UCheckbox
-          :model-value="landUse.active"
-          :disabled="!canEdit"
-          :label="landUseLabel(landUse.name)"
-          @update:model-value="set(landUse, $event === true)"
+    <details class="group">
+      <summary class="flex cursor-pointer list-none items-center gap-1 font-semibold text-highlighted">
+        <UIcon
+          name="i-lucide-chevron-right"
+          class="size-4 transition-transform group-open:rotate-90"
         />
-      </li>
-    </ul>
+        {{ t('app.farm.activeLandUses.title') }}
+        <AppInfoHint :text="t('app.farm.activeLandUses.lead')" />
+      </summary>
+      <p
+        v-if="!landUses?.length"
+        class="mt-3 text-sm text-muted"
+      >
+        {{ t('app.farm.activeLandUses.empty') }}
+      </p>
+      <ul
+        v-else
+        class="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5"
+      >
+        <li
+          v-for="landUse in landUses"
+          :key="landUse.code"
+        >
+          <UCheckbox
+            :model-value="landUse.active"
+            :disabled="!canEdit"
+            :label="landUseLabel(landUse.name)"
+            @update:model-value="set(landUse, $event === true)"
+          />
+        </li>
+      </ul>
+    </details>
   </UCard>
 </template>

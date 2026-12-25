@@ -65,6 +65,8 @@ class CropValuesOut(BaseModel):
     name_en: str
     # Whether the Farm has grown it in any Harvest Year.
     grown: bool
+    # The Land Use a new variety of the crop is for: the one the Farm grew most.
+    land_use_code: str | None
     reference: ReferenceOut
     own: OwnValuesOut
     seeds: list[SeedValuesOut]
@@ -155,6 +157,7 @@ def _values(db: Session, farm_id: uuid.UUID) -> list[CropValuesOut]:
                 name_de=ref.name_de,
                 name_en=ref.name_en,
                 grown=any(code in grown for code in codes),
+                land_use_code=max(codes, key=lambda code: grown[code], default=None),
                 reference=ReferenceOut(
                     break_min=break_rule.min_years_between if break_rule else None,
                     break_max=break_rule.max_years_between if break_rule else None,

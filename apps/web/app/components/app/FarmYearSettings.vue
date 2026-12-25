@@ -102,15 +102,16 @@ async function save() {
 
 <template>
   <UCard data-testid="farm-year-settings">
-    <h2 class="text-lg font-semibold text-highlighted">
-      {{ t('app.farmSettings.title', { year: year ?? '' }) }}
-    </h2>
-    <p class="mt-1 mb-4 text-sm text-muted">
-      {{ t('app.farmSettings.lead') }}
-      <span
-        v-if="settings?.copied_from_year"
-        data-testid="farm-settings-copied"
-      >{{ t('app.farmSettings.copied', { year: settings.copied_from_year }) }}</span>
+    <AppCardHeader
+      :title="t('app.farmSettings.title', { year: year ?? '' })"
+      :hint="t('app.farmSettings.lead')"
+    />
+    <p
+      v-if="settings?.copied_from_year"
+      class="mb-3 text-xs text-muted"
+      data-testid="farm-settings-copied"
+    >
+      {{ t('app.farmSettings.copied', { year: settings.copied_from_year }) }}
     </p>
     <p
       v-if="year === null"
@@ -120,20 +121,23 @@ async function save() {
     </p>
     <form
       v-else
-      class="space-y-4"
+      class="space-y-3"
       @submit.prevent="save"
     >
       <fieldset
         :disabled="!editable"
-        class="space-y-4"
+        class="space-y-3"
       >
-        <div class="grid gap-3 sm:grid-cols-2">
+        <div class="grid grid-cols-2 gap-3">
           <UFormField
             v-for="name in TRI_FIELDS"
             :key="name"
             :label="t(`app.farmSettings.fields.${name}`)"
-            :help="t(`app.farmSettings.help.${name}`)"
+            size="sm"
           >
+            <template #hint>
+              <AppInfoHint :text="t(`app.farmSettings.help.${name}`)" />
+            </template>
             <USelect
               v-model="state[name]"
               :items="triItems"
@@ -144,23 +148,29 @@ async function save() {
         </div>
         <UFormField
           :label="t('app.farmSettings.fields.oepul_measures')"
-          :help="t('app.farmSettings.help.oepul_measures')"
+          size="sm"
         >
+          <template #hint>
+            <AppInfoHint :text="t('app.farmSettings.help.oepul_measures')" />
+          </template>
           <UCheckboxGroup
             v-model="state.oepul_measures"
             orientation="horizontal"
             :items="MEASURES.map(m => ({ label: t(`app.farmSettings.measures.${m}`), value: m }))"
             class="flex-wrap"
-            :ui="{ fieldset: 'flex flex-wrap gap-x-4 gap-y-2' }"
+            :ui="{ fieldset: 'flex flex-wrap gap-x-4 gap-y-1' }"
             data-testid="farm-setting-measures"
           />
         </UFormField>
-        <div class="grid gap-3 sm:grid-cols-2">
+        <div class="grid grid-cols-2 gap-3">
           <UFormField
             v-if="state.oepul_measures.includes('16')"
             :label="t('app.farmSettings.fields.oepul16_factor')"
-            :help="t('app.farmSettings.help.oepul16_factor')"
+            size="sm"
           >
+            <template #hint>
+              <AppInfoHint :text="t('app.farmSettings.help.oepul16_factor')" />
+            </template>
             <USelect
               v-model="state.oepul16_factor"
               :items="factorItems"
@@ -169,13 +179,16 @@ async function save() {
           </UFormField>
           <UFormField
             :label="t('app.farmSettings.fields.seat_kg_number')"
-            :help="t('app.farmSettings.help.seat_kg_number')"
+            size="sm"
           >
+            <template #hint>
+              <AppInfoHint :text="t('app.farmSettings.help.seat_kg_number')" />
+            </template>
             <UInput
               v-model="state.seat_kg_number"
               inputmode="numeric"
               maxlength="5"
-              class="w-40"
+              class="w-full"
             />
           </UFormField>
         </div>
@@ -184,6 +197,7 @@ async function save() {
       <UButton
         v-if="editable"
         type="submit"
+        size="sm"
         :loading="busy"
         :label="t('app.tasks.save')"
         data-testid="save-farm-settings"

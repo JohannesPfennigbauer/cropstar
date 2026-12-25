@@ -2035,6 +2035,8 @@ export interface components {
             name_en: string;
             /** Grown */
             grown: boolean;
+            /** Land Use Code */
+            land_use_code: string | null;
             reference: components["schemas"]["ReferenceOut"];
             own: components["schemas"]["OwnValuesOut"];
             /** Seeds */

@@ -6,8 +6,6 @@ definePageMeta({ layout: 'app' })
 type FarmInput = Schemas['FarmInputOut']
 type Kind = Schemas['FarmInputKind']
 
-const KINDS: Kind[] = ['fertiliser', 'seed', 'other']
-
 const { t } = useI18n()
 const api = useApi()
 const localePath = useLocalePath()
@@ -32,20 +30,30 @@ const { data: inputs, refresh } = await useAsyncData('farm-inputs', async () => 
 const archivedCount = computed(() => (inputs.value ?? []).filter(i => i.archived_at).length)
 const uncategorised = (i: FarmInput) => i.kind === 'fertiliser' && i.category === null && !i.archived_at
 const uncategorisedCount = computed(() => (inputs.value ?? []).filter(uncategorised).length)
-const byKind = computed(() => KINDS
-  .filter(kind => !onlyUncategorised.value || kind === 'fertiliser')
-  .map(kind => ({
-    kind,
-    items: (inputs.value ?? []).filter(i => i.kind === kind
-      && (showArchived.value || !i.archived_at)
-      && (!onlyUncategorised.value || uncategorised(i)))
-  })))
+const listed = (kind: Kind) => (inputs.value ?? []).filter(i => i.kind === kind
+  && (showArchived.value || !i.archived_at)
+  && (!onlyUncategorised.value || uncategorised(i)))
+// Seeds stand in the crops table, below their crop.
+const sections = computed(() => [
+  { kind: 'fertiliser' as const, items: listed('fertiliser') },
+  ...(onlyUncategorised.value
+    ? []
+    : [{ kind: 'seed' as const, items: listed('seed') }, { kind: 'other' as const, items: listed('other') }])
+])
 
 const editing = ref<FarmInput | null>(null)
+const preset = ref<{ kind: Kind, land_use_code?: string }>()
 const editorOpen = ref(false)
-function openEditor(input: FarmInput | null) {
+function openEditor(input: FarmInput | null, start?: { kind: Kind, land_use_code?: string }) {
   editing.value = input
+  preset.value = start
   editorOpen.value = true
+}
+
+const cropsTable = ref<{ refresh: () => Promise<void> }[] | null>(null)
+async function onChanged() {
+  await refresh()
+  await cropsTable.value?.[0]?.refresh()
 }
 
 /** E.g. "je m³: 4,2 kg N (2,4 jahreswirksam) · 1,6 kg P₂O₅ · 5,5 kg K₂O · 7,5 % TM". */
@@ -78,18 +86,10 @@ function originLine(input: FarmInput): string {
   return [t(`app.farmInputs.origins.${input.origin}`), input.origin_partner, input.origin_contract]
     .filter(Boolean).join(' · ')
 }
-
-function seedLine(input: FarmInput): string {
-  return [
-    input.land_use_name ? landUseLabel(input.land_use_name) : null,
-    input.variety,
-    input.thousand_kernel_weight_g !== null ? t('app.farmInputs.tkw', { g: decimal(input.thousand_kernel_weight_g) }) : null
-  ].filter(Boolean).join(' · ')
-}
 </script>
 
 <template>
-  <div class="mx-auto max-w-3xl space-y-6">
+  <div class="mx-auto max-w-4xl space-y-6">
     <div>
       <ULink
         :to="localePath('/app/farm')"
@@ -102,8 +102,9 @@ function seedLine(input: FarmInput): string {
         {{ t('app.farm.title') }}
       </ULink>
       <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
-        <h1 class="text-3xl font-semibold text-highlighted">
+        <h1 class="flex items-center gap-1.5 text-2xl font-semibold text-highlighted">
           {{ t('app.farmInputs.title') }}
+          <AppInfoHint :text="t('app.farmInputs.lead')" />
         </h1>
         <UButton
           v-if="canWrite"
@@ -113,9 +114,6 @@ function seedLine(input: FarmInput): string {
           @click="openEditor(null)"
         />
       </div>
-      <p class="mt-1 text-sm text-muted">
-        {{ t('app.farmInputs.lead') }}
-      </p>
       <UButton
         v-if="uncategorisedCount || onlyUncategorised"
         class="mt-2"
@@ -129,87 +127,88 @@ function seedLine(input: FarmInput): string {
       />
     </div>
 
-    <section
-      v-for="group in byKind"
-      :key="group.kind"
+    <template
+      v-for="section in sections"
+      :key="section.kind"
     >
-      <h2 class="mb-2 text-lg font-semibold text-highlighted">
-        {{ t(`app.farmInputs.kindsPlural.${group.kind}`) }}
-      </h2>
-      <ul
-        v-if="group.items.length"
-        class="divide-y divide-default rounded-lg border border-default"
-      >
-        <li
-          v-for="input in group.items"
-          :key="input.id"
+      <AppCropsTable
+        v-if="section.kind === 'seed' && farm"
+        ref="cropsTable"
+        :farm-id="farm.id"
+        :can-write="canWrite"
+        :seeds="section.items"
+        @open="openEditor($event)"
+        @add="openEditor(null, { kind: 'seed', land_use_code: $event })"
+      />
+      <section v-else-if="section.kind !== 'seed'">
+        <h2 class="mb-2 text-lg font-semibold text-highlighted">
+          {{ t(`app.farmInputs.kindsPlural.${section.kind}`) }}
+        </h2>
+        <ul
+          v-if="section.items.length"
+          class="divide-y divide-default rounded-lg border border-default"
         >
-          <button
-            type="button"
-            class="flex w-full flex-col gap-0.5 p-3 text-left text-sm transition-colors hover:bg-elevated"
-            :class="{ 'opacity-60': input.archived_at }"
-            data-testid="input-row"
-            @click="openEditor(input)"
+          <li
+            v-for="input in section.items"
+            :key="input.id"
           >
-            <span class="flex items-center gap-2 font-medium text-highlighted">
-              {{ input.name }}
-              <UBadge
-                v-if="input.archived_at"
-                color="neutral"
-                variant="subtle"
-                size="sm"
+            <button
+              type="button"
+              class="flex w-full flex-col gap-0.5 p-3 text-left text-sm transition-colors hover:bg-elevated"
+              :class="{ 'opacity-60': input.archived_at }"
+              data-testid="input-row"
+              @click="openEditor(input)"
+            >
+              <span class="flex items-center gap-2 font-medium text-highlighted">
+                {{ input.name }}
+                <UBadge
+                  v-if="input.archived_at"
+                  color="neutral"
+                  variant="subtle"
+                  size="sm"
+                >
+                  {{ t('app.farmInputs.archived') }}
+                </UBadge>
+              </span>
+              <span
+                v-if="input.kind === 'fertiliser' && contents(input)"
+                class="text-toned tabular-nums"
+              >{{ contents(input) }}</span>
+              <span
+                v-if="input.kind === 'fertiliser' && source(input)"
+                class="flex items-center gap-1 text-xs text-muted"
               >
-                {{ t('app.farmInputs.archived') }}
-              </UBadge>
-            </span>
-            <span
-              v-if="input.kind === 'fertiliser' && contents(input)"
-              class="text-toned tabular-nums"
-            >{{ contents(input) }}</span>
-            <span
-              v-if="input.kind === 'fertiliser' && source(input)"
-              class="flex items-center gap-1 text-xs text-muted"
-            >
-              <UIcon
-                name="i-lucide-book-open"
-                class="size-3.5 shrink-0"
-              />
-              {{ source(input) }}
-            </span>
-            <span
-              v-if="input.kind === 'fertiliser' && originLine(input)"
-              class="flex items-center gap-1 text-xs text-muted"
-            >
-              <UIcon
-                name="i-lucide-truck"
-                class="size-3.5 shrink-0"
-              />
-              {{ originLine(input) }}
-            </span>
-            <span
-              v-if="input.kind === 'seed'"
-              class="text-toned"
-            >{{ seedLine(input) }}</span>
-            <span
-              v-if="input.note"
-              class="text-xs text-muted"
-            >{{ input.note }}</span>
-          </button>
-        </li>
-      </ul>
-      <p
-        v-else
-        class="text-sm text-muted"
-      >
-        {{ t(`app.farmInputs.empty.${group.kind}`) }}
-      </p>
-    </section>
-
-    <AppCropValuesTable
-      v-if="farm && !onlyUncategorised"
-      :farm-id="farm.id"
-      :can-write="canWrite"
-    />
+                <UIcon
+                  name="i-lucide-book-open"
+                  class="size-3.5 shrink-0"
+                />
+                {{ source(input) }}
+              </span>
+              <span
+                v-if="input.kind === 'fertiliser' && originLine(input)"
+                class="flex items-center gap-1 text-xs text-muted"
+              >
+                <UIcon
+                  name="i-lucide-truck"
+                  class="size-3.5 shrink-0"
+                />
+                {{ originLine(input) }}
+              </span>
+              <span
+                v-if="input.note"
+                class="text-xs text-muted"
+              >{{ input.note }}</span>
+            </button>
+          </li>
+        </ul>
+        <p
+          v-else
+          class="text-sm text-muted"
+        >
+          {{ t(`app.farmInputs.empty.${section.kind}`) }}
+        </p>
+      </section>
+    </template>
 
     <UButton
       v-if="archivedCount"
@@ -226,8 +225,9 @@ function seedLine(input: FarmInput): string {
       v-model:open="editorOpen"
       :farm-id="farm.id"
       :input="editing"
+      :preset="preset"
       :can-write="canWrite"
-      @changed="refresh"
+      @changed="onChanged"
     />
   </div>
 </template>

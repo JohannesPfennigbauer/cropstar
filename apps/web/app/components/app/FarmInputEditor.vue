@@ -13,6 +13,8 @@ const props = defineProps<{
   farmId: string
   /** The input to edit; null creates a new one. */
   input: FarmInput | null
+  /** What a new input starts with, e.g. a variety of a crop. */
+  preset?: { kind: Kind, land_use_code?: string }
   canWrite: boolean
 }>()
 const open = defineModel<boolean>('open', { required: true })
@@ -62,7 +64,7 @@ interface State {
 function initial(): State {
   const i = props.input
   return {
-    kind: i?.kind ?? 'fertiliser',
+    kind: i?.kind ?? props.preset?.kind ?? 'fertiliser',
     name: i?.name ?? '',
     note: i?.note ?? '',
     category: i?.category ?? NONE,
@@ -84,7 +86,7 @@ function initial(): State {
     annex_ii_entry: i?.annex_ii_entry ?? '',
     annex_ii_condition: i?.annex_ii_condition ?? '',
     evidence_reference: i?.evidence_reference ?? '',
-    land_use_code: i?.land_use_code ?? undefined,
+    land_use_code: i?.land_use_code ?? props.preset?.land_use_code ?? undefined,
     variety: i?.variety ?? '',
     thousand_kernel_weight_g: i?.thousand_kernel_weight_g ?? null
   }

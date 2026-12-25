@@ -40,6 +40,7 @@ def test_reference_values_carry_their_source_and_missing_ones_are_absent(
 
     sunflower, lupin = listed["sunflower"], listed["lupin"]
     assert sunflower["grown"] is True
+    assert (sunflower["land_use_code"], lupin["land_use_code"] is not None) == (SUNFLOWER, True)
     assert sunflower["reference"]["margin"] == 568.05
     assert "Deckungsbeiträge" in sunflower["reference"]["margin_source"]["citation"]
     assert sunflower["reference"]["break_min"] == 6

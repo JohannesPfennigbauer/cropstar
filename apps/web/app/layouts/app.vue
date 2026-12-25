@@ -5,7 +5,7 @@ const { t } = useI18n()
 const localePath = useLocalePath()
 const route = useRoute()
 const { me, farm, selectFarm, signOut } = useAuth()
-const { years, selected: harvestYear, load: loadHarvestYears, lockOf } = useHarvestYear()
+const { load: loadHarvestYears } = useHarvestYear()
 
 await loadHarvestYears()
 watch(() => farm.value?.id, () => loadHarvestYears())
@@ -22,24 +22,6 @@ function isActive(item: { to: string, exact: boolean, also?: string }) {
   if (item.exact) return route.path === item.to
   return route.path.startsWith(item.to) || (item.also !== undefined && route.path.startsWith(item.also))
 }
-
-// USelect speaks undefined for "nothing selected"; the shared state uses null.
-const harvestYearModel = computed({
-  get: () => harvestYear.value ?? undefined,
-  set: (year: number | undefined) => { harvestYear.value = year ?? null }
-})
-
-const yearItems = computed(() => years.value.map(year => ({
-  label: String(year),
-  value: year,
-  icon: lockOf(year) ? 'i-lucide-lock' : undefined
-})))
-const selectedLocked = computed(() => lockOf(harvestYear.value) !== null)
-
-// `years` runs from the latest backwards; the arrows step to existing years only.
-const yearIndex = computed(() => harvestYear.value === null ? -1 : years.value.indexOf(harvestYear.value))
-const earlierYear = computed(() => yearIndex.value < 0 ? undefined : years.value[yearIndex.value + 1])
-const laterYear = computed(() => years.value[yearIndex.value - 1])
 
 useSeoMeta({ robots: 'noindex, nofollow' })
 
@@ -92,43 +74,7 @@ const userMenu = computed<DropdownMenuItem[][]>(() => [
         </nav>
 
         <div class="flex shrink-0 items-center gap-2">
-          <div
-            v-if="years.length"
-            class="flex items-center"
-          >
-            <UButton
-              color="neutral"
-              variant="ghost"
-              size="xs"
-              icon="i-lucide-chevron-left"
-              :disabled="earlierYear === undefined"
-              :aria-label="t('app.harvestYear.earlier')"
-              :title="t('app.harvestYear.earlier')"
-              data-testid="harvest-year-earlier"
-              @click="harvestYearModel = earlierYear"
-            />
-            <USelect
-              v-model="harvestYearModel"
-              :items="yearItems"
-              :icon="selectedLocked ? 'i-lucide-lock' : 'i-lucide-wheat'"
-              size="sm"
-              class="w-28"
-              :aria-label="t('app.harvestYear.label')"
-              :title="selectedLocked ? t('app.harvestYear.lockedTitle') : t('app.harvestYear.label')"
-              data-testid="harvest-year"
-            />
-            <UButton
-              color="neutral"
-              variant="ghost"
-              size="xs"
-              icon="i-lucide-chevron-right"
-              :disabled="laterYear === undefined"
-              :aria-label="t('app.harvestYear.later')"
-              :title="t('app.harvestYear.later')"
-              data-testid="harvest-year-later"
-              @click="harvestYearModel = laterYear"
-            />
-          </div>
+          <AppHarvestYearSwitcher />
           <LocaleSwitch />
           <UDropdownMenu
             :items="userMenu"

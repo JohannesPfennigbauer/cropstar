@@ -207,6 +207,16 @@ test('a rotation is built year by year from crop cards, and own crop values show
   await margin.getByTestId('inline-input').press('Enter')
   await expect(margin).toContainText('600')
 
+  // A variety is added from its crop's row, with the crop's Land Use filled in.
+  await sunflower.getByTestId('add-variety').click()
+  const editor = page.getByRole('dialog')
+  await expect(editor.getByTestId('input-land-use')).toContainText('Sonnenblumen')
+  await editor.getByTestId('input-name').fill('Saat 2026')
+  await editor.getByTestId('save-input').click()
+  await expect(editor).toBeHidden()
+  const variety = page.getByTestId('seed-value-row').filter({ hasText: 'Saat 2026' })
+  await expect(variety).toContainText('600')
+
   await page.getByRole('navigation').getByRole('link', { name: 'Betrieb', exact: true }).click()
   const rotations = page.getByTestId('standard-rotations')
   await rotations.getByTestId('add-rotation').click()

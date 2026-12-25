@@ -173,9 +173,8 @@ const columns = computed<GridColumn<Row>[]>(() => [
   }))
 ])
 const groups = computed<GridGroup[]>(() => plan.value?.years.length
-  ? [{ key: 'plan', title: t('app.planning.rotation.group'), summary: columnKey(plan.value.years[0]!) }]
+  ? [{ key: 'plan', title: t('app.planning.rotation.group') }]
   : [])
-const folded = ref<string[]>([])
 
 // ── Applying, undoing and redoing ─────────────────────────────────────────
 
@@ -429,7 +428,6 @@ const pickerGroups = computed(() => {
     </Teleport>
     <AppPlanningGrid
       ref="grid"
-      v-model:folded="folded"
       :row-height="34"
       :rows="rows"
       :columns="columns"

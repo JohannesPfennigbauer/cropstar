@@ -12,6 +12,24 @@ install:
     pnpm install --frozen-lockfile
     uv sync --locked
 
+# Database, migrations, API and web app together; Ctrl+C stops API and web, the database runs on
+up: db-up api-migrate
+    #!/usr/bin/env bash
+    set -uo pipefail
+    CROPSTAR_ENVIRONMENT=development uv run uvicorn cropstar_api.app:create_app --factory --reload --port 8000 &
+    api=$!
+    # Started directly: pnpm would report every stop as a failure.
+    (cd apps/web && exec node_modules/.bin/nuxt dev) &
+    web=$!
+    # Stop both and wait, so that nothing prints once the prompt is back.
+    stop() { trap '' INT TERM; kill "$api" "$web" 2>/dev/null; wait; }
+    trap 'stop; exit 0' INT TERM
+    # One of them ending on its own stops the other.
+    wait -n
+    status=$?
+    stop
+    exit "$status"
+
 # Run the web app in development mode (proxies /api to http://localhost:8000)
 dev:
     pnpm --filter @cropstar/web dev

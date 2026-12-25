@@ -62,9 +62,15 @@ const intlLocale = computed(() => locale.value === 'en' ? 'en-GB' : 'de-AT')
 const words = computed(() => ({ t, number: decimal, locale: intlLocale.value, sources: balance.value?.sources ?? [] }))
 const lists = computed(() => ({ predecessorClasses: balance.value?.predecessor_classes ?? [] }))
 
+const folded = ref<string[]>(['plot', 'details'])
+
 const gridRows = computed<FertilisationRow[]>(() => operations.rows.map((row) => {
   const plan = plans.value.get(row.id) ?? null
-  return { ...row, plan, figures: plan ? figureCells(plan, words.value) : {} }
+  const figures = plan ? figureCells(plan, words.value) : {}
+  // An open group shows its cells; the dot on its handle is for a folded one.
+  if (!folded.value.includes('plot')) delete figures.plotStub
+  if (!folded.value.includes('details')) delete figures.detailStub
+  return { ...row, plan, figures }
 }))
 
 const WIDTHS: Record<FertilisationColumn, number> = {
@@ -112,8 +118,6 @@ const hint = (key: string) => t(`app.planning.fertilisation.hints.${key}`)
 const showCarry = computed(() => (balance.value?.rows ?? [])
   .some(row => !row.planned.excluded && row.planned.carry_basis !== 'not_participating'))
 
-const folded = ref<string[]>(['plot', 'details'])
-
 const columns = computed<GridColumn<FertilisationRow>[]>(() => {
   const balanceGroup = (key: FertilisationColumn) => column(key, label(key), { group: 'balance' })
   const plot = [
@@ -121,8 +125,8 @@ const columns = computed<GridColumn<FertilisationRow>[]>(() => {
     ...PLOT_GROUP.map(key => column(key, label(key), { group: 'plot', align: key === 'note' ? 'left' : 'right' }))
   ]
   const details = [
-    ...DETAIL_GROUP.map(key => column(key, label(key), { group: 'details', align: 'left', hint: hint(key) })),
-    column('detailStub', '', { group: 'details' })
+    column('detailStub', '', { group: 'details' }),
+    ...DETAIL_GROUP.map(key => column(key, label(key), { group: 'details', align: 'left', hint: hint(key) }))
   ]
   return [
     ...(props.baseColumns as GridColumn<FertilisationRow>[]),
@@ -140,18 +144,11 @@ const columns = computed<GridColumn<FertilisationRow>[]>(() => {
   ]
 })
 
-// A folded group names what still waits inside it.
-function groupTitle(key: string, title: string, stub: FertilisationColumn): string {
-  if (!folded.value.includes(key)) return title
-  const open = gridRows.value.filter(row => row.figures[stub]?.warn).length
-  return open ? `${title} (${open})` : title
-}
-
 const groups = computed<GridGroup[]>(() => [
-  { key: 'plot', title: groupTitle('plot', t('app.planning.fertilisation.groups.plot'), 'plotStub'), summary: 'plotStub', stub: true },
+  { key: 'plot', title: t('app.planning.fertilisation.groups.plot'), handle: 'plotStub' },
   { key: 'measures', title: t('app.planning.fertilisation.groups.measures') },
   { key: 'balance', title: t('app.planning.fertilisation.groups.balance') },
-  { key: 'details', title: groupTitle('details', t('app.planning.fertilisation.groups.details'), 'detailStub'), summary: 'detailStub', stub: true }
+  { key: 'details', title: t('app.planning.fertilisation.groups.details'), handle: 'detailStub' }
 ])
 
 // ── Editing Plot details ──────────────────────────────────────────────────

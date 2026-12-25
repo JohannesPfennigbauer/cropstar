@@ -6876,6 +6876,17 @@
             "type": "boolean",
             "title": "Grown"
           },
+          "land_use_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Land Use Code"
+          },
           "reference": {
             "$ref": "#/components/schemas/ReferenceOut"
           },
@@ -6896,6 +6907,7 @@
           "name_de",
           "name_en",
           "grown",
+          "land_use_code",
           "reference",
           "own",
           "seeds"
